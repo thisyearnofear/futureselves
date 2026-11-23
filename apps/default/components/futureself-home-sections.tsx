@@ -250,6 +250,12 @@ interface HeroSectionProps {
   onDebugTap: () => void;
   onOpenSettings: () => void;
   onOpenVoicemail: () => void;
+  /**
+   * The Last Voicemail route is QVAC-only (`useLocalVoicemail` throws on
+   * web), so the entry point is hidden in Firebase AI Logic mode rather
+   * than navigating a judge into a dead end.
+   */
+  showVoicemail?: boolean;
 }
 
 /** Divergence band colors — steady gold → drift amber → flicker bronze → shadow violet. */
@@ -273,6 +279,7 @@ export function HeroSection({
   onDebugTap,
   onOpenSettings,
   onOpenVoicemail,
+  showVoicemail = true,
 }: HeroSectionProps) {
   const bandColor = HERO_BAND_COLORS[Math.min(divergenceScore, HERO_BAND_COLORS.length - 1)]!;
   const band = getDivergenceBand(divergenceScore);
@@ -297,13 +304,15 @@ export function HeroSection({
               <Text style={styles.signalBadgeText}>daily</Text>
             </View>
           </Pressable>
-          <Pressable 
-            onPress={onOpenVoicemail} 
-            style={[styles.signalBadge, { marginLeft: 8, backgroundColor: "rgba(247, 211, 139, 0.15)" }]}
-          >
-            <Ionicons name="mic-outline" size={12} color="#F7D38B" />
-            <Text style={[styles.signalBadgeText, { color: "#F7D38B" }]}>voicemail</Text>
-          </Pressable>
+          {showVoicemail ? (
+            <Pressable 
+              onPress={onOpenVoicemail} 
+              style={[styles.signalBadge, { marginLeft: 8, backgroundColor: "rgba(247, 211, 139, 0.15)" }]}
+            >
+              <Ionicons name="mic-outline" size={12} color="#F7D38B" />
+              <Text style={[styles.signalBadgeText, { color: "#F7D38B" }]}>voicemail</Text>
+            </Pressable>
+          ) : null}
         </View>
         <Pressable onPress={onOpenSettings} style={styles.settingsEntry}>
           <Ionicons name="settings-outline" size={16} color="#F8F0DE" />

@@ -12,6 +12,7 @@ import { OnboardingFlow } from "@/components/onboarding-flow";
 import { ColdStartProgress } from "@/components/cold-start-progress";
 import type { GameState } from "@/lib/futureself";
 import { getLocalDateKey } from "@/lib/futureself";
+import { isFirebaseMode, isLocalMode } from "@/lib/ai";
 import { useReminderPreferences } from "@/lib/reminder-preferences";
 import { useDailyReminder } from "@/lib/use-daily-reminder";
 
@@ -47,6 +48,20 @@ function GameShell() {
     });
 
     const handleOnboardingComplete = useCallback(async () => {
+        // Client-side AI modes (QVAC local, Firebase AI Logic hybrid) must not
+        // reach the cloud action: `game.generateDailyTransmission` runs
+        // Anthropic for the text and ElevenLabs for the audio — third-party
+        // generative AI, which the #BuildHybridAI rules forbid in the
+        // submission build. It would also be the very first transmission a
+        // judge sees, so a leak here misrepresents the whole app.
+        //
+        // Nothing is lost by skipping it: FutureselfHome renders its
+        // focus-mode "receive" chamber when there is no transmission today,
+        // and that path generates client-side (on-device for free tier),
+        // persists `inferenceSource`, and shows the arrival sequence.
+        // Letting the first transmission happen from the chamber is also the
+        // better demo: the user watches it generate on their own machine.
+        if (isLocalMode() || isFirebaseMode()) return;
         try {
             await generateTransmission({
                 dateKey,

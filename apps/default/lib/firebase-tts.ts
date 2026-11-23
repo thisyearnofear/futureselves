@@ -22,8 +22,16 @@ import {
 import { getFirebaseAI } from "@/lib/firebase";
 import type { CastMember } from "@/lib/futureself";
 
+/**
+ * `gemini-3.8-flash-tts` is the current stable TTS model in AI Logic and
+ * needs no billing. Do NOT fall back to `gemini-2.5-flash-preview-tts`:
+ * that preview is retired (no longer listed in the model catalogue), and
+ * AI Logic blocks new usage of a model in the weeks before shutdown — so
+ * a stale id fails silently into the OS-speech path and the premium voice
+ * quietly stops being premium.
+ */
 const TTS_MODEL =
-  process.env.EXPO_PUBLIC_FIREBASE_TTS_MODEL ?? "gemini-2.5-flash-preview-tts";
+  process.env.EXPO_PUBLIC_FIREBASE_TTS_MODEL ?? "gemini-3.8-flash-tts";
 
 /** Gemini prebuilt voices, roughly mapped onto the cast's registers. */
 const CAST_VOICES: Partial<Record<CastMember, string>> = {

@@ -1019,6 +1019,7 @@ export function FutureselfHome({
           onDebugTap={handleDebugTap}
           onOpenSettings={() => setShowSettings(true)}
           onOpenVoicemail={() => router.push("/voicemail" as any)}
+          showVoicemail={!firebaseMode}
           persona={persona}
           shouldShowSystemDepth={shouldShowSystemDepth}
         />

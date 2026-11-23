@@ -1,4 +1,4 @@
-import { Platform, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import AnimatedReanimated, {
   FadeIn,
   FadeOut,
@@ -83,7 +83,10 @@ function ModelRow({ modelKey, status, progress }: ModelRowProps) {
 export function ColdStartProgress() {
   const prewarm = useOnDeviceReadinessContext();
 
-  if (Platform.OS === "web") return null;
+  // Web is no longer a no-op: in firebase mode Chrome may have to download
+  // Gemini Nano before the first on-device request (see
+  // hooks/use-ondevice-readiness.ts). A multi-minute download with no UI is
+  // indistinguishable from a hang, so it is announced wherever it happens.
   if (!isLocalMode() && !isFirebaseMode()) return null;
   if (!prewarm) return null;
   if (prewarm.isReady) return null;
