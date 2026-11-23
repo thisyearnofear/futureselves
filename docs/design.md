@@ -125,6 +125,16 @@ A choice's consequence lands **where the choice was made**, as movement:
   (`docs/design-research.md` §1).
 - The client's delta map **mirrors** `packages/backend/convex/choice_effects.ts`.
   If they diverge, the UI is lying; treat a change to one as a change to both.
+- **Both ends of the line are reachable through play.** `toward −2` and
+  `repair −1` converge, `steady 0` holds, **`release +1` diverges**, and a
+  missed day diverges on its own. Any system where only neglect can move the
+  score upward makes its far end (the Shadow, ≥ 5) scenery — a warning nobody
+  can earn. The rising move is `release` because the product already said so in
+  the gauge's tooltip ("invites strange voices") and in the release outcome copy;
+  the score was the part that disagreed.
+- **A voice's script must be true for every way its trigger can fire.** Divergence
+  rises by letting threads go *or* by neglect, so the Shadow's fallback says what
+  was set down rather than only what was circled.
 - Haptics are phrased, not sprinkled: one accent when the letter lands, silence
   between phases.
 

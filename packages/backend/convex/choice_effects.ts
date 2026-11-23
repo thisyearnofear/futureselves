@@ -19,10 +19,34 @@ export function choiceRequiresThreadTarget(choice: Choice): boolean {
   return choice === "repair" || choice === "release";
 }
 
+/**
+ * How each move moves the line, in both directions.
+ *
+ * Until now every delta was ≤ 0, so play could only *settle* the line and the
+ * only way divergence rose was neglect (`getCheckInProgressionUpdate`). That
+ * made the far end of the scale — and therefore the Shadow, which needs
+ * divergence ≥ 5 — unreachable through play, so the warning voice was scenery.
+ *
+ * The rising path is **release**, because the product already says it is:
+ * `components/divergence-gauge.tsx`'s tooltip reads "Release: softens, invites
+ * strange voices", `buildChoiceOutcome` says the field "stays a little
+ * stranger", and the cast's voice-shift note says release "can make stranger
+ * voices more audible". The UI was making a claim the score did not honour.
+ *
+ * So the model is now Reigns' two-ended one: `toward` and `repair` converge,
+ * `steady` holds, `release` diverges, and a missed day diverges on its own.
+ * One point per release, not two: releasing consumes an open thread, so the
+ * rate is limited by how many threads the player has, and five of them (or a
+ * mix with neglect) is what should make a strange voice audible.
+ *
+ * MIRROR: `CHOICE_DELTA` in `apps/default/components/futureself-home-sections.tsx`
+ * must match this exactly — the band that redraws on a choice is a claim about
+ * the score, and a claim that drifts from the server is a lie the user can catch.
+ */
 export function getChoiceDivergenceDelta(choice: Choice): number {
   if (choice === "toward") return -2;
   if (choice === "repair") return -1;
-  if (choice === "release") return -1;
+  if (choice === "release") return 1;
   return 0;
 }
 

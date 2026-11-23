@@ -189,14 +189,51 @@ the title is set once, by `LetterTitle`, on the letter's axis. `docs/design.md`'
 "never 900-weight" rule now holds everywhere, not just in the code that was
 written after it.
 
+## Pass 7 — the other end of the line
+
+The product call: divergence must be reachable through play, not only through
+neglect. Two changes, one of them a lie the UI had been telling.
+
+**Change 1 — `release` diverges (+1).**
+Every delta was ≤ 0, so five Shadow unlocks (divergence ≥ 5) were unreachable
+except by missing days — a warning voice nobody could earn, and a scale whose
+only upward pressure was absence. The rising move is `release`, and not by
+invention: `components/divergence-gauge.tsx`'s tooltip already reads "Release:
+softens, invites strange voices", `buildChoiceOutcome("release")` already says
+the field "stays a little stranger", and the cast's voice-shift note already
+says release makes stranger voices audible. The score was the only part of the
+system that disagreed with its own copy.
+
+Magnitude is +1, not +2: releasing consumes an open thread, so the rate is
+limited by how many threads a player holds, and five releases — or a mix with
+neglect — is a sane price for a strange voice. `toward −2`, `repair −1`,
+`steady 0` and the missed-day `+1` are unchanged, so the converging half of the
+scale still works the way it did. Both maps updated together (server +
+`CHOICE_DELTA` mirror) and the gauge tooltip is now literally true.
+
+**Change 2 — the Shadow's script is true for both causes.**
+Its fallback opened with "you circling ${avoiding} and calling it patience",
+which is a lie for a player who reached divergence by deliberately setting
+threads down. It now opens on what was set down ("you setting things down and
+calling it light — ${avoiding} still among them") and closes on picking the
+smallest version back up, which is true for the neglect path too. The
+constellation's unlock hint moved from "Only during sustained avoidance" to
+"When the line has drifted too far". Recorded as a rule in `docs/design.md`: a
+voice's script must be true for every way its trigger can fire.
+
+Guarded by `packages/backend/convex/choice_effects.test.ts`: both directions
+exist, five releases reach the Shadow threshold, three `toward` moves settle a
+line at 4 back to zero, and changing a recorded choice applies the difference
+(`toward → release` at score 2 lands on 5, not 3) — the assertion the old
+all-non-positive model would have failed.
+
 ## Queued — next pass, in priority order
 
 The arrival-format set is complete: **whisper**, **voice-first**, **question**,
 plus the epigraph that makes a letter an answer. What is left is not arrival
 work:
 
-1. **The rising path of divergence** — still the biggest design lever and still
-   blocked on a product decision (below).
+1. **The rising path of divergence** — decided and shipped in pass 7.
 2. **Extend the waveform to native players** — the web player has it; the
    expo-audio natives still use their own status rows.
 3. **The gaps competitors own** — two-way live voice on non-web (Reflection has

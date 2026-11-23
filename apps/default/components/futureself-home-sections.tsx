@@ -960,15 +960,18 @@ export function ChoiceSection({
 // The divergence effect of each move, shown as a felt consequence after picking.
 //
 // MIRROR: this must stay identical to `getChoiceDivergenceDelta` in
-// packages/backend/convex/choice_effects.ts (toward -2, release -1, repair -1,
+// packages/backend/convex/choice_effects.ts (toward -2, repair -1, release +1,
 // steady 0) — the band below is a claim about the score, and a claim that
 // drifts from the server is a lie the user can catch. Note the server applies
 // `delta(next) - delta(previous)`, so *changing* a recorded choice can raise
 // divergence; this readout describes a first choice from a fresh line.
+//
+// Release is the rising path on purpose: it is the one move that lets a thread
+// go, and the gauge's own tooltip has always said it "invites strange voices".
 const CHOICE_DELTA: Record<Choice, { delta: number; note: string }> = {
   toward: { delta: -2, note: "The timeline settles ahead of you." },
   steady: { delta: 0, note: "The line holds where it is." },
-  release: { delta: -1, note: "The field softens, grows stranger." },
+  release: { delta: 1, note: "The field grows stranger, further out." },
   repair: { delta: -1, note: "A thread resolves." },
 };
 

@@ -166,7 +166,7 @@ export function buildConstellation(
       castMember: "shadow",
       label: "The Shadow",
       state: hasAvoidance ? "quiet" : "locked",
-      unlockHint: "Only during sustained avoidance",
+      unlockHint: "When the line has drifted too far",
       emotionalRegister: "Compassionate, once only, never punitive",
     },
     {

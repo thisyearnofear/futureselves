@@ -320,7 +320,7 @@ export function localFallbackTransmission(context: TransmissionContext, castMemb
   if (castMember === "shadow") {
     return {
       title: "You know which part you are avoiding",
-      text: `${name}, today was ${word}. Here is what I actually saw: you circling ${avoiding} and calling it patience. ${reactionEcho}${mirroredReply} The gap between where you are and where you could be is not talent or luck. It is the specific thing you refuse to do. Tonight, do the smallest version of it. Not symbolic. Actual.`,
+      text: `${name}, today was ${word}. Here is what I actually saw: you setting things down and calling it light — ${avoiding} still among them. ${reactionEcho}${mirroredReply} The gap between where you are and where you could be is not talent or luck. It is the specific thing you keep setting down instead of carrying. Tonight, pick up the smallest version of it. Not symbolic. Actual.`,
       actionPrompt: `Do the smallest real version of the thing you are avoiding: ${avoiding}. Not a plan. An action.`,
       cliffhanger: "Ignore this, and tomorrow's signal will feel the distance between what you said and what you did.",
     };

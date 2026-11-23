@@ -187,8 +187,12 @@ Status as of craft pass 4 — ✅ done, ◐ partial, ○ open.
 7. ○ **Onboarding trim**: five screens of questions is one or two more than
    the prompt needs. Cut after the first letter is proven — and pass 2 may
    already have solved the cold-start problem the trim was aimed at.
-8. ○ **The rising path of divergence**: every choice delta is ≤ 0
-   (`choice_effects.ts`), so play can only *steady* the line and only a missed
-   day raises it. Reigns' tension needs both ends reachable through play, or
-   the Shadow is scenery. **Product decision required before code** — it
-   changes which cast members unlock.
+8. ✅ **The rising path of divergence**: every choice delta used to be ≤ 0
+   (`choice_effects.ts`), so play could only *steady* the line and only a
+   missed day raised it — the Shadow (≥ 5) was scenery. Decided (product call,
+   Nov 2026): Reigns' two-ended model. `release` is now **+1**, the one move
+   that lets a thread go, matching what the gauge tooltip and the release
+   outcome copy already claimed; `toward −2` / `repair −1` / `steady 0` /
+   missed day `+1` are unchanged. The Shadow's unlock hint and its scripted
+   fallback were re-worded so the voice is true whether the line drifted by
+   letting go or by neglect.
