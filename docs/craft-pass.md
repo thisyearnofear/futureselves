@@ -113,26 +113,110 @@ The letter recipe reached the three surfaces still on the old treatment:
   identically on web and native). Replaces the flat progress bar in the web
   player, which is the submission platform.
 
+## Pass 5 — the voice is an object, and the letter answers
+
+Two changes on one surface (the settled/re-opened letter), both of which were
+rule violations rather than ideas:
+
+**Change 1 — the letter is no longer gated, and the voice is named.**
+Every settled view used to open on a 3-line teaser with a `Read full text`
+button: a card, a border, centred italic 15px, and a tap between the reader and
+the thing they came for. The research's second consequence is precisely the
+opposite ("read fast, feel slow"), and the teaser also silently gated the
+write-back composer — which now follows the letter directly.
+
+What replaced it is the framing the audio always deserved. The voice gets a
+small-caps part label (`a voice message`, then `the voice, again` once heard)
+with a hairline out to the measure edge; the body is labelled `transcript`;
+and if there is no voice, there is no `transcript` label. A voicemail you can
+read is the product in one frame, and the labels say so without a single chip,
+pill or badge.
+
+**Change 2 — the letter answers something, visibly.**
+The line already computed continuity and then hid it: `callbackLine` lived
+inside the reply composer as a grey hint, and the memory link sat below the
+letter as chrome. A user's own words never came back where they would mean
+something — at the top of the next letter.
+
+`buildContinuityMetadata` now also returns the *quotable* line
+(`epigraphQuote`/`epigraphLabel`): their last note back, or the reaction they
+gave it, in the first person. It renders above the letter — in the arrival
+cascade half a beat before the title, in the settled view above the
+`transcript` label — in the italic serif with a `you wrote back` / `you said`
+attribution. This is the partial discharge of `docs/design-research.md` §5 item
+6: our continuity was invisible, and invisible continuity reads as amnesia.
+
+Server-side the change is two optional strings on a computed return value; the
+validator and the client type carry them, and no stored document or migration
+is involved.
+
+## Pass 6 — a question from another self
+
+The third arrival format, and the only one that needed authoring rather than
+architecture. Two changes, one on each side of the same seam.
+
+**Change 1 — one day in four, the transmission is a question.**
+`isQuestionDay(historyCount)` returns true at days 4, 8, 12 … and the prompt's
+length instruction is *replaced* — not supplemented — by the question block.
+Both matter: a model told "40-70 words" and "one question" averages them into
+neither, and the whole point is a day the line does not deliver a letter.
+
+The day is **derived from the length of the history**, exactly like
+`getLetterShape`: no schema field, no flag, no migration, and — because the
+client lane (`lib/transmission-prompt.ts`, which serves QVAC and Firebase AI
+Logic) and the server lane (`convex/game.transmission.ts:buildPrompt`) both
+receive the same history — the two lanes agree on which day is a question day
+without talking to each other. The copies are commented as mirrors; drift there
+means the two lanes ask different models for different objects.
+
+The cast rotation does the "from another self" half for free: `chooseCastMember`
+already excludes recently-used voices and weights by streak, so a question day
+usually arrives in a voice other than yesterday's.
+
+**Change 2 — the question gets its own letter shape.**
+`LetterShape` gains `question` (≤ 220 chars ending in a question mark). It is
+the largest body type in the system — serif italic 26/37 on a 440px measure, so
+the line breaks inside breath — and its title drops to small-caps label scale,
+because on a question day the question is the artifact and the title is the
+label. Shape stays derived: a question day the model answered with a letter
+degrades into a letter instead of into a lie.
+
+While wiring the shape through the settled view, the third and last type recipe
+for the title was found and removed: the settled header set the title itself at
+24px/**weight 900**/tracking −0.6, so a settled letter showed the title twice in
+two different systems. The header now carries only the voice and the byline, and
+the title is set once, by `LetterTitle`, on the letter's axis. `docs/design.md`'s
+"never 900-weight" rule now holds everywhere, not just in the code that was
+written after it.
+
 ## Queued — next pass, in priority order
 
-1. **Finish arrival-format variability** — whisper exists; the missing forms are
-   *hear it first* (audio is the only way in until you press play) and *a
-   question from another self* (a day that opens with someone else's voice).
-   Both need prompt authoring, not architecture.
-2. **The rising path of divergence.** Every choice delta is ≤ 0, so choices can
-   only steady the line; the only way divergence rises is missing a choice the
-   day before (`getCheckInProgressionUpdate`). Reigns' tension needs both ends
-   reachable through play, otherwise the Shadow is scenery. **Design decision
-   required before code** — it changes what the cast unlocks.
-3. **Extend the waveform to native players** — the web player has it; the
+The arrival-format set is complete: **whisper**, **voice-first**, **question**,
+plus the epigraph that makes a letter an answer. What is left is not arrival
+work:
+
+1. **The rising path of divergence** — still the biggest design lever and still
+   blocked on a product decision (below).
+2. **Extend the waveform to native players** — the web player has it; the
    expo-audio natives still use their own status rows.
-4. **The gaps competitors own** — two-way live voice on non-web (Reflection has
-   it), and an inspectable "what your future selves remember" (Rosebud surfaces
-   it; our continuity is invisible).
-5. **Presence** — Finch's lesson is that widgets, not notifications, are the
+3. **The gaps competitors own** — two-way live voice on non-web (Reflection has
+   it), and a browsable "what your future selves remember" (Rosebud surfaces it;
+   the epigraph shows one thread, not the archive of them).
+4. **Presence** — Finch's lesson is that widgets, not notifications, are the
    retention engine. Out of scope for the web submission.
 
-## Verification for this pass
+## Verification — pass 5
+
+- `tsc --noEmit`: 153 errors, unchanged (all pre-existing Convex generated-type
+  noise); nothing in `transmission-player.tsx`, `letter.tsx`,
+  `game.state.ts`, `game.types.ts` or `lib/futureself.ts`.
+- `eslint`: the same pre-existing 8 in the touched files (6 `require()` ambient
+  audio imports, one unused `useLocalTTS`, one unused `Choice`); no new ones,
+  and `letter.tsx` is clean.
+- `expo export --platform web`: passes — this is the judged platform.
+- `npm run verify:submission`: 8/8.
+
+## Verification for pass 1
 
 - `tsc --noEmit`: 153 errors before and after (all pre-existing Convex/generated
   types); zero in `transmission-player.tsx`.

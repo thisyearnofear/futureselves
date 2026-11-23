@@ -160,10 +160,13 @@ correspondence.
 
 Status as of craft pass 4 — ✅ done, ◐ partial, ○ open.
 
-1. ✅ **Arrival-format variability** (§1): *whisper* (≤320 chars) landed in
-   pass 3 as `getLetterShape`. The remaining forms — *hear it first*, *a
-   question from another self* — move to pass 5 because they need prompt
-   authoring rather than architecture.
+1. ✅ **Arrival-format variability** (§1): all three forms are live.
+   *whisper* (≤320 chars) in pass 3; *hear it first* in pass 5 — not as a seal
+   over the text (which would fight item 2's "read fast") but by making the
+   voice a named object with the letter as its transcript; *a question from
+   another self* in pass 6, as a derived question day (`isQuestionDay`) whose
+   prompt is authored identically on both lanes, with the question getting its
+   own letter shape and type scale.
 2. ✅ **Choice feedback as movement** (§1, Reigns): `ChoiceLineDelta` in
    `futureself-home-sections.tsx` renders each choice's consequence as a
    staggered band with a magnitude/direction chip, mirroring
@@ -176,8 +179,11 @@ Status as of craft pass 4 — ✅ done, ◐ partial, ○ open.
    a reduce-motion path that renders the final state immediately.
 5. ✅ **Web measure**: the letter is set to a 560px measure and the arrival
    surface is bounded, so the judged platform no longer reads edge-to-edge.
-6. ○ **An inspectable memory** ("what your future selves remember"): Rosebud
-   surfaces it; ours is invisible, and invisibility reads as amnesia.
+6. ◐ **An inspectable memory** ("what your future selves remember"): Rosebud
+   surfaces it; ours was invisible, and invisibility reads as amnesia. Pass 5
+   quotes the reader's own last words above the next letter
+   (`continuity.epigraphQuote` → `LetterEpigraph`), so one thread is now
+   visible. A browsable "what the line remembers" surface is still open.
 7. ○ **Onboarding trim**: five screens of questions is one or two more than
    the prompt needs. Cut after the first letter is proven — and pass 2 may
    already have solved the cold-start problem the trim was aimed at.

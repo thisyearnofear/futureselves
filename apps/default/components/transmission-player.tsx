@@ -35,6 +35,8 @@ import {
   letterBodyStyle,
   letterTitleStyle,
   LetterBody,
+  LetterEpigraph,
+  LetterTitle,
 } from "@/components/letter";
 import { WaveformScrubber } from "@/components/waveform";
 import { TYPE } from "@/lib/design-tokens";
@@ -222,6 +224,24 @@ export function TransmissionPlayer({
 
   const isInArrival = transmission.status === "generating" || transmission.status === "text_ready";
 
+  /**
+   * A letter that already exists is already written.
+   *
+   * The teaser used to gate the text behind a "Read full text" tap on every
+   * settled view, which is the one thing the research says never to do to the
+   * artifact we sell (docs/competitive-landscape.md: "read fast, feel slow").
+   * What the teaser was really gating was the write-back card, which now
+   * follows the letter directly.
+   */
+  useEffect(() => {
+    if (!isInArrival) setShowFullText(true);
+  }, [transmission.id, isInArrival]);
+
+  // A voice exists in every client-side AI mode (client TTS when the server
+  // stored no audio file), so the voice card is a mode question, not a check
+  // for `audioUrl`.
+  const hasVoice = Boolean(transmission.audioUrl) || isLocalMode() || isFirebaseMode();
+
   const statusLabel = useMemo(() => {
     if (transmission.audioUrl) return "transmission";
     if (transmission.status === "text_ready") return "words ready";
@@ -236,12 +256,6 @@ export function TransmissionPlayer({
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     }
   }, []);
-
-  // Teaser: first 2 lines of the transmission
-  const teaserText = useMemo(() => {
-    const lines = transmission.text.split("\n");
-    return lines.slice(0, 2).join("\n").slice(0, 160);
-  }, [transmission.text]);
 
   const driftY = useSharedValue(0);
   useEffect(() => {
@@ -293,13 +307,15 @@ export function TransmissionPlayer({
         <AvatarReveal castMember={transmission.castMember} size={180} />
         <View style={styles.headerCopy}>
           <Text style={styles.cast}>{formatCastMember(transmission.castMember)}</Text>
+          {/* The title is not set here. It belongs on the letter's own axis,
+              in the letter's own type (see `LetterTitle` below): the header is
+              about *who is speaking*, and it used to repeat the title in a
+              third recipe (24px, weight 900, tracking −0.6) that `docs/design.md`
+              forbids outright. */}
           {isInArrival ? null : (
-            <>
-              <Text style={styles.title}>{transmission.title}</Text>
-              <Text style={styles.byline}>
-                {formatReceived(transmission.createdAt, transmission.dateKey)}
-              </Text>
-            </>
+            <Text style={styles.byline}>
+              {formatReceived(transmission.createdAt, transmission.dateKey)}
+            </Text>
           )}
         </View>
         <View style={styles.livePill}>
@@ -342,12 +358,31 @@ export function TransmissionPlayer({
           cliffhanger={transmission.cliffhanger}
           audioUrl={transmission.audioUrl}
           premium={isAwakened}
+          epigraphQuote={transmission.continuity?.epigraphQuote}
+          epigraphLabel={transmission.continuity?.epigraphLabel}
           onRevealComplete={() => setShowFullText(true)}
         />
       ) : (
         <>
-          {transmission.audioUrl || isLocalMode() || isFirebaseMode() ? (
+          {hasVoice ? (
             <AnimatedReanimated.View entering={ZoomIn.duration(500).springify().damping(14)}>
+              {/* The voice is an object here, not a decoration on top of the
+                  text: it gets a name, the waveform is its shape, and the
+                  letter below is labelled as what it is — the transcript.
+                  A voicemail you can read is the whole product in one frame. */}
+              <View style={styles.letterMeasure}>
+                <View style={styles.partLabelRow}>
+                  <Ionicons
+                    name={hasListened ? "checkmark-circle-outline" : "mic-outline"}
+                    size={12}
+                    color={hasListened ? "#9DD6A0" : "#F7D38B"}
+                  />
+                  <Text style={styles.partLabel}>
+                    {hasListened ? "the voice, again" : "a voice message"}
+                  </Text>
+                  <View style={styles.partRule} />
+                </View>
+              </View>
               <AudioPlayer
                 audioUrl={transmission.audioUrl ?? ""}
                 title={transmission.title}
@@ -361,30 +396,33 @@ export function TransmissionPlayer({
             <TextOnlyNotice onRetry={undefined} />
           )}
 
-          {/* Text reveal: teaser before listening, full text after */}
-          {!showFullText && !isInArrival ? (
-            <AnimatedReanimated.View entering={FadeIn.delay(400).duration(600)} style={styles.teaserWrap}>
-              {/* A teaser is the letter, cut off — not the letter with an
-                  ellipsis bolted on. Same measure and type as the body, with
-                  the cut line fading so the eye reads it as "there is more". */}
-              <View style={styles.letterMeasure}>
-                <Text
-                  style={[letterBodyStyle(getLetterShape(transmission.text)), styles.teaserFade]}
-                  numberOfLines={3}
-                >
-                  {teaserText}
-                </Text>
-              </View>
-              <Pressable
-                onPress={() => setShowFullText(true)}
-                style={({ pressed }) => [styles.readFullToggle, pressed && styles.pressed]}
-              >
-                <Ionicons name="reader-outline" size={14} color="#F7D38B" />
-                <Text style={styles.readFullText}>Read full text</Text>
-              </Pressable>
-            </AnimatedReanimated.View>
-          ) : !isInArrival ? (
+          {/* The letter is never gated. Above it, when the line has something
+              to answer, sits the user's own last words as an epigraph — the
+              letter as correspondence rather than a notification. */}
+          {!isInArrival ? (
             <>
+              <View style={[styles.letterMeasure, styles.settledTitleWrap]}>
+                <LetterTitle
+                  title={transmission.title}
+                  shape={getLetterShape(transmission.text)}
+                />
+              </View>
+              {transmission.continuity?.epigraphQuote ? (
+                <AnimatedReanimated.View entering={FadeIn.delay(160).duration(700)}>
+                  <LetterEpigraph
+                    quote={transmission.continuity.epigraphQuote}
+                    label={transmission.continuity.epigraphLabel}
+                  />
+                </AnimatedReanimated.View>
+              ) : null}
+              {hasVoice ? (
+                <View style={styles.letterMeasure}>
+                  <View style={styles.partLabelRow}>
+                    <Text style={styles.partLabelMuted}>transcript</Text>
+                    <View style={styles.partRule} />
+                  </View>
+                </View>
+              ) : null}
               <AnimatedReanimated.View entering={FadeIn.delay(200).duration(600)}>
                 <LetterBody
                   text={transmission.text}
@@ -544,6 +582,9 @@ interface ArrivalSequenceProps {
   audioUrl: string | null;
   /** Awakened entitlement — decides which lane the wait copy may promise. */
   premium: boolean;
+  /** The user's last words, quoted above the letter they are answering. */
+  epigraphQuote?: string;
+  epigraphLabel?: string;
   onRevealComplete?: () => void;
 }
 
@@ -554,6 +595,8 @@ function ArrivalSequence({
   text,
   cliffhanger,
   premium,
+  epigraphQuote,
+  epigraphLabel,
   onRevealComplete,
 }: ArrivalSequenceProps) {
   const [phase, setPhase] = useState<ArrivalPhase>("liminal");
@@ -659,7 +702,7 @@ function ArrivalSequence({
     }
 
     const durations =
-      shape === "whisper" ? WHISPER_PHASE_DURATIONS : PHASE_DURATIONS;
+      shape === "letter" ? PHASE_DURATIONS : WHISPER_PHASE_DURATIONS;
     const duration = durations[phase as keyof typeof durations];
     if (!duration) return;
 
@@ -797,6 +840,15 @@ function ArrivalSequence({
 
       {phase === "reveal" || phase === "complete" ? (
         <View style={styles.revealContainer}>
+          {/* The epigraph lands half a beat before the title, so the reader
+              registers that this letter is an answer before they read it. */}
+          {epigraphQuote ? (
+            <AnimatedReanimated.View
+              entering={reduceMotion ? undefined : FadeIn.duration(500)}
+            >
+              <LetterEpigraph quote={epigraphQuote} label={epigraphLabel} />
+            </AnimatedReanimated.View>
+          ) : null}
           <AnimatedReanimated.Text
             entering={reduceMotion ? undefined : FadeIn.duration(400)}
             style={[letterTitleStyle(shape), styles.revealTitleSpacing]}
@@ -1516,15 +1568,6 @@ const styles = StyleSheet.create({
     textTransform: "uppercase",
     textAlign: "center",
   },
-  title: {
-    color: "#F8F0DE",
-    fontSize: 24,
-    fontWeight: "900",
-    letterSpacing: -0.6,
-    marginTop: 4,
-    maxWidth: 260,
-    textAlign: "center",
-  },
   livePill: {
     flexDirection: "row",
     alignItems: "center",
@@ -1627,6 +1670,10 @@ const styles = StyleSheet.create({
     width: "100%",
     maxWidth: 560,
     alignSelf: "center",
+  },
+  settledTitleWrap: {
+    marginTop: 4,
+    marginBottom: 18,
   },
   revealTitle: {
     color: "#F8F0DE",
@@ -1788,9 +1835,6 @@ const styles = StyleSheet.create({
     fontSize: 17,
     lineHeight: 27,
     textAlign: "center",
-  },
-  teaserFade: {
-    color: "rgba(232,225,211,0.72)",
   },
   postscript: {
     width: "100%",
@@ -2011,41 +2055,32 @@ const styles = StyleSheet.create({
     opacity: 0.78,
     transform: [{ scale: 0.98 }],
   },
-  // ─── Teaser (text reveal) ───
-  teaserWrap: {
-    width: "100%",
-    gap: 12,
-    padding: 18,
-    borderRadius: 24,
-    borderCurve: "continuous",
-    backgroundColor: "rgba(9,11,24,0.45)",
-    borderWidth: 1,
-    borderColor: "rgba(247,211,139,0.1)",
-  },
-  teaserText: {
-    color: "rgba(232,225,211,0.6)",
-    fontSize: 15,
-    lineHeight: 24,
-    fontStyle: "italic",
-    textAlign: "center",
-  },
-  readFullToggle: {
+  // ─── Part labels (the voice / its transcript) ───
+  // Small caps, letterspaced, on the letter's axis with a hairline running out
+  // to the measure's edge. Same vocabulary as the P.S.: a rule and a quiet
+  // mark, never a chip or a pill.
+  partLabelRow: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-    alignSelf: "center",
-    paddingVertical: 8,
-    paddingHorizontal: 14,
-    borderRadius: 999,
-    backgroundColor: "rgba(247,211,139,0.08)",
-    borderWidth: 1,
-    borderColor: "rgba(247,211,139,0.16)",
+    gap: 8,
+    marginBottom: 10,
   },
-  readFullText: {
-    color: "#F7D38B",
-    fontSize: 12,
-    fontWeight: "800",
+  partLabel: {
+    fontSize: 10.5,
+    letterSpacing: 1.6,
+    textTransform: "uppercase",
+    color: "#8C93AE",
+  },
+  partLabelMuted: {
+    fontSize: 10.5,
+    letterSpacing: 1.6,
+    textTransform: "uppercase",
+    color: "rgba(140,147,174,0.72)",
+  },
+  partRule: {
+    flex: 1,
+    height: 1,
+    backgroundColor: "rgba(255,255,255,0.08)",
   },
   // ─── Waveform ───
   waveformRow: {

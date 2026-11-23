@@ -87,6 +87,9 @@ export const transmissionContinuityReturnValidator = v.union(
     responseEcho: v.optional(v.string()),
     rewardLabel: v.optional(v.string()),
     audioArrivalNote: v.optional(v.string()),
+    /** What the letter is answering, in the user's words — quoted above it. */
+    epigraphQuote: v.optional(v.string()),
+    epigraphLabel: v.optional(v.string()),
   }),
   v.null(),
 );
@@ -309,6 +312,8 @@ export interface TransmissionContinuityReturn {
   responseEcho?: string;
   rewardLabel?: string;
   audioArrivalNote?: string;
+  epigraphQuote?: string;
+  epigraphLabel?: string;
 }
 
 export interface TransmissionMemoryReturn {

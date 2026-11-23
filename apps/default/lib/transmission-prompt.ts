@@ -141,6 +141,21 @@ const LOCAL_SPARSE_CAST = new Set<CastMember>([
   "the_dissolver",
 ]);
 
+/**
+ * Question day — one day in four, the letter is replaced by a question.
+ *
+ * This is the third arrival format (`docs/design-research.md` §1): the line
+ * does not always deliver a letter; sometimes it only asks. Derived from the
+ * length of the history rather than stored, so the client lane
+ * (`lib/transmission-prompt.ts`) and the server lane
+ * (`convex/game.transmission.ts`) agree with no schema change, no flag and no
+ * migration — the same rule as `getLetterShape`. Keep the two copies in sync:
+ * if they drift, the two lanes ask different models for different objects.
+ */
+export function isQuestionDay(historyCount: number): boolean {
+  return historyCount > 2 && historyCount % 4 === 3;
+}
+
 function buildLocalLengthInstruction(historyCount: number, castMember: CastMember): string {
   if (historyCount === 0) {
     return LOCAL_SPARSE_CAST.has(castMember)
@@ -150,6 +165,14 @@ function buildLocalLengthInstruction(historyCount: number, castMember: CastMembe
   if (historyCount <= 2) return "- 90-130 words. The line is young; the voice is still earning its economy.";
   return "- 40-70 words. You two have history now; economy is intimacy. The Ghost and The Flatlined may break below 40 words — sparse is their register.";
 }
+
+const QUESTION_DAY_BLOCK = `TODAY IS A QUESTION DAY — do not write a letter.
+- The entire transmission is ONE question, 25 words or fewer, in the second person.
+- It has to be a question only this voice could ask: connect two things they told the line and ask about the seam between them. If it could be asked of anyone, it is wrong.
+- No greeting, no preamble, no closing, no second sentence that softens it. The question is the whole message.
+- title: 2-4 words naming the question's subject — not a summary and not a repeat of the question.
+- cliffhanger: still required — one line on what answering it opens tomorrow.
+- actionPrompt: still required, and it should be the smallest honest version of the question: something they can do tonight and know whether they did.`;
 
 const LOCAL_FIRST_CONTACT_BLOCK =
   "TODAY IS FIRST CONTACT — the first message this person has ever received from this line. No streak, no history. This one message is the whole product right now:\n" +
@@ -192,7 +215,11 @@ export function buildLocalPrompt(
   // Day-1 signal: history before today is empty regardless of streak counting.
   const historyCount = recentTransmissions.length;
   const firstContactBlock = historyCount === 0 ? LOCAL_FIRST_CONTACT_BLOCK : null;
-  const lengthInstruction = buildLocalLengthInstruction(historyCount, castMember);
+  // A question day overrides the length instruction outright: a model given
+  // both "40-70 words" and "one question" averages them into neither.
+  const lengthInstruction = isQuestionDay(historyCount)
+    ? QUESTION_DAY_BLOCK
+    : buildLocalLengthInstruction(historyCount, castMember);
 
   // A2: Streak milestone callback at 7/14/30 days.
   const streak = persona.streak;

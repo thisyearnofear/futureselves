@@ -161,6 +161,22 @@ const SPARSE_CAST_MEMBERS: ReadonlySet<CastMember> = new Set([
   "the_dissolver",
 ]);
 
+/**
+ * Question day — one day in four, the letter is replaced by a question.
+ *
+ * The third arrival format (`docs/design-research.md` §1): the line does not
+ * always deliver a letter; sometimes it only asks, and the cast rotation
+ * usually makes that ask come from a voice other than yesterday's. Derived from
+ * the length of the history rather than stored, so this lane and the client
+ * mirror (`lib/transmission-prompt.ts`) agree with no schema change, no flag
+ * and no migration — the same rule as `getLetterShape`. Keep the two copies in
+ * sync: if they drift, the two lanes ask different models for different
+ * objects.
+ */
+export function isQuestionDay(historyCount: number): boolean {
+  return historyCount > 2 && historyCount % 4 === 3;
+}
+
 function buildLengthInstruction(
   historyCount: number,
   castMember: CastMember,
@@ -181,6 +197,14 @@ function buildLengthInstruction(
 // The day-1 failure mode was thin, templated content: the voice echoing back
 // exactly what onboarding collected. This block makes first contact do the one
 // thing a form letter can't — an unprompted inference.
+const QUESTION_DAY_BLOCK = `TODAY IS A QUESTION DAY — do not write a letter.
+- The entire transmission is ONE question, 25 words or fewer, in the second person.
+- It has to be a question only this voice could ask: connect two things they told the line and ask about the seam between them. If it could be asked of anyone, it is wrong.
+- No greeting, no preamble, no closing, no second sentence that softens it. The question is the whole message.
+- title: 2-4 words naming the question's subject — not a summary and not a repeat of the question.
+- cliffhanger: still required — one line on what answering it opens tomorrow.
+- actionPrompt: still required, and it should be the smallest honest version of the question: something they can do tonight and know whether they did.`;
+
 const FIRST_CONTACT_BLOCK = `TODAY IS FIRST CONTACT — the first message this person has ever received from any voice on this line. No streak, no history, no earned trust. This single message is the entire product right now, so treat it like the opening of a great story:
 - Land like a voice message from one specific person who has clearly thought about them — not a narrator, not a welcome bot.
 - They gave you coordinates: their chapter, their arc, the thing they're avoiding, what's draining them. Cross at least two of them into one observation or one question they did NOT state themselves. An inference they didn't hand you is the moment the voice stops feeling like a form.
@@ -249,7 +273,11 @@ export function buildPrompt(
   // Day-1 signal: history before today is empty regardless of streak counting.
   const historyCount = context.recentTransmissions.length;
   const firstContactBlock = historyCount === 0 ? FIRST_CONTACT_BLOCK : null;
-  const lengthInstruction = buildLengthInstruction(historyCount, castMember);
+  // A question day overrides the length instruction outright: a model given
+  // both "40-70 words" and "one question" averages them into neither.
+  const lengthInstruction = isQuestionDay(historyCount)
+    ? QUESTION_DAY_BLOCK
+    : buildLengthInstruction(historyCount, castMember);
 
   return `${firstContactBlock ? `${firstContactBlock}\n\n` : ""}Create today's futureself transmission as JSON only.
 

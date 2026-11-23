@@ -63,11 +63,19 @@ The transmission is the product, so it has one typography in both places it
 renders (the arrival cascade and the settled view under the player). Shared
 recipe: `components/letter.tsx` — never re-style a letter locally.
 
-- **Shape is derived, never stored.** Short transmissions (≤ 320 characters)
-  are **whispers**: italic serif, centred, and paced fast (600/800/900ms
-  phases instead of 1200/1800/1800) because a note shouldn't make you wait like
-  a letter. Everything else is a **letter**: serif title, 17/29 UI body,
-  left-aligned on one axis with the byline.
+- **Shape is derived, never stored.** Three shapes, all inferred from the text:
+  - **whisper** (≤ 320 chars): italic serif, centred, paced fast
+    (600/800/900ms phases instead of 1200/1800/1800) because a note shouldn't
+    make you wait like a letter.
+  - **question** (≤ 220 chars ending in `?`, i.e. a question day): the largest
+    body type in the system — serif italic 26/37 on a 440px measure, so the
+    line breaks inside breath — with its title dropped to small-caps label
+    scale. On a question day the question is the artifact and the title is the
+    label.
+  - **letter**: serif title, 17/29 UI body, left-aligned on one axis with the
+    byline.
+  A shape inferred from content means the format can never lie: if the model
+  answered a question day with a letter, it renders as a letter.
 - **Measure.** Body and title cap at 560px (≈ 60 characters at 17px) and are
   centred as a column. On web — the judged platform — uncapped display type
   stretches to the viewport, which is the fastest way to look like a prototype.
@@ -81,7 +89,31 @@ recipe: `components/letter.tsx` — never re-style a letter locally.
   intimate object in the app is the old treatment.
 - **No 900-weight, no centred body copy in a letter.** Both were pre-existing
   violations; the spec's rule ("never `fontWeight: "900"`", "italic serif is
-  for things a voice says") applies to the letter too.
+  for things a voice says") applies to the letter too. The title is set **once**,
+  by `LetterTitle`, on the letter's axis — a header that repeats it in its own
+  type is how the last 900-weight survived five passes.
+- **One day in four, the letter is a question.** `isQuestionDay(historyCount)`
+  drives the prompt on both lanes (client mirror + `game.transmission.ts`) and
+  replaces the length instruction rather than joining it. The day is derived
+  from history length, so no schema field, flag or migration is involved.
+- **The letter is never gated.** No teaser, no "read full text" tap, no
+  typewriter: the artifact is what we sell, so anything that stands between a
+  reader and the body is a defect (`docs/competitive-landscape.md`, "read fast,
+  feel slow"). What a teaser was really gating — the write-back card — follows
+  the letter instead of hiding it.
+- **The parts are named, not decorated.** The voice is introduced by a small
+  caps label (`a voice message` → `the voice, again` once heard) and the body by
+  `transcript`, each on the letter's axis with a hairline running out to the
+  measure edge. Same vocabulary as the `P.S.`: a rule and a quiet mark, never a
+  chip, pill or badge. If there is no voice, there is no `transcript` label —
+  never claim a modality the build does not have.
+- **The letter answers.** When the line knows what the reader said last time
+  (`continuity.epigraphQuote`), it is quoted **above** the new letter in the
+  italic serif with a `you wrote back` / `you said` attribution — in the arrival
+  cascade too, half a beat before the title. Continuity that is only mentioned
+  in a banner reads as amnesia; continuity quoted back as an epigraph reads as
+  correspondence. The prose fields (`callbackLine`, `responseEcho`) stay in the
+  reply composer where they belong; the client gets the raw quotable line.
 
 ## Consequence
 

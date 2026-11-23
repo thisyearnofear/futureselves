@@ -100,6 +100,9 @@ export interface TransmissionContinuityState {
   responseEcho?: string;
   rewardLabel?: string;
   audioArrivalNote?: string;
+  /** The line this letter answers, quoted above it (`LetterEpigraph`). */
+  epigraphQuote?: string;
+  epigraphLabel?: string;
 }
 
 export interface TransmissionMemoryState {

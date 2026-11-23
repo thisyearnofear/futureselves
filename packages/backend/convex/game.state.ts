@@ -186,7 +186,32 @@ function buildContinuityMetadata(
         ? "The voice caught up to the words."
         : undefined;
 
-  if (!callbackLine && !responseEcho && !rewardLabel && !audioArrivalNote) {
+  // The epigraph — what this letter is answering, in the user's own words.
+  //
+  // `callbackLine` and `responseEcho` are *sentences about* continuity: right
+  // inside the reply composer, wrong as furniture above a letter. The client
+  // needs the raw material instead: the note they wrote back last time, or the
+  // reaction they gave it, so it can be quoted above the next letter and the
+  // correspondence becomes visible at the moment it matters
+  // (docs/design-research.md §5 item 6: invisible continuity reads as amnesia).
+  const epigraphQuote = previousResponse?.replyNote
+    ? trimSnippet(previousResponse.replyNote, 88)
+    : previousResponse?.reaction
+      ? reactionEpigraphMap[previousResponse.reaction]
+      : undefined;
+  const epigraphLabel = previousResponse?.replyNote
+    ? "you wrote back"
+    : previousResponse?.reaction
+      ? "you said"
+      : undefined;
+
+  if (
+    !callbackLine &&
+    !responseEcho &&
+    !rewardLabel &&
+    !audioArrivalNote &&
+    !epigraphQuote
+  ) {
     return null;
   }
 
@@ -195,6 +220,8 @@ function buildContinuityMetadata(
     responseEcho,
     rewardLabel,
     audioArrivalNote,
+    epigraphQuote,
+    epigraphLabel,
   };
 }
 
@@ -242,6 +269,18 @@ const reactionEchoMap: Record<Reaction, string> = {
   not_quite: "not quite — try again with more truth.",
   did_it: "I did it.",
   keep_close: "keep this one close.",
+};
+
+/**
+ * The same reactions, written as the user's own sentence rather than as a
+ * system echo — used for the epigraph above the next letter, where the line
+ * has to be quotable in the first person (see `buildContinuityMetadata`).
+ */
+const reactionEpigraphMap: Record<Reaction, string> = {
+  landed: "This landed.",
+  not_quite: "Not quite.",
+  did_it: "I did it.",
+  keep_close: "Keep this one close.",
 };
 
 function getRewardLabel(
