@@ -123,9 +123,22 @@ guilts you. The design spec's word for this is silence.
 
 ---
 
-## 4. What this pass actually changed
+## 4. What these passes actually changed
 
-Pass 2, per the `docs/design.md` protocol (1–2 things per pass):
+Four craft passes have run since this research, each holding to the
+`docs/design.md` protocol of **1–2 changes per pass on one surface**. The full
+diff for every pass lives in `docs/craft-pass.md`; this section keeps the
+research-derived reasoning that produced each one.
+
+| Pass | Surface | Change | Rule it wrote |
+|---|---|---|---|
+| 1 | arrival | reveal cascade instead of a 12.6s typewriter; the wait names the lane | Motion budget (amended), Wait states |
+| 2 | arrival | the first letter arrives unasked; the letter dates itself | first-run rule |
+| 3 | letter | the letter becomes an object (`components/letter.tsx`); choices move a band | The letter, Consequence |
+| 4 | corpus | teaser = the letter cut off; cliffhanger = a postscript; audio = waveform | The letter (applied to all states) |
+
+Pass 2 in detail, because it is the one this research most directly predicted:
+
 
 **Change 1 — the first letter arrives unasked.**
 Onboarding used to end in an empty chamber that demanded a check-in word
@@ -145,16 +158,31 @@ correspondence.
 
 ## 5. Backlog, ranked by expected effect per unit of risk
 
-1. **Arrival-format variability** (§1): the biggest untapped retention
-   mechanic, and it needs authoring, not architecture.
-2. **Choice feedback as movement** (§1, Reigns): make the gauge nudge on the
-   swipe, and make the far end visibly dangerous.
-3. **Day boundary made explicit**: "the next letter arrives at 6am", not a
-   streak number.
-4. **Haptic phrasing** (§3): one accent at arrival, silence between phases.
-5. **Web measure**: `maxWidth` on display lines — free on mobile, correct on
-   the platform we're judged on.
-6. **An inspectable memory** ("what your future selves remember"): Rosebud
+Status as of craft pass 4 — ✅ done, ◐ partial, ○ open.
+
+1. ✅ **Arrival-format variability** (§1): *whisper* (≤320 chars) landed in
+   pass 3 as `getLetterShape`. The remaining forms — *hear it first*, *a
+   question from another self* — move to pass 5 because they need prompt
+   authoring rather than architecture.
+2. ✅ **Choice feedback as movement** (§1, Reigns): `ChoiceLineDelta` in
+   `futureself-home-sections.tsx` renders each choice's consequence as a
+   staggered band with a magnitude/direction chip, mirroring
+   `packages/backend/convex/choice_effects.ts`. The far end is *still* not
+   dangerous (see 8).
+3. ◐ **Day boundary made explicit**: the byline dates the letter
+   (`received nov 22 · 6:04 am`), so a letter reads as belonging to a day. The
+   forward-looking half — "the next one arrives at 6am" — is not written.
+4. ✅ **Haptic phrasing** (§3): one accent at `reveal`, restrained phases, and
+   a reduce-motion path that renders the final state immediately.
+5. ✅ **Web measure**: the letter is set to a 560px measure and the arrival
+   surface is bounded, so the judged platform no longer reads edge-to-edge.
+6. ○ **An inspectable memory** ("what your future selves remember"): Rosebud
    surfaces it; ours is invisible, and invisibility reads as amnesia.
-7. **Onboarding trim**: five screens of questions is one or two more than the
-   prompt needs. Cut after the first letter is proven.
+7. ○ **Onboarding trim**: five screens of questions is one or two more than
+   the prompt needs. Cut after the first letter is proven — and pass 2 may
+   already have solved the cold-start problem the trim was aimed at.
+8. ○ **The rising path of divergence**: every choice delta is ≤ 0
+   (`choice_effects.ts`), so play can only *steady* the line and only a missed
+   day raises it. Reigns' tension needs both ends reachable through play, or
+   the Shadow is scenery. **Product decision required before code** — it
+   changes which cast members unlock.

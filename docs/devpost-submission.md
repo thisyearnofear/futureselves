@@ -85,6 +85,17 @@ Design decisions worth calling out:
    site; the pre-existing Anthropic/ElevenLabs avatar and voicemail paths are
    gated off in firebase mode rather than left dormant-but-live.
 
+**Design evidence, if the judges want receipts:** `docs/design.md` is the
+design system written as *rules* (positioning, type, the letter, consequence,
+wait states, motion budget) with an explicit 1–2-changes-per-pass protocol;
+`docs/craft-pass.md` is the diff history against those rules, including one
+where the shipped code violated the spec (a 12.6-second typewriter reveal) and
+was measured and removed; `docs/design-research.md` records the comparable
+products whose mechanics were studied and what was deliberately *not* copied.
+The arrival surface the video shows — the generated letter, its byline, the
+lane line during the wait, the per-request inference panel — is the output of
+those documents, not a coat of paint over them.
+
 ## What I built during the submission period (Nov 11–30, 2026)
 
 Required disclosure — Future Selves existed before this contest.
@@ -109,6 +120,11 @@ fully-on-device build.
    premium TTS moved off a retired preview model.
 6. `docs/firebase-hybrid-ai.md` — the verified rules analysis, platform scope
    decision, and plan this submission followed.
+7. The craft passes that carry the design score: the letter as one typography
+   (`components/letter.tsx`), the arrival reveal rebuilt to be readable in
+   ~1.1s instead of 12.6s, the wait line that names the inference lane, the
+   waveform scrubber, and the rule set in `docs/design.md` they were held to.
+   `docs/craft-pass.md` is the record, including the measurement.
 
 Commits are in the repo history; `git log --since=2026-11-11` is the receipt.
 

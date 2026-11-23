@@ -94,11 +94,15 @@ patience before it spends its own craft.
 
 ## Consequences for the craft pass
 
-1. **Make the wait carry the thesis** — the lane is our differentiator and the
-   wait is where the user is most attentive. A spinner there throws away the
-   one moment we could prove the architecture.
-2. **Read fast, feel slow** — our strongest asset is an artifact people want to
-   *read*, so any treatment that delays legibility works against the product
-   (see `docs/craft-pass.md`, finding 1).
-3. **Front-load the artifact** — the sooner a judge or a new user receives one
-   real letter, the sooner everything else on this page becomes believable.
+1. ✅ **Make the wait carry the thesis** — the wait now names the lane
+   (`Writing on this device` / `Writing through Firebase`), derived from the
+   environment rather than from optimism, and the pill states the fact on
+   arrival (`docs/craft-pass.md`, finding 2).
+2. ✅ **Read fast, feel slow** — the 12.6s typewriter was deleted for a
+   ~1.1s cascade, and the letter is now set in one typography in both render
+   states (`components/letter.tsx`). Nothing in the arrival delays legibility.
+3. ✅ **Front-load the artifact** — the first letter now arrives unasked at the
+   end of onboarding, in the client-side AI modes, with no check-in word
+   required (`docs/craft-pass.md`, pass 2).
+4. ○ **What they own that we do not** — two-way live voice off web, and an
+   inspectable memory. Both are queued in `docs/craft-pass.md`.
