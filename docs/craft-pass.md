@@ -227,6 +227,46 @@ line at 4 back to zero, and changing a recorded choice applies the difference
 (`toward → release` at score 2 lands on 5, not 3) — the assertion the old
 all-non-positive model would have failed.
 
+## Pass 8 — the waveform on native, and a place where the line can be read
+
+The two items left in this file's queue that are not platform work.
+
+**Change 1 — the scrubber reaches the native players.**
+The web player got `WaveformScrubber` in pass 4 and the expo-audio players kept
+their old treatment: a seven-bar animation on a fixed loop (a waveform that told
+you nothing about the voice) above a flat progress bar. Both are gone. The native
+player now uses the same deterministic contour, filled to `status.currentTime`,
+and a tap seeks through `player.seekTo()` with a selection haptic — so the one
+object that is *a voice* behaves like one on the platform the app actually ships
+to, not only the one it is judged on.
+
+The OS-speech path (free tier, native) keeps its play/stop control and no
+scrubber: `expo-speech` reports no position, and a progress bar driven by a
+timer would be a fabricated reading. The `transcript` label already tells the
+reader what they are looking at.
+
+**Change 2 — "what the line remembers" exists.**
+`docs/design-research.md` §5 item 6 called it: Rosebud surfaces what it
+remembers, we computed continuity on every request and let nobody browse it. The
+new `convex/memory.ts:getMemoryLedger` returns the three things the line actually
+carries — the notes the player wrote back (in order, with the letter and voice
+they answered), every thread with its state, and which voices have spoken — and
+`app/memory.tsx` sets them in the corpus's own vocabulary: quotes in the italic
+serif, states in small caps on a hairline, totals as one line of small print at
+the bottom. Nothing on the screen resembles a KPI card; a memory surface that
+keeps score turns reflection into arithmetic.
+
+Reached from the archive (a quiet row with a serif line, not a stat card) and
+from the transmission's memory banner, which used to open the archive of letters
+when the thing it was talking about was a *thread*.
+
+Backend note: the query is written without `returns:`. Every `returns:` in this
+repo fails to type-check because `query()` resolves to `GenericDataModel` (the
+same root cause as the 150-odd pre-existing `tsc` errors), so adding it would
+have added errors that mask new ones. The validator is exported as
+`memoryLedgerReturnValidator`, ready to wire up when that is fixed, and the
+client type in `lib/futureself.ts` carries a MIRROR warning.
+
 ## Queued — next pass, in priority order
 
 The arrival-format set is complete: **whisper**, **voice-first**, **question**,
@@ -234,13 +274,14 @@ plus the epigraph that makes a letter an answer. What is left is not arrival
 work:
 
 1. **The rising path of divergence** — decided and shipped in pass 7.
-2. **Extend the waveform to native players** — the web player has it; the
-   expo-audio natives still use their own status rows.
-3. **The gaps competitors own** — two-way live voice on non-web (Reflection has
-   it), and a browsable "what your future selves remember" (Rosebud surfaces it;
-   the epigraph shows one thread, not the archive of them).
-4. **Presence** — Finch's lesson is that widgets, not notifications, are the
+2. **The gaps competitors own** — two-way live voice on non-web (Reflection has
+   it). The browsable-memory gap is closed (pass 8).
+3. **Presence** — Finch's lesson is that widgets, not notifications, are the
    retention engine. Out of scope for the web submission.
+4. **The pre-existing Convex typing** — one root cause (`query()` resolving to
+   `GenericDataModel`) accounts for essentially every error in
+   `tsc --noEmit`, and it costs a validator per new function in `returns:`
+   omissions. Fixing it is a contained task that unblocks `returns:` everywhere.
 
 ## Verification — pass 5
 

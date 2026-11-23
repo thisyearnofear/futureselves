@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useQuery } from "convex/react";
+import { useRouter } from "expo-router";
 import { api } from "@/convex/_generated/api";
 import type { GameState } from "@/lib/futureself";
 import { getLocalDateKey } from "@/lib/futureself";
@@ -17,6 +18,7 @@ import { styles } from "@/components/futureself-home.styles";
 import { useSavedSignalPins } from "@/lib/saved-signal-pins";
 
 export default function ArchiveScreen() {
+  const router = useRouter();
   const [dateKey] = useState(() => getLocalDateKey());
   const [archiveFilter, setArchiveFilter] = useState<MemoryArchiveFilter>("all");
   const state = useQuery(api.game.getState, { dateKey });
@@ -70,6 +72,19 @@ export default function ArchiveScreen() {
               </View>
             </View>
           </View>
+
+          <Pressable
+            onPress={() => router.push("/memory" as never)}
+            style={({ pressed }) => [styles.archiveMemoryLink, pressed && { opacity: 0.75 }]}
+          >
+            <View style={{ flex: 1 }}>
+              <Text style={styles.archiveMemoryLinkTitle}>What the line remembers</Text>
+              <Text style={styles.archiveMemoryLinkBody}>
+                Your notes back, the threads it is still carrying, and every voice that has spoken.
+              </Text>
+            </View>
+            <Text style={styles.archiveMemoryLinkChevron}>›</Text>
+          </Pressable>
 
           <MemoryArchiveSection
             expandedByDefault

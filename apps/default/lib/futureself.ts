@@ -129,6 +129,52 @@ export interface TransmissionState {
   createdAt: number;
 }
 
+/**
+ * The memory ledger — "what the line remembers" (`app/memory.tsx`).
+ *
+ * MIRROR: this must stay identical to `memoryLedgerReturnValidator` in
+ * `packages/backend/convex/memory.ts`. The query deliberately omits `returns:`
+ * (see the note there), so the client is the only place the shape is written
+ * down twice — which is why it is written down with a warning.
+ */
+export interface MemoryLedgerNote {
+  responseId: string;
+  transmissionId: string;
+  dateKey: string;
+  castMember: CastMember;
+  title: string;
+  note: string;
+  createdAt: number;
+}
+
+export interface MemoryLedgerThread {
+  threadId: string;
+  title: string;
+  status: "open" | "resolved" | "quiet";
+  castMember: CastMember;
+  seed: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface MemoryLedgerVoice {
+  castMember: CastMember;
+  count: number;
+  lastDateKey: string;
+}
+
+export interface MemoryLedger {
+  notes: MemoryLedgerNote[];
+  threads: MemoryLedgerThread[];
+  voices: MemoryLedgerVoice[];
+  totals: {
+    letters: number;
+    notes: number;
+    openThreads: number;
+    quietThreads: number;
+  };
+}
+
 export interface ConstellationStar {
   castMember: CastMember;
   label: string;

@@ -19,6 +19,7 @@ import type * as game from "../game.js";
 import type * as generate_sample from "../generate_sample.js";
 import type * as http from "../http.js";
 import type * as melius from "../melius.js";
+import type * as memory from "../memory.js";
 import type * as migrations from "../migrations.js";
 import type * as rateLimit from "../rateLimit.js";
 import type * as revenuecat from "../revenuecat.js";
@@ -48,6 +49,7 @@ declare const fullApi: ApiFromModules<{
   generate_sample: typeof generate_sample;
   http: typeof http;
   melius: typeof melius;
+  memory: typeof memory;
   migrations: typeof migrations;
   rateLimit: typeof rateLimit;
   revenuecat: typeof revenuecat;

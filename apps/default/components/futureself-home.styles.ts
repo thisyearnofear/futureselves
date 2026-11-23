@@ -1,4 +1,5 @@
 import { StyleSheet } from "react-native";
+import { TYPE } from "@/lib/design-tokens";
 
 export const styles = StyleSheet.create({
   content: {
@@ -1332,6 +1333,38 @@ export const styles = StyleSheet.create({
     fontWeight: "900",
     letterSpacing: 0.8,
     textTransform: "uppercase",
+  },
+  // The way into the memory ledger. Set as a quiet row with a hairline rather
+  // than a card: it is a door, not a statistic (see app/memory.tsx).
+  archiveMemoryLink: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingVertical: 16,
+    paddingHorizontal: 18,
+    marginTop: 18,
+    borderRadius: 20,
+    borderCurve: "continuous",
+    backgroundColor: "rgba(255,255,255,0.035)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.07)",
+  },
+  archiveMemoryLinkTitle: {
+    fontFamily: TYPE.serif,
+    fontSize: 19,
+    lineHeight: 25,
+    color: "#F4ECDC",
+    marginBottom: 4,
+  },
+  archiveMemoryLinkBody: {
+    color: "#9BA1B8",
+    fontSize: 12.5,
+    lineHeight: 19,
+    maxWidth: 460,
+  },
+  archiveMemoryLinkChevron: {
+    color: "rgba(140,147,174,0.8)",
+    fontSize: 20,
   },
   archiveLoadingState: {
     flex: 1,

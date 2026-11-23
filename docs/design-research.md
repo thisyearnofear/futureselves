@@ -179,11 +179,12 @@ Status as of craft pass 4 — ✅ done, ◐ partial, ○ open.
    a reduce-motion path that renders the final state immediately.
 5. ✅ **Web measure**: the letter is set to a 560px measure and the arrival
    surface is bounded, so the judged platform no longer reads edge-to-edge.
-6. ◐ **An inspectable memory** ("what your future selves remember"): Rosebud
+6. ✅ **An inspectable memory** ("what your future selves remember"): Rosebud
    surfaces it; ours was invisible, and invisibility reads as amnesia. Pass 5
-   quotes the reader's own last words above the next letter
-   (`continuity.epigraphQuote` → `LetterEpigraph`), so one thread is now
-   visible. A browsable "what the line remembers" surface is still open.
+   quoted the reader's own last words above the next letter
+   (`continuity.epigraphQuote` → `LetterEpigraph`); pass 8 built the browsable
+   surface — `app/memory.tsx` + `convex/memory.ts:getMemoryLedger`, showing the
+   notes back, every thread with its state, and every voice that has spoken.
 7. ○ **Onboarding trim**: five screens of questions is one or two more than
    the prompt needs. Cut after the first letter is proven — and pass 2 may
    already have solved the cold-start problem the trim was aimed at.

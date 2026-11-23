@@ -138,6 +138,28 @@ A choice's consequence lands **where the choice was made**, as movement:
 - Haptics are phrased, not sprinkled: one accent when the letter lands, silence
   between phases.
 
+## Memory
+
+The line carries four kinds of memory (your notes back, your reactions, the
+threads it opened, which voices have spoken). A letter shows one of them at a
+time, so the product needed a place where they are browsable — `app/memory.tsx`,
+"What the line remembers", backed by `convex/memory.ts:getMemoryLedger`.
+
+- **A memory surface is not a dashboard.** No scores, no streaks, no
+  "achievements". The one number the player came for (how much the line has
+  kept) is small print at the bottom, in one quiet line.
+- **Their words are the headline.** Notes back are quoted in the italic serif —
+  the type the letter reserves for things a voice says — because they are the
+  only words on that screen the player wrote themselves.
+- **Status is small caps, never a badge.** `still open` / `set down` /
+  `resolved` sit on a hairline like the `P.S.` mark: a thread is a state of the
+  line, not a ticket in a queue.
+- **A door, not a statistic.** The archive's entry point is a quiet row with a
+  serif line and a chevron. Anything that looks like a KPI card belongs in a
+  different product.
+- **The empty state names what is missing, not what to buy.** "The line starts
+  remembering the moment you answer your first letter."
+
 ## Materials
 
 - Card: `COLORS.cardBg` + hairline, radius from `RADIUS` — for semantic objects only.

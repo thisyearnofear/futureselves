@@ -457,7 +457,10 @@ export function TransmissionPlayer({
 
       {transmission.memory?.resurfacedTitle ? (
         <Pressable
-          onPress={() => router.push("/archive" as never)}
+          // The banner says this voice is picking up an older thread, so it
+          // should open the ledger that lists the threads — not the archive of
+          // letters, which was a near-miss.
+          onPress={() => router.push("/memory" as never)}
           style={({ pressed }) => pressed && styles.pressed}
         >
           <AnimatedReanimated.View entering={FadeInUp.delay(200).duration(260)} style={styles.memoryBanner}>
@@ -1274,27 +1277,6 @@ function NativeAudioPlayer({ audioUrl, castMember, transmission, onComplete }: {
   const ambientSource = getAmbientSource(castMember);
   const ambientPlayer = useAudioPlayer(ambientSource);
 
-  // Waveform animation
-  const waveScale = useSharedValue(0.3);
-  useEffect(() => {
-    if (status.playbackState === "playing") {
-      waveScale.value = withRepeat(
-        withSequence(
-          withTiming(1, { duration: 400, easing: Easing.inOut(Easing.quad) }),
-          withTiming(0.5, { duration: 400, easing: Easing.inOut(Easing.quad) }),
-        ),
-        -1,
-        false,
-      );
-    } else {
-      waveScale.value = withTiming(0.3, { duration: 300 });
-    }
-  }, [status.playbackState, waveScale]);
-
-  const waveStyle = useAnimatedStyle(() => ({
-    transform: [{ scaleY: waveScale.value }],
-  }));
-
   useEffect(() => {
     if (ambientPlayer) {
       ambientPlayer.loop = true;
@@ -1388,19 +1370,6 @@ function NativeAudioPlayer({ audioUrl, castMember, transmission, onComplete }: {
 
         <View style={styles.playerControls}>
           <View style={styles.playerStatusRowCentered}>
-            {/* Animated waveform bars */}
-            <View style={styles.waveformRow}>
-              {[0, 1, 2, 3, 4, 5, 6].map((i) => (
-                <AnimatedReanimated.View
-                  key={i}
-                  style={[
-                    styles.waveformBar,
-                    { height: 6 + (i % 3) * 8 },
-                    i % 2 === 0 ? waveStyle : null,
-                  ]}
-                />
-              ))}
-            </View>
             <Text style={styles.playerStatusText}>
               {status.playbackState === "playing"
                 ? "Listening to the future..."
@@ -1413,16 +1382,21 @@ function NativeAudioPlayer({ audioUrl, castMember, transmission, onComplete }: {
             </Text>
           </View>
 
-          <View style={styles.progressBarBg}>
-            <AnimatedReanimated.View
-              style={[
-                styles.progressBarFill,
-                {
-                  width: `${progress * 100}%`,
-                },
-              ]}
-            />
-          </View>
+          {/* The same scrubber the web player uses: a deterministic contour
+              that reports the truth and accepts a tap to seek. The seven
+              decorative bars that used to sit here animated on a fixed loop,
+              i.e. a waveform that told you nothing about the voice — the exact
+              thing docs/design.md's "no randomness, the fill is the truth"
+              rule forbids on the platform we ship next. */}
+          <WaveformScrubber
+            progress={progress}
+            accessibilityLabel="Transmission voice message"
+            onSeek={(fraction) => {
+              if (!Number.isFinite(status.duration) || status.duration <= 0) return;
+              void player.seekTo(fraction * status.duration);
+              if (Platform.OS !== "web") void Haptics.selectionAsync();
+            }}
+          />
         </View>
       </View>
 
@@ -1768,17 +1742,6 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     letterSpacing: 0.3,
   },
-  progressBarBg: {
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: "rgba(255,255,255,0.1)",
-    overflow: "hidden",
-  },
-  progressBarFill: {
-    height: "100%",
-    backgroundColor: "#F7D38B",
-    borderRadius: 3,
-  },
   playerShellCentered: {
     width: "100%",
     alignItems: "center",
@@ -2081,19 +2044,6 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 1,
     backgroundColor: "rgba(255,255,255,0.08)",
-  },
-  // ─── Waveform ───
-  waveformRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 4,
-    height: 28,
-  },
-  waveformBar: {
-    width: 3,
-    borderRadius: 2,
-    backgroundColor: "#F7D38B",
   },
   // ─── Preparing state ───
   preparingShell: {

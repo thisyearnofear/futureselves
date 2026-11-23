@@ -162,6 +162,13 @@ export default function RootLayout() {
                             headerShown: false,
                         }}
                     />
+                    <Stack.Screen
+                        name="memory"
+                        options={{
+                            title: "What the line remembers",
+                            headerShown: false,
+                        }}
+                    />
                 </Stack>
                 {/* Observability for the hybrid split. Mounted at the root so
                     the transmission pill can open it from any screen; it
