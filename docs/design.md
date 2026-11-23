@@ -64,8 +64,28 @@ choreography. Everything else is static.
   is **removed**, not tuned.
 - Transmission reveal: staggered word entrance, 24ms/word, ~260ms per word, capped
   ~800ms total impression. No typewriter (reads as slow, hides length).
+  *Implementation:* text is chunked into sight-breaths of ~4 words, each fading
+  in over 260ms at a 40ms stagger capped at 800ms, layout final from the first
+  frame (no reflow). A 700-character letter must be readable in ~1s, not 12.
 - Numbers count up once (700ms). Never pulse.
 - `useReduceMotion()` gates all of the above: reduced-motion users get final states.
+
+## Wait states
+
+The wait is a designed surface, not a gap. A spinner is acceptable when there is
+nothing true to say; where the system knows something the user would find
+reassuring *and checkable*, say that instead.
+
+- **Name the lane.** While a transmission generates in firebase mode, the arrival
+  says `Writing on this device` or `Writing through Firebase`, derived from the
+  environment (tier + Prompt API presence + Nano availability), never from
+  optimism. It is an intent; the pill and the inference panel report the fact.
+- **Announce real cold starts.** A model download is a wait the user must
+  understand: `ColdStartProgress` shows it with progress, on every platform
+  (a hidden download is indistinguishable from a hang — `docs/edge-ai-qvac.md`
+  §3.5 #6).
+- **Never fake progress.** No percentage that isn't measured, no staged ticks.
+  If the duration is unknown, say "this can take a minute" and mean it.
 
 ## Tokens
 

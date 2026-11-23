@@ -31,7 +31,11 @@ import type { CastMember, TransmissionState } from "@/lib/futureself";
 import { formatCastMember } from "@/lib/futureself";
 import { AvatarReveal } from "@/components/avatar-reveal";
 import { isFirebaseMode, isLocalMode } from "@/lib/ai";
-import { openInferencePanel } from "@/lib/inference-telemetry";
+import {
+  openInferencePanel,
+  readLaneEnvironment,
+} from "@/lib/inference-telemetry";
+import { useReduceMotion } from "@/hooks/use-reduce-motion";
 import { useLocalTTS } from "@/lib/qvac";
 import { useTransmissionAudio, type AudioSynthesizer } from "@/hooks/use-transmission-audio";
 import { useIsAwakened } from "@/lib/revenuecat";
@@ -88,6 +92,31 @@ type ArrivalPhase = "liminal" | "gathering" | "whisper" | "reveal" | "complete";
 // Phase durations were 2800/4200/5000 (12s) — that read as "slow loader" not
 // "ceremonial moment". Cut ~60% so the arrival sequence stays under 5s while
 // the orb/aura animation carries the ritual weight.
+/**
+ * Split text into sight-breaths of ~`size` words. One animated node per
+ * breath keeps the cascade cheap on web (a 120-word transmission becomes ~30
+ * nodes instead of 120) while still reading word-by-word rather than
+ * line-by-line. Trailing whitespace is preserved so the paragraph reflows
+ * exactly as written.
+ */
+function chunkWords(text: string, size = 4): string[] {
+  const tokens = text.split(/(\s+)/).filter((token) => token.length > 0);
+  const groups: string[] = [];
+  let current = "";
+  let words = 0;
+  for (const token of tokens) {
+    current += token;
+    if (!/^\s+$/.test(token)) words += 1;
+    if (words >= size) {
+      groups.push(current);
+      current = "";
+      words = 0;
+    }
+  }
+  if (current.trim().length > 0) groups.push(current);
+  return groups;
+}
+
 const PHASE_DURATIONS: Record<Exclude<ArrivalPhase, "complete">, number> = {
   liminal: 1200,
   gathering: 1800,
@@ -133,6 +162,9 @@ export function TransmissionPlayer({
   const [hasListened, setHasListened] = useState(false);
   const [showFullText, setShowFullText] = useState(false);
   const router = useRouter();
+  // Read once here and pass down: the arrival sequence's wait copy depends on
+  // the tier, and the tier is what selects the inference lane.
+  const isAwakened = useIsAwakened();
 
   useEffect(() => {
     setReplyNote(transmission.response?.replyNote ?? "");
@@ -261,6 +293,7 @@ export function TransmissionPlayer({
           text={transmission.text}
           cliffhanger={transmission.cliffhanger}
           audioUrl={transmission.audioUrl}
+          premium={isAwakened}
           onRevealComplete={() => setShowFullText(true)}
         />
       ) : (
@@ -444,6 +477,8 @@ interface ArrivalSequenceProps {
   text: string;
   cliffhanger: string;
   audioUrl: string | null;
+  /** Awakened entitlement — decides which lane the wait copy may promise. */
+  premium: boolean;
   onRevealComplete?: () => void;
 }
 
@@ -453,16 +488,29 @@ function ArrivalSequence({
   title,
   text,
   cliffhanger,
+  premium,
   onRevealComplete,
 }: ArrivalSequenceProps) {
   const [phase, setPhase] = useState<ArrivalPhase>("liminal");
   const [whisperText, setWhisperText] = useState("");
-  const [typewriterPos, setTypewriterPos] = useState(0);
+  const [revealDone, setRevealDone] = useState(false);
+  /**
+   * Which lane is *about* to write this, for the wait copy. It is an intent,
+   * not a fact — the pill and the inference panel report what actually
+   * happened once the text lands. Reading the environment rather than
+   * guessing is what keeps the intent honest: a browser without the Prompt
+   * API cannot run on-device no matter what we prefer.
+   */
+  const [laneIntent, setLaneIntent] = useState<"on_device" | "in_cloud" | null>(
+    null,
+  );
   const phaseRef = useRef<ArrivalPhase>("liminal");
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const whisperTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const auraColor = AURA_COLORS[castMember] ?? DEFAULT_AURA;
+  const reduceMotion = useReduceMotion();
+  const revealGroups = useMemo(() => chunkWords(text), [text]);
 
   // Breathing orb animation
   const orbPulse = useSharedValue(1);
@@ -570,34 +618,65 @@ function ArrivalSequence({
     };
   }, [phase, cliffhanger]);
 
-  // Reveal phase: typewriter for transmission text
+  // The wait is the thesis. Every other AI app shows a spinner; this one can
+  // say *where* the words are being written, because the lane is a property
+  // of the product. Read the environment (Prompt API presence, Nano
+  // availability, tier) so the line is capability-true rather than
+  // aspirational — a browser without the Prompt API gets the cloud line even
+  // on the free tier, which is exactly what will happen.
   useEffect(() => {
-    if (phase !== "reveal" || !text) return;
+    if (status !== "generating" || !isFirebaseMode()) return;
+    let cancelled = false;
+    void readLaneEnvironment().then((env) => {
+      if (cancelled) return;
+      const canRunOnDevice =
+        env.platform === "web" &&
+        env.promptAPI === "present" &&
+        (env.availability === "available" ||
+          env.availability === "downloadable" ||
+          env.availability === "downloading");
+      setLaneIntent(premium || !canRunOnDevice ? "in_cloud" : "on_device");
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [status, premium]);
 
-    setTypewriterPos(0);
-    const interval = setInterval(() => {
-      setTypewriterPos((prev) => {
-        if (prev >= text.length) {
-          clearInterval(interval);
-          return prev;
-        }
-        return prev + 1;
-      });
-    }, 18);
+  // Reveal: staggered entrance, not a typewriter.
+  //
+  // docs/design.md is explicit — "no typewriter (reads as slow, hides
+  // length)", staggered word entrance, total impression capped ~800ms. The
+  // old loop advanced one character every 18ms, so a 700-character
+  // transmission took 12.6 seconds to become readable: the single most
+  // expensive piece of latency in the product, and self-inflicted.
+  // Words are grouped into sight-breaths (~4) so the node count stays small
+  // on web while the cascade still reads word by word.
+  const revealStaggerMs = reduceMotion ? 0 : 40;
+  const revealDurationMs = reduceMotion ? 0 : 260;
+  const revealSettleMs = reduceMotion
+    ? 0
+    : Math.min(revealGroups.length * revealStaggerMs, 800) + revealDurationMs;
 
-    return () => clearInterval(interval);
+  useEffect(() => {
+    if (phase === "reveal") setRevealDone(false);
   }, [phase, text]);
 
-  // Transition to complete when text fully revealed
   useEffect(() => {
-    if (phase === "reveal" && typewriterPos >= text.length && text.length > 0) {
+    if (phase !== "reveal" || !text) return;
+    const timeout = setTimeout(() => setRevealDone(true), revealSettleMs);
+    return () => clearTimeout(timeout);
+  }, [phase, text, revealSettleMs]);
+
+  // Transition to complete once the cascade has settled.
+  useEffect(() => {
+    if (phase === "reveal" && revealDone && text.length > 0) {
       const timeout = setTimeout(() => {
         setPhase("complete");
         onRevealComplete?.();
-      }, 600);
+      }, 400);
       return () => clearTimeout(timeout);
     }
-  }, [phase, typewriterPos, text, onRevealComplete]);
+  }, [phase, revealDone, text, onRevealComplete]);
 
   return (
     <View style={styles.arrivalShell}>
@@ -646,20 +725,46 @@ function ArrivalSequence({
       {phase === "reveal" || phase === "complete" ? (
         <View style={styles.revealContainer}>
           <AnimatedReanimated.Text
-            entering={FadeIn.duration(400)}
+            entering={reduceMotion ? undefined : FadeIn.duration(400)}
             style={styles.revealTitle}
           >
             {title}
           </AnimatedReanimated.Text>
           <Text style={styles.revealBody}>
-            {text.slice(0, typewriterPos)}
-            {typewriterPos < text.length ? <Text style={styles.cursor}>|</Text> : null}
+            {revealDone
+              ? text
+              : revealGroups.map((group, index) => (
+                  <AnimatedReanimated.Text
+                    key={`${index}-${group.length}`}
+                    entering={FadeIn.duration(revealDurationMs).delay(
+                      Math.min(index * revealStaggerMs, 800),
+                    )}
+                  >
+                    {group}
+                  </AnimatedReanimated.Text>
+                ))}
           </Text>
         </View>
       ) : null}
 
-      {/* Subtle hint during early phases */}
-      {(phase === "liminal" || phase === "gathering") ? (
+      {/* During the wait, say where the words are coming from. A spinner is a
+          promise; this is a fact about the architecture. */}
+      {status === "generating" && laneIntent ? (
+        <View style={styles.laneRow}>
+          <Ionicons
+            name={laneIntent === "on_device" ? "hardware-chip-outline" : "cloud-outline"}
+            size={12}
+            color={laneIntent === "on_device" ? "#9DD6A0" : "#A0B4D0"}
+          />
+          <Text style={styles.laneText}>
+            {laneIntent === "on_device"
+              ? "Writing on this device"
+              : "Writing through Firebase"}
+          </Text>
+        </View>
+      ) : null}
+
+      {(phase === "liminal" || phase === "gathering") && !laneIntent ? (
         <Text style={styles.arrivalHint}>Listen first. The words will be here after.</Text>
       ) : null}
     </View>
@@ -1445,9 +1550,18 @@ const styles = StyleSheet.create({
     lineHeight: 26,
     textAlign: "center",
   },
-  cursor: {
-    color: "#F7D38B",
-    fontWeight: "300",
+  laneRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    marginTop: 14,
+    opacity: 0.9,
+  },
+  laneText: {
+    color: "#BFC6DE",
+    fontSize: 13,
+    fontWeight: "600",
+    letterSpacing: 0.2,
   },
   arrivalHint: {
     color: "#5A6180",

@@ -21,6 +21,9 @@ Providers are tried in order. If one is rate limited (HTTP 429), the system auto
 - `apps/default/components/morphing-avatar.tsx` - Crossfades between cast-member portraits using `use-morph-progress`; reuses `avatar-reveal.tsx`'s image-resolution rules
 - `apps/default/components/timeline-morph-strip.tsx` - "Your timeline" widget on the constellation page: scrubs across a persona's unlocked voices, auto-positioned by `timelineDivergenceScore`
 - `packages/backend/convex/users.ts` - `getCurrentUserId` query; exposes the stable Convex auth user id to the client before a persona necessarily exists (used by `Purchases.logIn`)
+- `docs/devpost-submission.md` - **Paste-ready #BuildHybridAI entry**: description, how AI Logic is used, the required Nov 11–30 build disclosure, video shot list. `npm run verify:submission` checks it
+- `docs/competitive-landscape.md` - Comparable products (FutureSelf, MIT Future You, Rosebud, Mindsera, Reflection, Stoic, Finch) with pricing and mechanics, plus the substantiated four-way differentiation and the honest "where they are better" list
+- `docs/craft-pass.md` - Craft passes: findings, what changed, what's queued. Governed by `docs/design.md`'s "1–2 things per pass" protocol
 - `docs/shipaton-2026.md` - **Active hackathon.** RevenueCat Shipaton 2026 submission plan: entitlement model, paywall, webhook sync, remaining store-readiness checklist
 - `apps/default/lib/revenuecat.ts` - RevenueCat SDK lifecycle: `configureRevenueCat`, `useCustomerInfo`, `useIsAwakened` — client-side entitlement state, platform-guarded (no-op on web)
 - `packages/backend/convex/revenuecat.ts` - Webhook handler (`http.ts` route) + `syncEntitlementFromClient` mutation; maps the `awakened` RevenueCat entitlement onto `personas.tier`/`premiumSource`
