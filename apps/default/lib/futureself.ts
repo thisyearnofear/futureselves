@@ -228,6 +228,8 @@ export interface GameState {
   persona: PersonaState | null;
   todayCheckIn: CheckInState | null;
   todayTransmission: TransmissionState | null;
+  /** Today's recorded move — present after a reload, so the day reads as closed. */
+  todayChoice: Choice | null;
   recentTransmissions: Array<TransmissionState>;
   constellation: Array<ConstellationStar>;
   openThreads: Array<ThreadState>;

@@ -42,6 +42,14 @@ Rules: never `fontWeight: "900"`; never system-font hero text; italic serif is f
 things a *voice* says, bold UI is for things the *system* says. That distinction is
 the app's whole personality model.
 
+**Register rule (ratified in craft pass 9).** Upright display serif is the voice
+*speaking* — the letter's title, its body, and the line that closes the day. Italic
+display serif is the reader's own words *quoted back* — the epigraph above a letter,
+the note kept for the morning, the memory ledger's quotes. Both use the same object
+shape (28px gold hairline → the line → a letterspaced micro-label), so the only thing
+that tells you whose words these are is the face. Italic here is never emphasis; it
+is attribution.
+
 ## Composition
 
 - Boxes are **semantic**, not decorative: a container exists because the thing inside
@@ -201,6 +209,30 @@ reassuring *and checkable*, say that instead.
   §3.5 #6).
 - **Never fake progress.** No percentage that isn't measured, no staged ticks.
   If the duration is unknown, say "this can take a minute" and mean it.
+
+## The close
+
+A ritual that never ends is a feed. The day has to stop, on purpose
+(`docs/ux-direction.md` finding 4 — the day has no ending).
+
+- **The last thing on the page speaks.** Once the day's third beat is recorded the
+  voice gets one closing line, in its own register, at the letter's measure. Without
+  it the choice's outcome runs straight into progression, weekly reflection and the
+  story block, and nothing on the page says the ritual is finished.
+- **The close is a fact, not a client state.** It is gated on the move recorded in
+  the state query (`todayChoice`), not on the mutation result held in memory, so a
+  reload shows a finished day as finished. A close that vanishes on refresh teaches
+  the reader that the app forgets — and then politely asks them to answer again.
+- **Never promise an arrival the system cannot keep.** The line rolls with the local
+  date at midnight, and a letter is written when the reader brings a word. Midnight
+  is therefore the only reopening we may name: `closed · reopens in 5 hours`, read
+  once on mount from real clock arithmetic. No ticking countdown, no "your letter
+  arrives at 6am" (it does not).
+- **Leave something, and it is answered.** One note, capped at the epigraph's own
+  snippet width (88 characters, `game.state.ts`) so the promise *the next letter
+  quotes this* can never truncate a word. It is stored as the same `replyNote` the
+  reply composer writes: one field, two doors, and whichever door the reader came
+  through, the other shows their words as already kept.
 
 ## Tokens
 

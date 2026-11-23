@@ -16,6 +16,7 @@ export function buildEmptyState() {
     currentSynthesis: null,
     todayCheckIn: null,
     todayTransmission: null,
+    todayChoice: null,
     recentTransmissions: [],
     constellation: [],
     openThreads: [],
@@ -50,6 +51,10 @@ export function buildStateReturn(params: {
     castMember: ConstellationReturn["castMember"];
   }>;
   recentChoices: Array<{ choice: Choice }>;
+  // The move recorded for *today*, so the day can be shown as closed after a
+  // reload. Without it the only record of "you already answered" is client
+  // state, and a refresh politely asks the user to answer again.
+  todayChoice: Choice | null;
   reactionStreaks: {
     keepCloseCount: number;
     didItCount: number;
@@ -85,6 +90,7 @@ export function buildStateReturn(params: {
     persona: params.persona,
     todayCheckIn: params.todayCheckIn,
     todayTransmission,
+    todayChoice: params.todayChoice,
     recentTransmissions: enhancedRecentTransmissions,
     constellation: buildConstellation(params.persona),
     openThreads: params.openThreads.map((thread) => ({

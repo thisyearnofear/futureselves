@@ -106,15 +106,26 @@ and fall back to the scripted letter.
 Risk: highest structural change in this list, and it touches the screen the demo
 video uses. Do it last of the three "shape" passes, behind a flag if needed.
 
-### Pass 11 — The close, and the next dawn (home, after the choice)
+### Pass 11 — The close, and the next dawn (home, after the choice)  ·  **shipped**
+
 1. **A closing line in the letter's own voice**, occupying the letter position
-   once the choice is made: "That's today. The next one arrives at 6am."
-2. **A one-line note for the morning** — "leave something for 6am" — which the
-   next letter's epigraph can answer. It turns leaving into anticipation and it
-   feeds the continuity machinery we already built.
+   once the choice is made: *"That's today, whole. Set it down — the line is here
+   when you bring it one word."*
+2. **A one-line note for the morning** — "leave one line for the morning" — which
+   the next letter's epigraph quotes and its prompt answers. It turns leaving into
+   anticipation, and it feeds the continuity machinery we already built.
 
 Effort: small. Effect: the single cheapest engagement win available, and it uses
 `epigraphQuote` rather than new state.
+
+> **Correction, made while building it.** The first draft of this pass promised
+> "the next one arrives at 6am". That is not true of this product: the letter is
+> written when the reader brings a word, and only the *day* rolls at midnight on
+> its own. Shipping the 6am line would have been exactly the kind of confident,
+> unverifiable claim `docs/design.md` forbids. The shipped copy names midnight —
+> `closed · reopens in 5 hours`, computed once from the local clock — and the
+> closing line says out loud that the letter answers a word. See `docs/design.md`
+> § The close and `docs/craft-pass.md` pass 9.
 
 ### Pass 12 — Sound and weight (cross-cutting, small)
 1. **Three sounds, no more:** a soft arrival tone under the letter's cascade, a

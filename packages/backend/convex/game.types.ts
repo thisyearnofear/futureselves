@@ -174,6 +174,10 @@ export const stateReturnValidator = v.object({
   persona: v.union(personaReturnValidator, v.null()),
   todayCheckIn: v.union(checkInReturnValidator, v.null()),
   todayTransmission: v.union(transmissionReturnValidator, v.null()),
+  // Today's recorded move, or null if the day's third beat is still open.
+  // The close (`DayClose`) reads it so a reload shows the day as finished
+  // instead of re-asking the question it already answered.
+  todayChoice: v.union(choiceValidator, v.null()),
   recentTransmissions: v.array(transmissionReturnValidator),
   constellation: v.array(constellationReturnValidator),
   openThreads: v.array(

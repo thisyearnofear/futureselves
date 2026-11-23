@@ -1978,4 +1978,97 @@ export const styles = StyleSheet.create({
     fontWeight: "600",
     textAlign: "center",
   },
+  // ─── The close (docs/design.md § The close) ──────────────────────────────
+  // Mirrors `LetterEpigraph` in letter.tsx: hairline rule, the line, then a
+  // letterspaced micro-label. Same skeleton as the top of the letter, so the
+  // day reads as the same object opening and closing.
+  closeWrap: {
+    width: "100%",
+    maxWidth: 520,
+    alignSelf: "center",
+    paddingTop: 20,
+    marginTop: 2,
+  },
+  closeRule: {
+    width: 28,
+    height: 1,
+    backgroundColor: "rgba(247,211,139,0.35)",
+    marginBottom: 16,
+  },
+  /** The voice speaks in upright serif (register rule). */
+  closeLine: {
+    fontFamily: TYPE.serif,
+    fontSize: 20,
+    lineHeight: 30,
+    color: "#EFE6D3",
+    letterSpacing: 0.1,
+  },
+  closeMeta: {
+    marginTop: 12,
+    fontSize: 10.5,
+    letterSpacing: 1.6,
+    textTransform: "uppercase",
+    color: "#8C93AE",
+  },
+  closeComposer: {
+    marginTop: 22,
+    gap: 12,
+  },
+  closePrompt: {
+    fontFamily: TYPE.serifItalic,
+    fontSize: 15,
+    lineHeight: 21,
+    color: "#A9B0C8",
+  },
+  /** A ruled line to write on, not a box: the note is a margin note, not a form. */
+  closeInput: {
+    fontFamily: TYPE.serifItalic,
+    fontSize: 16,
+    lineHeight: 24,
+    color: "#F8F0DE",
+    minHeight: 44,
+    paddingTop: 4,
+    paddingBottom: 8,
+    paddingHorizontal: 0,
+    borderBottomWidth: 1,
+    borderBottomColor: "rgba(247,211,139,0.28)",
+  },
+  closeKeep: {
+    alignSelf: "flex-start",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingVertical: 9,
+    paddingHorizontal: 15,
+    borderRadius: 999,
+    backgroundColor: "#F7D38B",
+  },
+  closeKeepDisabled: {
+    backgroundColor: "rgba(247,211,139,0.24)",
+  },
+  closeKeepText: {
+    color: "#101320",
+    fontSize: 13,
+    fontWeight: "800",
+    letterSpacing: 0.2,
+  },
+  /** The reader's own words, in the reader's register: italic serif. */
+  closeKept: {
+    marginTop: 22,
+    gap: 10,
+    alignSelf: "stretch",
+  },
+  closeKeptQuote: {
+    fontFamily: TYPE.serifItalic,
+    fontSize: 19,
+    lineHeight: 28,
+    color: "#D9CFBC",
+    letterSpacing: 0.1,
+  },
+  closeKeptLabel: {
+    fontSize: 10.5,
+    letterSpacing: 1.6,
+    textTransform: "uppercase",
+    color: "#8C93AE",
+  },
 });

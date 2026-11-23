@@ -36,6 +36,7 @@ import { useSavedSignalPins } from "@/lib/saved-signal-pins";
 import { buildSignalLink, formatCastMember, inferVoicePresetFromSelectedVoice } from "@/lib/futureself";
 import {
   ChoiceSection,
+  DayClose,
   EveningUrgencyBanner,
   FlareOverlay,
   HeroSection,
@@ -1131,11 +1132,34 @@ export function FutureselfHome({
             onChoice={handleChoice}
             onSelectThread={setSelectedThreadId}
             openThreads={state.openThreads}
-            selectedChoice={selectedChoice}
+            selectedChoice={selectedChoice ?? state.todayChoice}
             selectedThreadId={selectedThreadId}
             shouldShowStoryDepth={shouldShowStoryDepth}
             shouldShowSystemDepth={shouldShowSystemDepth}
             transmission={state.todayTransmission}
+          />
+        ) : null}
+
+        {/*
+          The day closes here, in the voice (docs/craft-pass.md pass 9).
+
+          Gated on `todayChoice`, not on the local `choiceOutcome`: the move is
+          the fact, the outcome prose is client state. Reading it from the state
+          query means the close survives a reload instead of the page quietly
+          asking the user to answer the same question again.
+        */}
+        {state.todayTransmission && state.todayChoice ? (
+          <DayClose
+            keptNote={state.todayTransmission.response?.replyNote ?? null}
+            isSaving={isSavingResponse}
+            onSaveNote={(note) =>
+              handleSaveTransmissionResponse({
+                // Send the reaction back so a partial save can never erase it
+                // (the mutation now only writes fields it is handed).
+                reaction: state.todayTransmission?.response?.reaction,
+                replyNote: note,
+              })
+            }
           />
         ) : null}
 

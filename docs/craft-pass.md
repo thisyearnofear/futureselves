@@ -267,6 +267,66 @@ have added errors that mask new ones. The validator is exported as
 `memoryLedgerReturnValidator`, ready to wire up when that is fixed, and the
 client type in `lib/futureself.ts` carries a MIRROR warning.
 
+## Pass 9 — the close (the day stops, and something is left for the morning)
+
+> Surface: **the end of the day on Today** (`components/futureself-home-sections.tsx`
+> → `DayClose`, rendered by `futureself-home.tsx` after `ChoiceSection`).
+> Rule written first: `docs/design.md` § The close and § Register.
+
+The diagnosis in `docs/ux-direction.md` finding 4 was blunt: the product had no
+ending. You make the move, the outcome card appears, and the page continues into
+progression, the weekly reflection, the story block and the archive. Nothing in
+that sequence tells you the ritual is over — so the last thing that happens on a
+finished day is a list of things you have not done yet.
+
+**Change 1 — the voice gets the last word.**
+`DayClose` sets one closing line in the letter's own register, at the letter's
+measure (520px) and its face (upright Instrument Serif, 20/30): *"That's today,
+whole. Set it down — the line is here when you bring it one word."* Beneath it, in
+the small-caps micro-label the epigraph already uses, `closed · reopens in 5 hours`.
+Same object shape as the top of the letter (28px gold hairline → line → label), so
+the day reads as one object opening and closing. No card, no score, no button.
+
+**Change 2 — one line kept for the morning.**
+A ruled line (a margin note, not a form) and a single primary button: *Keep it.*
+What is written there is today's `replyNote` — the field the reply composer already
+writes — so the machine that has been quoting yesterday's notes above today's
+letter (`buildContinuityMetadata` → `epigraphQuote`, and `mirroredReply` in the
+prompt: *"You told me: … I have not forgotten."*) now has something deliberate to
+answer. Leaving becomes anticipation, and the promise is one the product keeps.
+
+Two details that came out of building it:
+
+- **The input is capped at exactly 88 characters**, the epigraph's snippet width.
+  A promise that the next letter quotes you cannot silently truncate you.
+- **The two doors stopped fighting.** The reply composer sends a reaction; the
+  close sends a note; the mutation patched both fields on every save, so saving one
+  erased the other — a real data-loss bug that only surfaced because a second door
+  was added. `saveTransmissionResponse` now writes only the fields it is handed.
+
+Scope, stated plainly: this pass ends the *act*, not the *page* — progression, the
+weekly reflection and the story block still follow it. Pass 10 in
+`docs/ux-direction.md` is what ends the page, by moving that furniture behind the
+tabs that already exist. This pass had to come first, because a page cannot be
+re-stacked while its last beat is still missing.
+
+**And a fix the gate forced.** `todayChoice` did not exist in the state query, so
+"the day is finished" lived only in the mutation result in memory: reload, and the
+page politely asked you to answer a question you had already answered. The close
+would have been a one-shot illusion. `game.state.ts` now returns the move recorded
+for the date key, and the close is gated on that.
+
+**Verification.**
+
+- `npm run typecheck`: 3/3 packages, 0 errors.
+- `npx vitest run`: 76 tests (75 + the new one), all passing. The new test
+  (`game.flow.test.ts`) pins both claims: a note saved from one door does not erase
+  the reaction saved from the other, and tomorrow's `epigraphQuote`/`epigraphLabel`
+  come back as *your* words — `"you wrote back"`.
+- `eslint` on the three touched client files: pre-existing issues only.
+- `CI=1 npx expo export --platform web`: passes.
+- `node scripts/verify-submission-readiness.mjs`: 8/8.
+
 ## Queued — next pass, in priority order
 
 The arrival-format set is complete: **whisper**, **voice-first**, **question**,

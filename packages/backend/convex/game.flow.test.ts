@@ -109,5 +109,101 @@ describe("game flow", () => {
     expect(state.todayTransmission?.text).toContain("threshold");
     expect(state.recentTransmissions.length).toBeGreaterThan(0);
     expect(state.systemSignals.stabilityTitle.length).toBeGreaterThan(0);
+    // The close reads its gate from the state query, so a reload still knows
+    // the day is finished (see `DayClose`).
+    expect(state.todayChoice).toBe("toward");
+  });
+
+  // Pass 9 — the close. Two promises the surface makes to the reader, both
+  // checkable here: saving a note from one door must not erase what the other
+  // door saved, and the note must be the thing the next letter answers first.
+  it("keeps a reaction and a kept note independent, and answers the note tomorrow", async () => {
+    const modules = (
+      import.meta as ImportMeta & {
+        glob: (pattern: string) => Record<string, () => Promise<any>>;
+      }
+    ).glob("./**/*.*s");
+    const t = convexTest(schema, modules);
+    const { asUser } = await createAuthUser(t, "amani@test.com");
+
+    mockGenerate.mockResolvedValue(
+      JSON.stringify({
+        title: "A voice from the line",
+        text: "Amani, threshold is not the end of the road.",
+        actionPrompt: "Send the message you have been avoiding.",
+        cliffhanger: "Tomorrow I want to tell you what that message changed.",
+      }),
+    );
+
+    await asUser.mutation(api.game.completeOnboarding, {
+      name: "Amani",
+      age: "29",
+      city: "Nairobi",
+      currentChapter: "Learning to stop hiding in vague plans",
+      primaryArc: "love",
+      miraculousYear: "A year where I tell the truth sooner",
+      avoiding: "hard conversations",
+      afraidWontHappen: "a peaceful, mutual relationship",
+      draining: "doomscrolling and overthinking",
+      timeline: "5_years",
+      archetype: "wise",
+      firstVoice: "future_self",
+      voicePreset: "ember",
+      futureChildOptIn: false,
+      significantDates: [],
+    });
+
+    const dayOne = "2026-05-01";
+    const generation = await asUser.action(api.game.generateDailyTransmission, {
+      dateKey: dayOne,
+      localNow: "2026-05-01T08:00:00+03:00",
+    });
+    const transmissionId = generation.transmissionId;
+    if (!transmissionId) throw new Error("no transmission");
+
+    // The reply composer's door: a reaction, no note.
+    await asUser.mutation(api.game.saveTransmissionResponse, {
+      transmissionId,
+      dateKey: dayOne,
+      reaction: "landed",
+    });
+
+    // The close's door: a note, no reaction. The reaction must survive.
+    await asUser.mutation(api.game.saveTransmissionResponse, {
+      transmissionId,
+      dateKey: dayOne,
+      replyNote: "I will say the true thing before Friday.",
+    });
+
+    const afterNote = await asUser.query(api.game.getState, { dateKey: dayOne });
+    expect(afterNote.todayTransmission?.response?.reaction).toBe("landed");
+    expect(afterNote.todayTransmission?.response?.replyNote).toBe(
+      "I will say the true thing before Friday.",
+    );
+
+    // And the other direction: a later reaction must not erase the note.
+    await asUser.mutation(api.game.saveTransmissionResponse, {
+      transmissionId,
+      dateKey: dayOne,
+      reaction: "did_it",
+    });
+    const afterReaction = await asUser.query(api.game.getState, { dateKey: dayOne });
+    expect(afterReaction.todayTransmission?.response?.replyNote).toBe(
+      "I will say the true thing before Friday.",
+    );
+    expect(afterReaction.todayTransmission?.response?.reaction).toBe("did_it");
+
+    // Tomorrow: the letter opens by answering what was left for the morning.
+    const dayTwo = "2026-05-02";
+    await asUser.action(api.game.generateDailyTransmission, {
+      dateKey: dayTwo,
+      localNow: "2026-05-02T08:00:00+03:00",
+    });
+    const tomorrow = await asUser.query(api.game.getState, { dateKey: dayTwo });
+    expect(tomorrow.todayTransmission?.continuity?.epigraphQuote).toBe(
+      "I will say the true thing before Friday.",
+    );
+    expect(tomorrow.todayTransmission?.continuity?.epigraphLabel).toBe("you wrote back");
+    expect(tomorrow.todayChoice).toBeNull();
   });
 });

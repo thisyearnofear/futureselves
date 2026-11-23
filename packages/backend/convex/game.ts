@@ -418,20 +418,30 @@ export const saveTransmissionResponse = authMutation({
       )
       .unique();
 
-    const payload = {
-      userId: ctx.user._id,
-      transmissionId: args.transmissionId,
-      dateKey: args.dateKey,
-      reaction: args.reaction,
-      replyNote: args.replyNote?.trim() || undefined,
-      updatedAt: now,
-    };
+    // Partial saves are the rule, not the exception: the reply composer sends a
+    // reaction, the day's close sends a note, and a patch that writes `undefined`
+    // for the field it wasn't handed silently erases what the other entry point
+    // saved. Only fields actually present in the args are written.
+    const fields: {
+      reaction?: "landed" | "not_quite" | "did_it" | "keep_close";
+      replyNote?: string;
+    } = {};
+    if (args.reaction !== undefined) fields.reaction = args.reaction;
+    // An explicit empty string still clears the note — that is a deliberate
+    // edit, not an omission.
+    if (args.replyNote !== undefined) {
+      fields.replyNote = args.replyNote.trim() || undefined;
+    }
 
     const responseId = existing
-      ? (await ctx.db.patch(existing._id, payload), existing._id)
+      ? (await ctx.db.patch(existing._id, { updatedAt: now, ...fields }), existing._id)
       : await ctx.db.insert("transmissionResponses", {
-          ...payload,
+          userId: ctx.user._id,
+          transmissionId: args.transmissionId,
+          dateKey: args.dateKey,
           createdAt: now,
+          updatedAt: now,
+          ...fields,
         });
 
     if (args.reaction) {
@@ -568,6 +578,10 @@ export const getState = authQuery({
       recentChoices: recentChoiceDocs.map((choice) => ({
         choice: choice.choice,
       })),
+      // One row per user per dateKey (see `recordChoice`), so a match on today's
+      // key is the whole answer and no extra read is needed.
+      todayChoice:
+        recentChoiceDocs.find((choice) => choice.dateKey === args.dateKey)?.choice ?? null,
       reactionStreaks: personaDoc.reactionStreaks ?? null,
       currentSynthesis: synthesisDoc ? {
         id: synthesisDoc._id,

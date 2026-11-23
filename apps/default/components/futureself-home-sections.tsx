@@ -1037,6 +1037,144 @@ function ChoiceLineDelta({ choice, score }: { choice: Choice; score: number }) {
   );
 }
 
+// ─── The close ─────────────────────────────────────────────────────────────
+
+/**
+ * Mirrors the epigraph's snippet width in `packages/backend/convex/game.state.ts`
+ * (`trimSnippet(previousResponse.replyNote, 88)`). Capping the input at the same
+ * number is the only way the promise "the next letter quotes this" can be kept
+ * without ever cutting a word off what the reader wrote.
+ */
+export const MORNING_NOTE_MAX = 88;
+
+/**
+ * How long the line stays closed, said as clock arithmetic rather than a staged
+ * number. The day rolls with the local date, so midnight is the one reopening we
+ * can name honestly; the letter itself is written when the reader brings a word,
+ * which is why the closing line says that out loud instead of promising an hour
+ * the system cannot keep (`docs/design.md` § The close).
+ */
+export function reopenInLabel(now: Date): string {
+  const midnight = new Date(now);
+  midnight.setHours(24, 0, 0, 0);
+  const minutes = Math.max(0, Math.floor((midnight.getTime() - now.getTime()) / 60000));
+  if (minutes <= 1) return "reopens in a moment";
+  if (minutes < 60) return `reopens in ${minutes} minutes`;
+  const hours = Math.floor(minutes / 60);
+  return `reopens in ${hours} ${hours === 1 ? "hour" : "hours"}`;
+}
+
+/**
+ * The day ends here, in the voice, once the move is made.
+ *
+ * Two jobs, one surface (`docs/ux-direction.md` pass 11 / `docs/craft-pass.md`
+ * pass 9):
+ *
+ *  1. **The day stops.** Without this the choice's outcome card is the last
+ *     thing on screen and it flows straight into progression, weekly reflection
+ *     and the story block, so nothing tells the reader the ritual is finished.
+ *     The closing line speaks in the letter's register and stops the page.
+ *  2. **One line kept for the morning.** The note writes today's `replyNote` —
+ *     no new state, no schema change — and `buildContinuityMetadata` already
+ *     quotes yesterday's `replyNote` as the epigraph above the next letter, and
+ *     feeds it to the prompt as "You told me: …". Leaving something is therefore
+ *     a promise the product actually keeps.
+ *
+ * Two registers, deliberately (`docs/design.md` § Register): the voice speaks in
+ * upright serif, the reader's own words come back in italic serif with a gold
+ * hairline — the same object as `LetterEpigraph`, mirrored to the end of the day.
+ */
+export function DayClose({
+  keptNote,
+  onSaveNote,
+  isSaving,
+}: {
+  keptNote: string | null;
+  onSaveNote: (note: string) => Promise<void>;
+  isSaving: boolean;
+}) {
+  const reduceMotion = useReduceMotion();
+  const [draft, setDraft] = useState(keptNote ?? "");
+  const [isEditing, setIsEditing] = useState(!keptNote);
+  // Read once, on mount. A ticking countdown would be a second live instrument
+  // on a screen whose motion budget is already spent on the arrival.
+  const [now] = useState(() => new Date());
+
+  useEffect(() => {
+    setDraft(keptNote ?? "");
+    setIsEditing(!keptNote);
+  }, [keptNote]);
+
+  const trimmed = draft.trim();
+  const canKeep = trimmed.length > 0 && !isSaving;
+
+  async function handleKeep() {
+    if (!canKeep) return;
+    await onSaveNote(trimmed);
+  }
+
+  return (
+    <Animated.View
+      entering={reduceMotion ? undefined : FadeInUp.duration(420).delay(160)}
+      style={styles.closeWrap}
+    >
+      <View style={styles.closeRule} />
+      <Text style={styles.closeLine}>
+        That&rsquo;s today, whole. Set it down &mdash; the line is here when you bring
+        it one word.
+      </Text>
+      <Text style={styles.closeMeta}>{`closed \u00B7 ${reopenInLabel(now)}`}</Text>
+
+      {keptNote && !isEditing ? (
+        <Pressable
+          accessibilityHint="Opens the line again so you can change what you kept"
+          accessibilityRole="button"
+          onPress={() => setIsEditing(true)}
+          style={({ pressed }) => [styles.closeKept, pressed && styles.pressed]}
+        >
+          <Text style={styles.closeKeptQuote}>{`\u201C${keptNote}\u201D`}</Text>
+          <Text style={styles.closeKeptLabel}>
+            kept for the morning &middot; tap to change
+          </Text>
+        </Pressable>
+      ) : (
+        <View style={styles.closeComposer}>
+          <Text style={styles.closePrompt}>Leave one line for the morning.</Text>
+          <TextInput
+            accessibilityLabel="One line to keep for the morning"
+            maxLength={MORNING_NOTE_MAX}
+            multiline
+            onChangeText={setDraft}
+            placeholder="something the next letter can answer"
+            placeholderTextColor="#6F7591"
+            style={styles.closeInput}
+            value={draft}
+          />
+          <Pressable
+            accessibilityRole="button"
+            disabled={!canKeep}
+            onPress={() => void handleKeep()}
+            style={({ pressed }) => [
+              styles.closeKeep,
+              !canKeep && styles.closeKeepDisabled,
+              pressed && styles.pressed,
+            ]}
+          >
+            {isSaving ? (
+              <ActivityIndicator size="small" color="#101320" />
+            ) : (
+              <>
+                <Text style={styles.closeKeepText}>Keep it</Text>
+                <Ionicons name="arrow-forward-outline" size={14} color="#101320" />
+              </>
+            )}
+          </Pressable>
+        </View>
+      )}
+    </Animated.View>
+  );
+}
+
 interface VisualChoiceCardProps {
   choice: Choice;
   label: string;

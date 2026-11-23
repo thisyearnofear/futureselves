@@ -386,6 +386,7 @@ describe("game.state", () => {
         },
       ],
       recentChoices: [{ choice: "repair" }],
+      todayChoice: "repair",
       reactionStreaks: null,
     });
 
