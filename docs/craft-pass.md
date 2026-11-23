@@ -62,24 +62,34 @@ being told it.
 Both findings are recorded as rules in `docs/design.md` (Wait states; the
 amended Reveal rule) so the next pass can't regress them.
 
+## Pass 2 — first letter + byline (see `docs/design-research.md` §4)
+
+- **The first letter arrives unasked.** `runTransmission()` is seed-optional; a
+  persona with no history auto-receives its first transmission in the
+  client-side AI modes. The old flow ended onboarding in an empty chamber that
+  demanded a word before showing anything.
+- **The letter dates itself.** `received 6:04 am` byline in the UI face under
+  the title; dated form (`nov 22 · 6:04 am`) outside today.
+
 ## Queued — next pass, in priority order
 
-1. **Time to first letter.** Our onboarding asks five screens of questions
-   before any payoff; Rosebud and Reflection get you writing in one. Options:
-   short-circuit to a scripted "sample letter" at the end of onboarding (honest
-   — the app already has `localFallbackTransmission` for exactly this), or cut
-   the onboarding to the two questions the prompt actually needs.
-2. **The letter's body.** The player is the product's soul and currently reads
-   as a well-set card. Toward the "letter that arrived at night" target: audio
-   waveform present only while playing (allowed as ambient), a scrubber that
-   feels like moving a needle, and a timestamp byline (`received 6:04 am`) —
-   the artefact should date itself.
-3. **The gaps competitors own.** Two-way live voice on non-web (Reflection has
-   it, we gate it to web + Awakened), and an inspectable "what your future
-   selves remember" surface (Rosebud surfaces it; our continuity is invisible).
-4. **Presence.** Finch's lesson is that widgets, not notifications, are the
-   retention engine. Out of scope for the web submission; worth doing for the
-   store release.
+1. **Arrival-format variability** — the biggest untapped retention mechanic and
+   it needs authoring, not architecture (a plain letter / a hear-it-first day /
+   a two-line whisper / a question from another self). `docs/design-research.md` §1.
+2. **Choice feedback as movement** — Reigns' lesson: the gauge should nudge on
+   the swipe, and the far end should look dangerous. The deltas are already
+   computed; they aren't shown as motion.
+3. **The letter's body** — waveform only while playing, a scrubber that feels
+   like a needle.
+4. **Haptic phrasing** — one accent at arrival; four buzzes before the letter
+   is rhythm without phrasing.
+5. **Web measure** — `maxWidth` on display lines; the submission platform is
+   web, where full-width display type stretches badly.
+6. **The gaps competitors own** — two-way live voice on non-web (Reflection has
+   it), and an inspectable "what your future selves remember" (Rosebud surfaces
+   it; our continuity is invisible).
+7. **Presence** — Finch's lesson is that widgets, not notifications, are the
+   retention engine. Out of scope for the web submission.
 
 ## Verification for this pass
 

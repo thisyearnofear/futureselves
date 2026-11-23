@@ -28,7 +28,7 @@ import AnimatedReanimated, {
   SlideInDown,
 } from "react-native-reanimated";
 import type { CastMember, TransmissionState } from "@/lib/futureself";
-import { formatCastMember } from "@/lib/futureself";
+import { formatCastMember, getLocalDateKey } from "@/lib/futureself";
 import { AvatarReveal } from "@/components/avatar-reveal";
 import { isFirebaseMode, isLocalMode } from "@/lib/ai";
 import {
@@ -115,6 +115,28 @@ function chunkWords(text: string, size = 4): string[] {
   }
   if (current.trim().length > 0) groups.push(current);
   return groups;
+}
+
+/**
+ * Epistolary byline. A letter that arrived should say when it arrived — that
+ * is the whole difference between a document and a message (and it is what
+ * makes an archive read as correspondence). Local-time, deliberate lowercase:
+ * it is set in the UI face, not the display serif, because it is a fact the
+ * *system* states rather than something a voice says.
+ */
+function formatReceived(createdAt: number, dateKey: string): string {
+  const received = new Date(createdAt);
+  const today = getLocalDateKey();
+  const time = received
+    .toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })
+    .toLowerCase()
+    .replace(/\s/g, " ");
+  if (dateKey === today) return `received ${time}`;
+  const date = received.toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+  });
+  return `received ${date.toLowerCase()} · ${time}`;
 }
 
 const PHASE_DURATIONS: Record<Exclude<ArrivalPhase, "complete">, number> = {
@@ -251,7 +273,12 @@ export function TransmissionPlayer({
         <View style={styles.headerCopy}>
           <Text style={styles.cast}>{formatCastMember(transmission.castMember)}</Text>
           {isInArrival ? null : (
-            <Text style={styles.title}>{transmission.title}</Text>
+            <>
+              <Text style={styles.title}>{transmission.title}</Text>
+              <Text style={styles.byline}>
+                {formatReceived(transmission.createdAt, transmission.dateKey)}
+              </Text>
+            </>
           )}
         </View>
         <View style={styles.livePill}>
@@ -1549,6 +1576,13 @@ const styles = StyleSheet.create({
     fontSize: 16,
     lineHeight: 26,
     textAlign: "center",
+  },
+  byline: {
+    color: "#6B7290",
+    fontSize: 13,
+    fontWeight: "600",
+    letterSpacing: 0.3,
+    marginTop: 4,
   },
   laneRow: {
     flexDirection: "row",

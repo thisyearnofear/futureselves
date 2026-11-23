@@ -681,13 +681,19 @@ export function FutureselfHome({
     });
   }, [state.openThreads]);
 
-  async function handleReceive() {
+  /**
+   * Generate today's transmission.
+   *
+   * `word` is optional on purpose. The check-in word is the seed for a *day*
+   * — but the first letter should not wait for one. Lifeline opens with a
+   * message already waiting ("Hello? Is this thing working?"); RevenueCat's
+   * data says onboarding is where ~50% of trial starts happen. A new user who
+   * finishes onboarding and lands on an empty chamber has seen no product yet.
+   * So the first letter generates itself, seeded by the onboarding answers.
+   */
+  async function runTransmission(options: { word?: string; note?: string }) {
+    const trimmedWord = options.word?.trim() ?? "";
     setError(null);
-    const trimmedWord = word.trim();
-    if (!trimmedWord) {
-      setError("Give today one word first. It becomes the seed for your transmission.");
-      return;
-    }
     setChoiceOutcome(null);
     setCelebrateNextTransmission(true);
     setIsReceiving(true);
@@ -695,11 +701,13 @@ export function FutureselfHome({
     // throws between beginLocalTransmission and attachLocalText.
     let startedLocalStub: Id<"transmissions"> | null = null;
     try {
-      await saveCheckIn({
-        dateKey,
-        word: trimmedWord,
-        note: note.trim() || undefined,
-      });
+      if (trimmedWord) {
+        await saveCheckIn({
+          dateKey,
+          word: trimmedWord,
+          note: options.note?.trim() || undefined,
+        });
+      }
       if ((isLocalMode() || isFirebaseMode()) && state.persona) {
         // Client-side path: generate text on-device (QVAC) or through
         // Firebase AI Logic's hybrid lane, attach via public authMutation.
@@ -762,6 +770,39 @@ export function FutureselfHome({
       setIsReceiving(false);
     }
   }
+
+  /** Manual path: the chamber requires a seed word before it will commit. */
+  async function handleReceive() {
+    const trimmedWord = word.trim();
+    if (!trimmedWord) {
+      setError("Give today one word first. It becomes the seed for your transmission.");
+      return;
+    }
+    await runTransmission({ word: trimmedWord, note });
+  }
+
+  // The first letter is not gated on a check-in. A new persona with no
+  // history gets a transmission the moment they land, in the client-side AI
+  // modes only (the cloud path already pre-generates on onboarding complete).
+  //
+  // Failure is silent by design: if generation fails the chamber is exactly
+  // where the user expected to be anyway, and the retry is the same button.
+  const firstLetterRef = useRef(false);
+  useEffect(() => {
+    if (!(isLocalMode() || isFirebaseMode())) return;
+    if (firstLetterRef.current) return;
+    if (!state.persona) return;
+    if (state.todayTransmission) return;
+    if (state.recentTransmissions.length > 0) return;
+    if (isReceiving) return;
+    firstLetterRef.current = true;
+    void runTransmission({});
+  }, [
+    state.persona,
+    state.todayTransmission,
+    state.recentTransmissions.length,
+    isReceiving,
+  ]);
 
   async function handleSaveTransmissionResponse(payload: {
     reaction?: "landed" | "not_quite" | "did_it" | "keep_close";

@@ -11,6 +11,13 @@ An intimate daily ritual, not a dashboard. The feel target is **"a letter that a
 at night"**: editorial calm, one living scene, typography that speaks, motion that
 rewards attention — and silence everywhere else.
 
+**First run is not an empty state.** Onboarding ends with a letter already
+waiting — the first transmission generates without a check-in word, seeded by the
+onboarding answers. The check-in returns on day two, where it is an *answer* to
+yesterday's cliffhanger rather than a toll gate before any product has been seen.
+Rationale: Lifeline's opening message, and the RevenueCat finding that ~50% of
+trial starts happen during onboarding (`docs/design-research.md` §2).
+
 Anti-patterns we are deliberately moving away from (the "generic AI app" read):
 
 - Dark card + faint white border + rounded corners, repeated down the page
@@ -41,6 +48,11 @@ the app's whole personality model.
   is an object (the transmission, an input, a sheet). Sections that are *states or
   facts* (session arc, stats, prompts) get: eyebrow label + hairline separator +
   whitespace. No border, no background.
+- **Letters date themselves.** A transmission carries a byline — `received 6:04 am`,
+  or `received nov 22 · 6:04 am` outside today — in the UI face at caption size.
+  It is a fact the system states, not something a voice says, so it never uses the
+  display serif. Rationale: a letter with no timestamp is a document, not
+  correspondence (see `docs/design-research.md` §1, Animal Crossing).
 - Hairline: `rgba(255,255,255,0.06)`, exactly one style, full-width.
 - One accent per screen-view. Gold is the only structural accent; pastels only carry
   meaning (choice colors), never decoration.
