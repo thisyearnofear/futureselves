@@ -73,6 +73,12 @@ recipe: `components/letter.tsx` — never re-style a letter locally.
   stretches to the viewport, which is the fastest way to look like a prototype.
 - **Byline.** `received 6:04 am`, UI face, caption, lowercase. A letter that
   timestamps is a letter that arrived.
+- **The whole corpus speaks one language.** Teaser = the letter cut off (same
+  type and measure, cut line faded — never an appended "…"). Cliffhanger =
+  a postscript (`P.S.` + hairline + italic serif), because it is the last thing
+  the voice says, not a notification card. Audio = a waveform that reports
+  progress and accepts a tap to seek; a flat progress bar under the most
+  intimate object in the app is the old treatment.
 - **No 900-weight, no centred body copy in a letter.** Both were pre-existing
   violations; the spec's rule ("never `fontWeight: "900"`", "italic serif is
   for things a voice says") applies to the letter too.

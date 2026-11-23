@@ -95,6 +95,24 @@ Goal: the transmission stops being a rendered string and becomes a form.
 - **Haptic phrasing.** Four identical buzzes before the letter became one accent
   when it lands; the phases are now silent.
 
+## Pass 4 — the rest of the corpus
+
+The letter recipe reached the three surfaces still on the old treatment:
+
+- **Teaser** — was the first 160 characters with `"..."` appended over a
+  differently-styled card. Now the letter itself, cut off: same type, same
+  measure, the cut line faded to 72% so the eye reads "there is more" instead
+  of being told.
+- **Cliffhanger** — was a gold card with a moon icon (a notification). Now a
+  **postscript**: hairline, `P.S.` in italic serif, the line in italic serif at
+  18/26. It is the last thing the voice says, so it is set the way the spec sets
+  things a voice says.
+- **Audio** — `components/waveform.tsx`: 40 deterministic bars (derived from the
+  index, never `Math.random`, so it cannot shimmer between renders), filled to
+  the playback position, tap-to-seek via an `onLayout`-measured width (works
+  identically on web and native). Replaces the flat progress bar in the web
+  player, which is the submission platform.
+
 ## Queued — next pass, in priority order
 
 1. **Finish arrival-format variability** — whisper exists; the missing forms are
@@ -106,9 +124,8 @@ Goal: the transmission stops being a rendered string and becomes a form.
    day before (`getCheckInProgressionUpdate`). Reigns' tension needs both ends
    reachable through play, otherwise the Shadow is scenery. **Design decision
    required before code** — it changes what the cast unlocks.
-3. **The rest of the corpus.** The teaser/body split, the audio player's
-   waveform and scrubber, and the cliffhanger card are still the old treatment.
-   Same recipe should reach them.
+3. **Extend the waveform to native players** — the web player has it; the
+   expo-audio natives still use their own status rows.
 4. **The gaps competitors own** — two-way live voice on non-web (Reflection has
    it), and an inspectable "what your future selves remember" (Rosebud surfaces
    it; our continuity is invisible).

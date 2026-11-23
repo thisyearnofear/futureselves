@@ -36,6 +36,8 @@ import {
   letterTitleStyle,
   LetterBody,
 } from "@/components/letter";
+import { WaveformScrubber } from "@/components/waveform";
+import { TYPE } from "@/lib/design-tokens";
 import { isFirebaseMode, isLocalMode } from "@/lib/ai";
 import {
   openInferencePanel,
@@ -362,10 +364,17 @@ export function TransmissionPlayer({
           {/* Text reveal: teaser before listening, full text after */}
           {!showFullText && !isInArrival ? (
             <AnimatedReanimated.View entering={FadeIn.delay(400).duration(600)} style={styles.teaserWrap}>
-              <Text style={styles.teaserText} numberOfLines={3}>
-                {teaserText}
-                {teaserText.length < transmission.text.length ? "..." : ""}
-              </Text>
+              {/* A teaser is the letter, cut off — not the letter with an
+                  ellipsis bolted on. Same measure and type as the body, with
+                  the cut line fading so the eye reads it as "there is more". */}
+              <View style={styles.letterMeasure}>
+                <Text
+                  style={[letterBodyStyle(getLetterShape(transmission.text)), styles.teaserFade]}
+                  numberOfLines={3}
+                >
+                  {teaserText}
+                </Text>
+              </View>
               <Pressable
                 onPress={() => setShowFullText(true)}
                 style={({ pressed }) => [styles.readFullToggle, pressed && styles.pressed]}
@@ -382,12 +391,19 @@ export function TransmissionPlayer({
                   shape={getLetterShape(transmission.text)}
                 />
               </AnimatedReanimated.View>
+              {/* The cliffhanger is the letter's last line, so it is set as
+                  one: a hairline, a P.S. mark, and the italic serif reserved
+                  for things a voice says. A gold card with a moon icon is a
+                  notification; a postscript is correspondence. */}
               <AnimatedReanimated.View
                 entering={FadeInUp.delay(800).duration(1000)}
-                style={[styles.cliffhangerCard, cliffhangerDrift]}
+                style={[styles.postscript, cliffhangerDrift]}
               >
-                <Ionicons name="moon" size={17} color="#F7D38B" />
-                <Text style={styles.cliffhanger}>{transmission.cliffhanger}</Text>
+                <View style={styles.postscriptRule} />
+                <View style={styles.postscriptRow}>
+                  <Text style={styles.postscriptMark}>P.S.</Text>
+                  <Text style={styles.postscriptText}>{transmission.cliffhanger}</Text>
+                </View>
               </AnimatedReanimated.View>
             </>
           ) : null}
@@ -988,9 +1004,16 @@ function WebAudioPlayer({ audioUrl, onComplete }: AudioPlayerProps) {
             {formatTime(currentTime)} / {formatTime(duration)}
           </Text>
         </View>
-        <View style={styles.progressBarBg}>
-          <View style={[styles.progressBarFill, { width: `${progress * 100}%` }]} />
-        </View>
+        <WaveformScrubber
+          progress={progress}
+          accessibilityLabel="Transmission voice message"
+          onSeek={(fraction) => {
+            if (!audioRef || !Number.isFinite(duration) || duration <= 0) return;
+            audioRef.currentTime = fraction * duration;
+            setCurrentTime(audioRef.currentTime);
+            setProgress(fraction);
+          }}
+        />
       </View>
     </View>
   );
@@ -1765,6 +1788,39 @@ const styles = StyleSheet.create({
     fontSize: 17,
     lineHeight: 27,
     textAlign: "center",
+  },
+  teaserFade: {
+    color: "rgba(232,225,211,0.72)",
+  },
+  postscript: {
+    width: "100%",
+    maxWidth: 560,
+    alignSelf: "center",
+    gap: 10,
+    marginTop: 4,
+  },
+  postscriptRule: {
+    height: 1,
+    width: 28,
+    backgroundColor: "rgba(247,211,139,0.35)",
+  },
+  postscriptRow: {
+    flexDirection: "row",
+    gap: 10,
+    alignItems: "flex-start",
+  },
+  postscriptMark: {
+    fontFamily: TYPE.serifItalic,
+    fontSize: 15,
+    lineHeight: 24,
+    color: "#C8A84B",
+  },
+  postscriptText: {
+    flex: 1,
+    fontFamily: TYPE.serifItalic,
+    fontSize: 18,
+    lineHeight: 26,
+    color: "#EFE3C8",
   },
   cliffhangerCard: {
     width: "100%",
