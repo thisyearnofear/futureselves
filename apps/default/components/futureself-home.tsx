@@ -1011,7 +1011,7 @@ export function FutureselfHome({
 
         <SessionArc
           hasCheckIn={Boolean(state.todayCheckIn)}
-          hasChoice={Boolean(state.todayChoice)}
+          hasChoice={Boolean(state.todayChoice ?? null)}
           hasTransmission={hasTransmissionToday}
         />
 
@@ -1065,7 +1065,7 @@ export function FutureselfHome({
             onChoice={handleChoice}
             onSelectThread={setSelectedThreadId}
             openThreads={state.openThreads}
-            selectedChoice={selectedChoice ?? state.todayChoice}
+            selectedChoice={selectedChoice ?? state.todayChoice ?? null}
             selectedThreadId={selectedThreadId}
             shouldShowStoryDepth={shouldShowStoryDepth}
             shouldShowSystemDepth={shouldShowSystemDepth}
@@ -1081,7 +1081,7 @@ export function FutureselfHome({
           query means the close survives a reload instead of the page quietly
           asking the user to answer the same question again.
         */}
-        {state.todayTransmission && state.todayChoice ? (
+        {state.todayTransmission && (state.todayChoice ?? null) ? (
           <DayClose
             keptNote={state.todayTransmission.response?.replyNote ?? null}
             isSaving={isSavingResponse}

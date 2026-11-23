@@ -129,9 +129,9 @@ export default function ConstellationPage() {
             moves are facts about the *line*, not about today's act, and they
             were sitting underneath the letter competing with it.
           */}
-          {persona && state.recentChoices.length > 0 ? (
+          {persona && (state.recentChoices ?? []).length > 0 ? (
             <Animated.View entering={FadeInUp.delay(450).duration(400)}>
-              <RitualState persona={persona} recentChoices={state.recentChoices.slice(0, 7)} />
+              <RitualState persona={persona} recentChoices={(state.recentChoices ?? []).slice(0, 7)} />
             </Animated.View>
           ) : null}
 
