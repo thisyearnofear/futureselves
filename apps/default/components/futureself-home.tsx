@@ -63,6 +63,7 @@ import { TransmissionShareCard } from "@/components/transmission-share-card";
 import { MemoryReadout } from "@/components/memory-readout";
 import { BottomNav } from "@/components/bottom-nav";
 import { styles } from "@/components/futureself-home.styles";
+import { isSoundArmed, playCue, useRitualSound } from "@/lib/sound";
 import { isFirebaseMode, isLocalMode } from "@/lib/ai";
 import { generateLocalTransmission } from "@/lib/local-llm";
 import {
@@ -207,6 +208,7 @@ export function FutureselfHome({
   const [showDetailInput, setShowDetailInput] = useState(
     Boolean(state.todayCheckIn?.note),
   );
+  const ritualSound = useRitualSound();
   const [isReceiving, setIsReceiving] = useState(false);
   const [isSavingResponse, setIsSavingResponse] = useState(false);
   const [isGeneratingSynthesis, setIsGeneratingSynthesis] = useState(false);
@@ -334,6 +336,9 @@ export function FutureselfHome({
       easing: Easing.out(Easing.cubic),
     });
 
+    // The one moment the product may make a sound on arrival (docs/design.md
+    // § Sound). Per-act haptics: notification, because this is news, not a tap.
+    playCue("arrival");
     if (Platform.OS !== "web") {
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     }
@@ -447,6 +452,9 @@ export function FutureselfHome({
             emotionalRegister: voice.emotionalRegister,
             castMember: voice.castMember,
           });
+          // The third and last cue: one held note when a voice opens. A bell,
+          // not a fanfare (`docs/design.md` § Sound).
+          playCue("unlock");
         }
         if (firebaseMode || !noServerAI) {
           // Fire-and-forget avatar generation for newly unlocked cast members
@@ -949,7 +957,10 @@ export function FutureselfHome({
         targetThreadId: selectedThreadId ?? undefined,
       });
       setChoiceOutcome(result.outcome);
-      if (Platform.OS !== "web") await Haptics.selectionAsync();
+      // Weight, not reward: a low thud and an impact haptic on commit. Selection
+      // haptics stay reserved for scrolling between options.
+      playCue("commit");
+      if (Platform.OS !== "web") await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       setTimeout(() => setShowFlare(false), 2000);
     } catch (caughtError) {
       setError(
@@ -1269,6 +1280,9 @@ export function FutureselfHome({
         onSignOut={handleSignOutFromSettings}
         persona={persona}
         reminderPreferences={reminderPreferences}
+        soundArmed={isSoundArmed()}
+        soundEnabled={ritualSound.enabled}
+        onToggleSound={ritualSound.setEnabled}
         visible={showSettings}
       />
       <FutureselfProfileSheet

@@ -1220,15 +1220,14 @@ function VisualChoiceCard({
         <Pressable
           onPressIn={() => onHover(choice)}
           onPressOut={() => onHover(null)}
-          onPress={() => {
-            if (Platform.OS !== "web") void Haptics.selectionAsync();
-            onChoice(choice);
-          }}
+          onPress={() => onChoice(choice)}
           style={({ pressed }) => [
             styles.choiceButtonHero,
             isSelected && styles.choiceButtonHeroActive,
             { borderColor: isSelected ? color : "rgba(247,211,139,0.35)" },
-            pressed && { transform: [{ scale: 0.97 }], opacity: 0.9 },
+            // 2% compress and release (`docs/design.md` § Sound and weight):
+            // enough to feel like a body being pressed, not a bounce.
+            pressed && { transform: [{ scale: 0.98 }] },
           ]}
         >
           <Animated.View style={[StyleSheet.absoluteFill, glowStyle, { backgroundColor: color, borderRadius: 20 }]} pointerEvents="none" />
@@ -1248,13 +1247,14 @@ function VisualChoiceCard({
       onPressIn={() => onHover(choice)}
       onPressOut={() => onHover(null)}
       onPress={() => {
-        if (Platform.OS !== "web") void Haptics.selectionAsync();
+        // Commit weight is fired once by the caller (`handleChoice`), so a
+        // choice gets one haptic and one thud — never two.
         onChoice(choice);
       }}
       style={({ pressed }) => [
         styles.choiceButtonSecondary,
         isSelected && { backgroundColor: `${color}22`, borderColor: `${color}66` },
-        pressed && { transform: [{ scale: 0.97 }], opacity: 0.9 },
+        pressed && { transform: [{ scale: 0.98 }] },
       ]}
     >
       <Animated.View style={[StyleSheet.absoluteFill, glowStyle, { backgroundColor: color, borderRadius: 16 }]} pointerEvents="none" />

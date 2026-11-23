@@ -210,6 +210,32 @@ reassuring *and checkable*, say that instead.
 - **Never fake progress.** No percentage that isn't measured, no staged ticks.
   If the duration is unknown, say "this can take a minute" and mean it.
 
+## Sound and weight
+
+Three cues, no more (`apps/default/lib/sound-cues.ts` — the mix is data, and
+`client-lib/sound-cues.test.ts` measures it):
+
+| Cue | When | Shape |
+|---|---|---|
+| `arrival` | A letter lands | G4 + D5, 340ms, 20ms attack, peak 0.20 |
+| `commit` | A move is recorded | 108 Hz falling to ~70 Hz, 260ms, peak 0.24 |
+| `unlock` | A voice opens | E5 + octave, 900ms, peak 0.13 |
+
+- **The guardrail:** *if a sound can be heard in a screen recording without being
+  noticed, it is right; if a viewer asks "what was that noise?", it is wrong.*
+  Every cue stays under −11 dBFS and none of them loops, layers or plays on its own.
+- **Nothing is load-bearing.** Sound is decoration over a finished act: if the
+  engine cannot play (no gesture yet on web, no audio session, cues switched off)
+  the ritual is unchanged. `playCue` is fire-and-forget and silent on failure.
+- **Web arms on the first gesture.** Browsers refuse audio before interaction, so
+  the first pointer or key event arms the engine; settings says so rather than
+  claiming sound that cannot happen yet.
+- **One haptic per act, phrased to it:** notification on arrival (it is news),
+  impact on commit (it is weight), selection only when moving between options.
+  Never two haptics for one act — the cue and the caller do not both fire.
+- **Weight is 2%.** A pressed choice compresses to 0.98 and releases; nothing
+  bounces, and opacity does not change (a fading button reads as disabled).
+
 ## The close
 
 A ritual that never ends is a feed. The day has to stop, on purpose

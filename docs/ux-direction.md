@@ -127,7 +127,7 @@ Effort: small. Effect: the single cheapest engagement win available, and it uses
 > closing line says out loud that the letter answers a word. See `docs/design.md`
 > § The close and `docs/craft-pass.md` pass 9.
 
-### Pass 12 — Sound and weight (cross-cutting, small)
+### Pass 12 — Sound and weight (cross-cutting, small)  ·  **shipped**
 1. **Three sounds, no more:** a soft arrival tone under the letter's cascade, a
    low commit thud on a choice, a single note on an unlock. Mixed low, off by
    default on web until first interaction, with a switch in settings.

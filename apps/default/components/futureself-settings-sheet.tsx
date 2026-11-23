@@ -54,6 +54,14 @@ interface FutureselfSettingsSheetProps {
   persona: PersonaState | null;
   isSaving: boolean;
   reminderPreferences: ReminderPreferences;
+  /**
+   * Sound is a device preference, not persona data, so it is owned by the sound
+   * module and passed straight through (`lib/sound.ts`). It is deliberately not
+   * part of `onSave` — turning audio off should not require saving a form.
+   */
+  soundEnabled: boolean;
+  soundArmed: boolean;
+  onToggleSound: (next: boolean) => void;
   onClose: () => void;
   onSignOut: () => void;
   onSave: (preferences: SettingsPreferences) => Promise<void>;
@@ -64,6 +72,9 @@ export function FutureselfSettingsSheet({
   persona,
   isSaving,
   reminderPreferences,
+  soundEnabled,
+  soundArmed,
+  onToggleSound,
   onClose,
   onSignOut,
   onSave,
@@ -278,6 +289,34 @@ export function FutureselfSettingsSheet({
                     </Pressable>
                   );
                 })}
+              </View>
+            </Section>
+
+            <Section
+              title="Sound"
+              copy="Three cues, nothing else: the letter arriving, a move committed, a voice opening."
+            >
+              <View style={styles.toggleRow}>
+                <View style={styles.toggleCopy}>
+                  <Text style={styles.toggleTitle}>Cues</Text>
+                  <Text style={styles.toggleBody}>
+                    {!soundArmed
+                      ? "Your browser plays sound only after you interact with the page. The first tap arms it."
+                      : soundEnabled
+                        ? "Mixed low, under the voice. Nothing loops and nothing plays on its own."
+                        : "Off. The ritual is unchanged: every cue is decoration over a finished act."}
+                  </Text>
+                </View>
+                <Switch
+                  accessibilityLabel="Ritual sound cues"
+                  onValueChange={onToggleSound}
+                  thumbColor={soundEnabled ? "#F7D38B" : "#F8F0DE"}
+                  trackColor={{
+                    false: "rgba(255,255,255,0.18)",
+                    true: "rgba(247,211,139,0.45)",
+                  }}
+                  value={soundEnabled}
+                />
               </View>
             </Section>
 

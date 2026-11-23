@@ -8,6 +8,7 @@ export default defineConfig({
             "@/lib/ritual-logic": resolve(__dirname, "../../apps/default/lib/ritual-logic"),
             "@/lib/related-signals-logic": resolve(__dirname, "../../apps/default/lib/related-signals-logic"),
             "@/lib/audio-retry-policy": resolve(__dirname, "../../apps/default/lib/audio-retry-policy"),
+            "@/lib/sound-cues": resolve(__dirname, "../../apps/default/lib/sound-cues"),
         },
     },
     test: {
