@@ -1,0 +1,168 @@
+# Devpost submission — #BuildHybridAI 2026 (paste-ready draft)
+
+> **Status:** draft for submission. Fill the four `‹…›` placeholders on the day
+> (hosted URL, video URL, final commit hash, quota outcome). Everything else is
+> final prose — copy it straight into the Devpost form.
+>
+> **Deadline:** Nov 30, 2026, 22:00 UTC. Target submit date: **Nov 27** (see
+> the plan in `docs/firebase-hybrid-ai.md`).
+
+## Form fields
+
+| Field | Value |
+|---|---|
+| Project name | Future Selves |
+| Tagline | `The subscription tier IS the inference mode.` |
+| Platform category | **Web** (Chrome) |
+| Hosted project URL | ‹https://…› |
+| Demo video | ‹https://youtube.com/…› (public, ≤3 min, English) |
+| Repository | https://github.com/thisyearnofear/futureselves (MIT) |
+| Existing app? | **Yes** — pre-existing code, significantly extended Nov 11–30. Disclosure below. |
+
+## Built with
+
+`firebase` · `firebase-ai-logic` · `gemini-nano` · `chrome-prompt-api` · `app-check` · `expo` · `react-native` · `typescript` · `convex`
+
+## Description
+
+**Future Selves is a daily voice ritual.** You open the app, give today one
+word, and your future self leaves you a voicemail: a short transmission about
+the choice you're circling, a cliffhanger for tomorrow, and one specific thing
+to do today. Do it for thirty days and the archive becomes a portrait of who
+you're becoming — and of the selves you didn't become.
+
+It's the kind of product where inference cost is the business model. A daily
+ritual means per-user inference **that repeats every day, forever**. So the
+app doesn't have an AI feature with a paywall bolted on — it has an
+architecture where the billing tier *is* the inference lane:
+
+| Tier | Lane | Effect |
+|---|---|---|
+| Free | `PREFER_ON_DEVICE` — Gemini Nano via Chrome's Prompt API | ~zero marginal cost, works offline, nothing leaves the machine |
+| Awakened | `PREFER_IN_CLOUD` — `gemini-3.8-flash` | better prose, and unlocks the live-voice conversation |
+
+One SDK, one call site (`getGenerativeModel(ai, { mode })`), two lanes, and
+`response.inferenceSource` tells the user which one served them — persisted on
+the row and shown as a pill: **"On your device"** or **"Firebase."** Tap the
+pill and you get the session's inference log: every request, the lane that
+actually served it, the model, the latency, and whether App Check, the Prompt
+API and the origin trial are in place. The claim is checkable, per request,
+not a line in a README.
+
+## How I used Firebase AI Logic
+
+Everything generative goes through AI Logic. Nothing else is called.
+
+- **`apps/default/lib/firebase-ai.ts`** — one hybrid model factory for both
+  text features (daily transmission, weekly synthesis), with JSON-schema
+  constrained decoding on both sides (`responseMimeType` in cloud,
+  `responseConstraint` on-device) so the same parser handles either lane.
+- **`apps/default/lib/firebase-tts.ts`** — OS speech synthesis for the free
+  tier (which keeps the *free* ritual genuinely free), Gemini TTS
+  (`gemini-3.8-flash-tts`) for Awakened.
+- **`apps/default/lib/firebase-live.ts`** — Gemini Live API: Awakened users
+  can *speak back* to their future self, with the cast's voice and live
+  transcription. This is the feature the paywall actually sells.
+- **`apps/default/lib/firebase-image.ts`** — cast portraits via Nano Banana.
+- **`apps/default/lib/firebase.ts`** — app init + **App Check** (debug token in
+  the submission build, reCAPTCHA v3 path wired for production).
+
+Design decisions worth calling out:
+
+1. **The tier gate is a single boolean threaded into one function.** There is
+   no second code path for premium — the same call site takes a different
+   `mode`. That's why the paywall can be flipped live without a release, and
+   why the free tier's cost profile is a structural property rather than a
+   promise.
+2. **Degradation is designed, not accidental.** `PREFER_*` falls back
+   silently, so a fallback that fired would look like success. The inference
+   log exists precisely so a fallback is *visible* — to the user and to me.
+3. **On-device cold starts are announced.** Gemini Nano is a large one-time
+   download; `hooks/use-ondevice-readiness.ts` probes `LanguageModel.availability()`
+   and streams `downloadprogress` into the app's existing readiness UI. A
+   hidden download is a hang.
+4. **No other AI provider is reachable in this build.** I audited every call
+   site; the pre-existing Anthropic/ElevenLabs avatar and voicemail paths are
+   gated off in firebase mode rather than left dormant-but-live.
+
+## What I built during the submission period (Nov 11–30, 2026)
+
+Required disclosure — Future Selves existed before this contest.
+
+**Pre-existing (not part of this submission):** the narrative ritual itself —
+the Convex backend, the persona/streak/constellation model, the transmission
+player, the onboarding flow, the design system, and the earlier QVAC
+fully-on-device build.
+
+**Built during the window:**
+
+1. The entire Firebase AI Logic lane: `lib/firebase.ts`, `firebase-ai.ts`,
+   `firebase-tts.ts`, `firebase-image.ts`, `firebase-live.ts`, and the
+   `"firebase"` value in the provider split (`lib/ai.ts`).
+2. The entitlement→lane coupling: `mode` selected by the RevenueCat `awakened`
+   entitlement, `inferenceSource` persisted through a new public auth mutation
+   and surfaced in the player.
+3. Session inference telemetry + the lane panel (`lib/inference-telemetry.ts`,
+   `components/inference-lane-panel.tsx`).
+4. Web on-device readiness with download progress.
+5. The rules-compliance pass: three non-AI-Logic call paths found and gated;
+   premium TTS moved off a retired preview model.
+6. `docs/firebase-hybrid-ai.md` — the verified rules analysis, platform scope
+   decision, and plan this submission followed.
+
+Commits are in the repo history; `git log --since=2026-11-11` is the receipt.
+
+## Challenges
+
+- **The on-device lane is Chrome-desktop-only in the JS SDK.** Firebase's
+  Android/iOS on-device adapters are native (Kotlin/Swift), so a React Native
+  app cannot reach them without writing an Expo module that wraps
+  `firebase-ai-ondevice`. I chose to submit **Web only** rather than ship a
+  hybrid claim I couldn't stand behind on two platforms — the rules prefer an
+  outstanding single-platform app to a shaky multi-platform one, and a native
+  bridge is the documented fast follow.
+- **Flags don't work off localhost.** The Prompt API needs an Origin-Trial
+  token on a real origin; without it `LanguageModel` is undefined and
+  `PREFER_ON_DEVICE` silently becomes cloud-only. Diagnosing that silent
+  fallback is what produced the environment block in the lane panel.
+- **Structured output across two very different models.** Nano wants a
+  `responseConstraint`; Gemini wants `responseMimeType: application/json`.
+  Keeping one parser meant constraining both sides and testing the repair path
+  on real malformed output.
+- **Chrome's model download is invisible to the SDK.** The first on-device
+  request can block for minutes. Pre-warming and announcing it was the
+  difference between "on-device AI" and "the app is broken."
+
+## What's next
+
+- **Android + iOS beyond the JS SDK:** a thin Expo module bridging
+  `firebase-ai-ondevice` (Android) and Apple Foundation Models (iOS) so
+  on-device inference stays inside the AI Logic surface — App Check attested
+  and `inferenceSource`-reporting.
+- **Remote Config** driving the tier→model map, so model churn and paywall
+  experiments don't need a release.
+- **Firestore offline persistence** for the ritual journal, so a check-in
+  survives a cold offline day.
+
+---
+
+## Video: shot list (≤3 min, 16:9, English, public on YouTube)
+
+Record with the model **pre-downloaded** and a clean Chrome profile. Two takes.
+
+| Time | Shot | Say |
+|---|---|---|
+| 0:00 | Title card: "Future Selves — the subscription tier is the inference mode" | — |
+| 0:08 | The problem: a daily ritual means inference cost that repeats forever. Cut to the app's daily loop | "Most AI apps pay per user, once. This one pays per user, every single day." |
+| 0:20 | Onboarding → check-in word → **Receive** | "Free users get the same ritual, generated on their own machine." |
+| 0:35 | Transmission arrives; **"On your device"** pill | "Gemini Nano, through Firebase AI Logic's hybrid SDK — on the device, not the cloud." |
+| 0:50 | **Tap the pill** → inference panel: provider, App Check, Prompt API, Nano `available`, and the request row reading `on device` | "The SDK tells you which lane served each request — and I log it. This is that log. On device, 1.2 seconds, zero bytes over the wire." |
+| 1:10 | DevTools → **Offline** → receive again → it still works | "Same request, no network." |
+| 1:25 | Paywall → subscribe → receive → **"Firebase"** pill, visibly better prose | "Awakened moves the same call to gemini-3.8-flash. One boolean, two lanes." |
+| 1:50 | Tap pill again: log now shows the cloud row, model id, latency | "The entitlement *is* the inference mode." |
+| 2:05 | **"Speak back"** — live voice with the future self (Awakened, web) | "Awakened also unlocks this: an actual conversation with the voice." |
+| 2:35 | Architecture card: one `getGenerativeModel` call, two modes, `inferenceSource` persisted | "One SDK, one call site, and the free tier's unit economics are a property of the architecture." |
+| 2:50 | Closing card: repo + hosted URL | — |
+
+**Do not** show the avatar path unless the image quota form came back — image
+models need billing, and a failed call in the video reads as a broken app.

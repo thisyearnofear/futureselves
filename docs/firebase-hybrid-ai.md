@@ -216,12 +216,12 @@ Open — blocking:
 - [ ] **Chrome Prompt API smoke test**: Chrome 139+, `inferenceSource === "on_device"` observed for a free-tier transmission
 - [ ] **Web on-device readiness**: probe `LanguageModel.availability()`, surface download progress through `ColdStartProgress` (today web is hardcoded "ready", so a multi-minute model download looks like a hang)
 - [ ] **Demo video ≤3 min**, public YouTube, English — script below
-- [ ] **Devpost text**: how AI Logic is used, feature summary, value proposition, **and the Nov 11–30 build summary** required for pre-existing apps
+- [ ] **Devpost text** — *drafted*, paste-ready in `docs/devpost-submission.md` (description, how AI Logic is used, the Nov 11–30 build summary for pre-existing apps, built-with tags, video shot list). Fill four placeholders and submit
 - [ ] **README section** pointing a judge at the AI Logic runtime call (`lib/firebase-ai.ts` → `getGenerativeModel(..., { mode })`) and the `inferenceSource` pill
 
 Open — non-blocking:
 
-- [ ] Per-request inference debug panel (`inferenceSource`, model, latency)
+- [x] **Per-request inference panel** — `lib/inference-telemetry.ts` + `components/inference-lane-panel.tsx`, opened by tapping the transmission pill. Shows the lane that actually served each request (asked vs. served), model, latency, and the environment facts that silently decide whether on-device can fire at all: provider mode, App Check credential, Prompt API presence, Nano availability, Origin-Trial meta. In-memory only — no persistence, no content recorded
 - [ ] reCAPTCHA v3 site key for production App Check (debug token is accepted by the rules; this is for the app, not the submission)
 - [ ] Google quota form for billing-required image models (`gemini-3.1-flash-image`, `gemini-nano-banana-2.1`) — sprint deadlines were Nov 18 / **Nov 25**. If not granted, keep avatar generation out of the demo path
 - [ ] Server prompt templates (protects prompt IP, centralises model-name churn)
@@ -235,25 +235,36 @@ Closed by decision, not by work:
 
 ## Plan: Nov 23 → Nov 30
 
+**Target: submit Nov 27, not Nov 30.** Everything after the 27th becomes
+buffer, and a submission filed early can still be edited up to the deadline —
+an unfiled one scores nothing. If the origin trial or the Vercel env slips,
+submit anyway with cloud-only and say so in the write-up: a working entry in
+the right mode beats a perfect entry that misses the window.
+
 | Day | Work | Why this order |
 |---|---|---|
 | **Nov 23** | Vercel env → firebase mode; origin-trial registration + header; quota form; TTS model fix | Nothing else matters if the judge sees a cloud pill |
-| **Nov 24** | Close the rules leaks (first-transmission gate, selfie guard, voicemail badge) | Pass/fail gate at Stage One |
-| **Nov 25** | Web on-device readiness + download progress; inference debug panel | Turns the worst failure mode (silent hang) into a demo asset |
+| **Nov 24** | ~~Close the rules leaks~~ **done Nov 23** — pulled forward | Pass/fail gate at Stage One |
+| **Nov 25** | ~~Web readiness + inference panel~~ **done Nov 23** — pulled forward. Use the slot for the smoke test instead | Turns the worst failure mode (silent hang) into a demo asset |
+| **Nov 26** | Devpost text is drafted in `docs/devpost-submission.md` — fill four placeholders, paste, save as draft. Then prove the deployed build on a second machine | Filing early is the whole point; a saved draft is one click from done |
 | **Nov 26** | Smoke-test all three modalities on Chrome: Nano transmission, Gemini TTS, Live "speak back". Keep what is green, cut what is not | Live voice is the closer — find out on the 26th, not the 29th |
-| **Nov 27** | Record the demo (clean Chrome profile, model pre-downloaded, ≥2 takes); YouTube upload | Videos are where hackathons slip |
+| **Nov 27** | Record the demo (clean Chrome profile, model pre-downloaded, ≥2 takes); YouTube upload; **SUBMIT** | Videos are where hackathons slip |
 | **Nov 28** | Devpost text + in-window build summary + README "how this uses AI Logic" | Explicitly required for existing apps |
 | **Nov 29** | Deploy, cold-check in incognito on a second machine | Buffer |
 | **Nov 30** | Submit by 18:00 UTC | Devpost goes down at deadlines |
 
 ## Demo script (≤3 min)
 
+Full shot-by-shot with narration lines lives in `docs/devpost-submission.md`.
+The beats, in order:
+
 1. **0:00–0:20** — the problem: a daily ritual means per-user inference cost that repeats forever; users are confessing things they'd never type into a chatbot.
 2. **0:20–1:10** — free tier: onboarding → check-in word → transmission arrives with the green **"On your device"** pill. Say the number: marginal cost ≈ 0, nothing leaves the machine.
-3. **1:10–1:35** — DevTools → Offline → receive again → it still works. This is the beat no other entry will have.
-4. **1:35–2:15** — paywall → **"Firebase"** pill, visibly better prose. "The entitlement IS the inference mode."
-5. **2:15–2:45** — Awakened-only "Speak back": live voice conversation with the future self (Gemini Live API).
-6. **2:45–3:00** — the architecture in one line: one SDK, one call site, two lanes, and the billing tier decides which.
+3. **1:10–1:25** — **tap the pill**: the inference panel. Provider `firebase`, App Check present, Prompt API present, Nano `available`, and one request row reading **on device** with its latency. This is the proof shot — it converts a claim into a measurement, and it also proves the fallback *didn't* fire.
+4. **1:25–1:50** — DevTools → Offline → receive again → it still works. The beat no other entry will have.
+5. **1:50–2:15** — paywall → **"Firebase"** pill, visibly better prose; tap the pill again to show the same log now reading `cloud` with the model id. "The entitlement IS the inference mode."
+6. **2:15–2:45** — Awakened-only "Speak back": live voice conversation with the future self (Gemini Live API).
+7. **2:45–3:00** — one SDK, one call site, two lanes, and the billing tier decides which.
 
 ## Platform scope (why the submission is Web-only)
 

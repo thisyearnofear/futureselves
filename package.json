@@ -15,6 +15,7 @@
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
+    "verify:submission": "node scripts/verify-submission-readiness.mjs",
     "postinstall": "bash scripts/install-hooks.sh"
   },
   "devDependencies": {

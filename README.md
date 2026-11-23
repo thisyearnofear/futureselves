@@ -36,6 +36,10 @@ getGenerativeModel(getFirebaseAI(), {
 
 Every response reports `response.inferenceSource` (`"on_device"` / `"in_cloud"`), which is persisted on the transmission row and shown to the user as a pill — so the hybrid split is visible per request, not just claimed in a README.
 
+**Tapping the pill opens the inference log** (`lib/inference-telemetry.ts` + `components/inference-lane-panel.tsx`): every request this session, the lane that actually served it versus the lane requested, the model, the latency, and the environment facts that silently decide whether on-device can fire — provider mode, App Check credential, Chrome Prompt API presence, Nano availability, Origin-Trial meta. It is in-memory only: nothing is persisted and no prompt or response content is recorded.
+
+`npm run verify:submission` runs the pre-flight for the hackathon entry (licence, README runtime evidence, hybrid call site, no retired model ids, no ungated third-party AI path, Devpost placeholders).
+
 **Run it in firebase mode:** set `EXPO_PUBLIC_AI_PROVIDER=firebase` plus the five `EXPO_PUBLIC_FIREBASE_*` identifiers and an App Check debug token (see `.env.example`), then `npx expo start --web`. On Chrome desktop ≥139, enable `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input` — on a real origin you need an `Origin-Trial` token instead, because the Prompt API is still gated in Chrome stable.
 
 ## Start here
