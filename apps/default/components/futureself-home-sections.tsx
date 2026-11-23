@@ -25,6 +25,7 @@ import type {
 } from "@/lib/futureself";
 import { formatCastMember } from "@/lib/futureself";
 import { AvatarReveal } from "@/components/avatar-reveal";
+import { useReduceMotion } from "@/hooks/use-reduce-motion";
 import { ConstellationMap } from "@/components/constellation-map";
 import { DivergenceGauge } from "@/components/divergence-gauge";
 import { TransmissionPlayer } from "@/components/transmission-player";
@@ -957,6 +958,13 @@ export function ChoiceSection({
 }
 
 // The divergence effect of each move, shown as a felt consequence after picking.
+//
+// MIRROR: this must stay identical to `getChoiceDivergenceDelta` in
+// packages/backend/convex/choice_effects.ts (toward -2, release -1, repair -1,
+// steady 0) — the band below is a claim about the score, and a claim that
+// drifts from the server is a lie the user can catch. Note the server applies
+// `delta(next) - delta(previous)`, so *changing* a recorded choice can raise
+// divergence; this readout describes a first choice from a fresh line.
 const CHOICE_DELTA: Record<Choice, { delta: number; note: string }> = {
   toward: { delta: -2, note: "The timeline settles ahead of you." },
   steady: { delta: 0, note: "The line holds where it is." },
@@ -977,10 +985,21 @@ const LINE_BAND_COLORS = [
 /**
  * The "world reacts" moment: after a choice, show the line's before/after
  * state as seven segments so the divergence system is felt, not just read.
+ *
+ * Reigns is the reference (docs/design-research.md §1): the consequence of a
+ * binary choice lands as *visible movement of a band*, immediately, in the
+ * same glance as the choice itself — not as a number that changed somewhere
+ * else on the screen. So the segments are keyed by choice, which replays the
+ * fill left-to-right every time you move the line, and the direction is
+ * spelled out ("steadier" / "held") next to the magnitude.
  */
 function ChoiceLineDelta({ choice, score }: { choice: Choice; score: number }) {
+  const reduceMotion = useReduceMotion();
   const { delta, note } = CHOICE_DELTA[choice];
   const next = Math.max(0, Math.min(6, score + delta));
+  const direction =
+    delta < 0 ? "steadier" : delta > 0 ? "further out" : "held still";
+  const magnitude = delta === 0 ? "—" : `${delta > 0 ? "+" : "\u2212"}${Math.abs(delta)}`;
 
   return (
     <View style={styles.lineDeltaRow}>
@@ -990,8 +1009,13 @@ function ChoiceLineDelta({ choice, score }: { choice: Choice; score: number }) {
           const isFading = !isSettled && index < score;
           const color = LINE_BAND_COLORS[index] ?? "#F7D38B";
           return (
-            <View
-              key={index}
+            <Animated.View
+              key={`${choice}-${index}`}
+              entering={
+                reduceMotion
+                  ? undefined
+                  : FadeIn.delay(index * 45).duration(220)
+              }
               style={[
                 styles.lineDeltaSegment,
                 isSettled && { backgroundColor: color },
@@ -1001,9 +1025,11 @@ function ChoiceLineDelta({ choice, score }: { choice: Choice; score: number }) {
           );
         })}
       </View>
-      <Text style={styles.lineDeltaText}>
-        {delta < 0 ? `Divergence ${delta}` : "Divergence 0"} · {note}
-      </Text>
+      <View style={styles.lineDeltaLabelRow}>
+        <Text style={styles.lineDeltaMagnitude}>{magnitude}</Text>
+        <Text style={styles.lineDeltaDirection}>{direction}</Text>
+      </View>
+      <Text style={styles.lineDeltaText}>{note}</Text>
     </View>
   );
 }

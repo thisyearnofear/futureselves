@@ -71,24 +71,48 @@ amended Reveal rule) so the next pass can't regress them.
 - **The letter dates itself.** `received 6:04 am` byline in the UI face under
   the title; dated form (`nov 22 · 6:04 am`) outside today.
 
+## Pass 3 — the letter as an object (see `docs/design-research.md` §1, §3)
+
+Goal: the transmission stops being a rendered string and becomes a form.
+
+- **`components/letter.tsx`** — one typography for both render states (arrival
+  cascade + settled view), which had disagreed: a 20px/900-weight system-font
+  title over centred 16px copy in one, different sizes in the other. Serif
+  title, 17/29 body, one axis, byline aligned with the first line.
+- **Shape is derived, never stored.** ≤ 320 chars → **whisper**: italic serif,
+  centred, and paced at 600/800/900ms instead of 1200/1800/1800. This is the
+  first piece of arrival-format variability, and it needs no schema change — a
+  short day produces a visibly different object.
+- **Measure.** 560px cap (≈60 chars) on title and body, centred as a column.
+  This was invisible on a phone and wrong on web, which is the judged platform.
+- **Consequence as movement** (Reigns). The divergence band re-draws on every
+  choice with a staggered fill, plus the magnitude and direction (`−2 steadier`).
+  The client delta map is documented as a **mirror** of
+  `packages/backend/convex/choice_effects.ts` — verified identical
+  (toward −2, release −1, repair −1, steady 0). Flagged in the same comment that
+  the server nets `delta(next) − delta(previous)`, so re-choosing can *raise*
+  divergence while this readout describes a fresh line.
+- **Haptic phrasing.** Four identical buzzes before the letter became one accent
+  when it lands; the phases are now silent.
+
 ## Queued — next pass, in priority order
 
-1. **Arrival-format variability** — the biggest untapped retention mechanic and
-   it needs authoring, not architecture (a plain letter / a hear-it-first day /
-   a two-line whisper / a question from another self). `docs/design-research.md` §1.
-2. **Choice feedback as movement** — Reigns' lesson: the gauge should nudge on
-   the swipe, and the far end should look dangerous. The deltas are already
-   computed; they aren't shown as motion.
-3. **The letter's body** — waveform only while playing, a scrubber that feels
-   like a needle.
-4. **Haptic phrasing** — one accent at arrival; four buzzes before the letter
-   is rhythm without phrasing.
-5. **Web measure** — `maxWidth` on display lines; the submission platform is
-   web, where full-width display type stretches badly.
-6. **The gaps competitors own** — two-way live voice on non-web (Reflection has
+1. **Finish arrival-format variability** — whisper exists; the missing forms are
+   *hear it first* (audio is the only way in until you press play) and *a
+   question from another self* (a day that opens with someone else's voice).
+   Both need prompt authoring, not architecture.
+2. **The rising path of divergence.** Every choice delta is ≤ 0, so choices can
+   only steady the line; the only way divergence rises is missing a choice the
+   day before (`getCheckInProgressionUpdate`). Reigns' tension needs both ends
+   reachable through play, otherwise the Shadow is scenery. **Design decision
+   required before code** — it changes what the cast unlocks.
+3. **The rest of the corpus.** The teaser/body split, the audio player's
+   waveform and scrubber, and the cliffhanger card are still the old treatment.
+   Same recipe should reach them.
+4. **The gaps competitors own** — two-way live voice on non-web (Reflection has
    it), and an inspectable "what your future selves remember" (Rosebud surfaces
    it; our continuity is invisible).
-7. **Presence** — Finch's lesson is that widgets, not notifications, are the
+5. **Presence** — Finch's lesson is that widgets, not notifications, are the
    retention engine. Out of scope for the web submission.
 
 ## Verification for this pass

@@ -30,6 +30,12 @@ import AnimatedReanimated, {
 import type { CastMember, TransmissionState } from "@/lib/futureself";
 import { formatCastMember, getLocalDateKey } from "@/lib/futureself";
 import { AvatarReveal } from "@/components/avatar-reveal";
+import {
+  getLetterShape,
+  letterBodyStyle,
+  letterTitleStyle,
+  LetterBody,
+} from "@/components/letter";
 import { isFirebaseMode, isLocalMode } from "@/lib/ai";
 import {
   openInferencePanel,
@@ -143,6 +149,19 @@ const PHASE_DURATIONS: Record<Exclude<ArrivalPhase, "complete">, number> = {
   liminal: 1200,
   gathering: 1800,
   whisper: 1800,
+  reveal: 0,
+};
+
+/**
+ * A note does not make you wait like a letter does. Short transmissions skip
+ * the long gathering phase entirely — the pacing is part of the shape, and
+ * making someone sit through four seconds of theatre for two lines is the
+ * fastest way to make the format feel like a gimmick rather than a form.
+ */
+const WHISPER_PHASE_DURATIONS: Record<Exclude<ArrivalPhase, "complete">, number> = {
+  liminal: 600,
+  gathering: 800,
+  whisper: 900,
   reveal: 0,
 };
 
@@ -357,9 +376,12 @@ export function TransmissionPlayer({
             </AnimatedReanimated.View>
           ) : !isInArrival ? (
             <>
-              <AnimatedReanimated.Text entering={FadeIn.delay(200).duration(1600)} style={styles.body}>
-                {transmission.text}
-              </AnimatedReanimated.Text>
+              <AnimatedReanimated.View entering={FadeIn.delay(200).duration(600)}>
+                <LetterBody
+                  text={transmission.text}
+                  shape={getLetterShape(transmission.text)}
+                />
+              </AnimatedReanimated.View>
               <AnimatedReanimated.View
                 entering={FadeInUp.delay(800).duration(1000)}
                 style={[styles.cliffhangerCard, cliffhangerDrift]}
@@ -538,6 +560,7 @@ function ArrivalSequence({
   const auraColor = AURA_COLORS[castMember] ?? DEFAULT_AURA;
   const reduceMotion = useReduceMotion();
   const revealGroups = useMemo(() => chunkWords(text), [text]);
+  const shape = useMemo(() => getLetterShape(text), [text]);
 
   // Breathing orb animation
   const orbPulse = useSharedValue(1);
@@ -598,11 +621,16 @@ function ArrivalSequence({
   useEffect(() => {
     if (phase === "complete") return;
 
+    // Haptic phrasing: the four phase advances used to buzz identically, which
+    // is rhythm without phrasing (docs/design-research.md §3). Now the phases
+    // breathe silently and the *arrival* gets the one accent — the letter
+    // landing is the event; the wait is not.
     function advancePhase(next: ArrivalPhase) {
       phaseRef.current = next;
       setPhase(next);
-      if (Platform.OS !== "web") {
-        void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      if (Platform.OS === "web") return;
+      if (next === "reveal") {
+        void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       }
     }
 
@@ -614,7 +642,9 @@ function ArrivalSequence({
       return;
     }
 
-    const duration = PHASE_DURATIONS[phase as keyof typeof PHASE_DURATIONS];
+    const durations =
+      shape === "whisper" ? WHISPER_PHASE_DURATIONS : PHASE_DURATIONS;
+    const duration = durations[phase as keyof typeof durations];
     if (!duration) return;
 
     timerRef.current = setTimeout(() => {
@@ -753,24 +783,26 @@ function ArrivalSequence({
         <View style={styles.revealContainer}>
           <AnimatedReanimated.Text
             entering={reduceMotion ? undefined : FadeIn.duration(400)}
-            style={styles.revealTitle}
+            style={[letterTitleStyle(shape), styles.revealTitleSpacing]}
           >
             {title}
           </AnimatedReanimated.Text>
-          <Text style={styles.revealBody}>
-            {revealDone
-              ? text
-              : revealGroups.map((group, index) => (
-                  <AnimatedReanimated.Text
-                    key={`${index}-${group.length}`}
-                    entering={FadeIn.duration(revealDurationMs).delay(
-                      Math.min(index * revealStaggerMs, 800),
-                    )}
-                  >
-                    {group}
-                  </AnimatedReanimated.Text>
-                ))}
-          </Text>
+          <View style={styles.letterMeasure}>
+            <Text style={letterBodyStyle(shape)}>
+              {revealDone
+                ? text
+                : revealGroups.map((group, index) => (
+                    <AnimatedReanimated.Text
+                      key={`${index}-${group.length}`}
+                      entering={FadeIn.duration(revealDurationMs).delay(
+                        Math.min(index * revealStaggerMs, 800),
+                      )}
+                    >
+                      {group}
+                    </AnimatedReanimated.Text>
+                  ))}
+            </Text>
+          </View>
         </View>
       ) : null}
 
@@ -1561,8 +1593,17 @@ const styles = StyleSheet.create({
   },
   revealContainer: {
     width: "100%",
-    alignItems: "center",
-    gap: 12,
+    alignItems: "stretch",
+    gap: 10,
+  },
+  revealTitleSpacing: {
+    marginBottom: 2,
+  },
+  /** Same measure as components/letter.tsx, so the cascade cannot drift. */
+  letterMeasure: {
+    width: "100%",
+    maxWidth: 560,
+    alignSelf: "center",
   },
   revealTitle: {
     color: "#F8F0DE",

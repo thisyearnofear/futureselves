@@ -57,6 +57,39 @@ the app's whole personality model.
 - One accent per screen-view. Gold is the only structural accent; pastels only carry
   meaning (choice colors), never decoration.
 
+## The letter
+
+The transmission is the product, so it has one typography in both places it
+renders (the arrival cascade and the settled view under the player). Shared
+recipe: `components/letter.tsx` — never re-style a letter locally.
+
+- **Shape is derived, never stored.** Short transmissions (≤ 320 characters)
+  are **whispers**: italic serif, centred, and paced fast (600/800/900ms
+  phases instead of 1200/1800/1800) because a note shouldn't make you wait like
+  a letter. Everything else is a **letter**: serif title, 17/29 UI body,
+  left-aligned on one axis with the byline.
+- **Measure.** Body and title cap at 560px (≈ 60 characters at 17px) and are
+  centred as a column. On web — the judged platform — uncapped display type
+  stretches to the viewport, which is the fastest way to look like a prototype.
+- **Byline.** `received 6:04 am`, UI face, caption, lowercase. A letter that
+  timestamps is a letter that arrived.
+- **No 900-weight, no centred body copy in a letter.** Both were pre-existing
+  violations; the spec's rule ("never `fontWeight: "900"`", "italic serif is
+  for things a voice says") applies to the letter too.
+
+## Consequence
+
+A choice's consequence lands **where the choice was made**, as movement:
+
+- The divergence band re-draws on every choice, filling left-to-right, with the
+  magnitude and direction spelled out (`−2 steadier`) — Reigns' rule that a
+  binary choice must move a visible band in the same glance
+  (`docs/design-research.md` §1).
+- The client's delta map **mirrors** `packages/backend/convex/choice_effects.ts`.
+  If they diverge, the UI is lying; treat a change to one as a change to both.
+- Haptics are phrased, not sprinkled: one accent when the letter lands, silence
+  between phases.
+
 ## Materials
 
 - Card: `COLORS.cardBg` + hairline, radius from `RADIUS` — for semantic objects only.

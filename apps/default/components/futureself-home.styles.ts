@@ -1555,6 +1555,24 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "transparent",
   },
+  lineDeltaLabelRow: {
+    flexDirection: "row",
+    alignItems: "baseline",
+    gap: 6,
+    marginTop: 2,
+  },
+  lineDeltaMagnitude: {
+    color: "#F8F0DE",
+    fontSize: 15,
+    fontWeight: "700",
+    fontVariant: ["tabular-nums"],
+  },
+  lineDeltaDirection: {
+    color: "#7E86A6",
+    fontSize: 12,
+    fontWeight: "700",
+    letterSpacing: 0.6,
+  },
   lineDeltaText: {
     color: "#F6DDA9",
     fontSize: 12,
