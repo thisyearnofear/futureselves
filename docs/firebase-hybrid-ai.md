@@ -1,9 +1,31 @@
 # Firebase #BuildHybridAI 2026 — Submission Plan
 
-**Status:** Active focus alongside Shipaton (Shipaton deadline passed Sep 30; this is the current hackathon).
-**Deadline:** November 30, 2026, 22:00 UTC.
-**Rules:** https://firebasehybridaihackathon.devpost.com/
-**Prizes:** $30,000 pool — grand prize plus $3,000 per platform (web, Android, iOS).
+**Status:** Active focus. Shipaton (closed Sep 30), QVAC/Tether Developers Cup, and Build Small are all complete; this is the only open opportunity.
+**Deadline:** November 30, 2026, 22:00 UTC (2:00 PM PT). Submission period opened Nov 11.
+**Judging:** Dec 10–16, 2026. Winners announced ~Dec 21.
+**Rules:** https://firebasehybridaihackathon.devpost.com/ · https://firebasehybridaihackathon.devpost.com/rules
+**Prizes:** $30,000 pool — **$10,000 Grand Prize** plus **$3,000 for the best app on each platform** (Web, Android, iOS).
+
+## Verified contest facts (checked 2026-11-23)
+
+| Rule | What it means for us |
+|---|---|
+| Stage One is **pass/fail** ("includes all submission requirements, reasonably addresses a Challenge") | A rules violation or a missing artifact is fatal before any scoring happens |
+| Stage Two scores four **equally weighted** 1–5 criteria: Technological Implementation, Design, Potential Impact, Quality of the Idea | Design and Impact are our strongest axes; Tech depends entirely on the hybrid split being *observable* |
+| Platforms: Web (Chrome) = **Gemini Nano 4**, Android = Nano 4, iOS = **Apple Foundation Models** — all through the AI Logic hybrid SDK | See platform decision below |
+| Existing apps eligible if **significantly updated Nov 11–30**, and must include **a written summary of what was built during that window** | We have **one commit since Nov 1** (`a474410`, Nov 17). Needs the write-up plus more in-window commits |
+| Repo must be public with an OSI license visible in the About section (Apache preferred), and must show AI Logic **imported and actually called at runtime** | ✅ MIT detected in About; `firebase/ai` imported and called in `lib/firebase-ai.ts` |
+| App Check is required; **debug tokens are accepted** in submissions | ✅ debug-token path already implemented (`lib/firebase.ts`) |
+| Demo video: **≤3 minutes**, public on YouTube, English; text description required | Not started |
+| A hosted project URL is strongly encouraged | `futureselves.vercel.app` exists but is **not** in firebase mode today |
+
+## Platform decision: Web only
+
+The AI Logic hybrid JS SDK supports on-device inference **only for web apps running on Chrome on Desktop** (Preview). Android and iOS on-device lanes live in the Kotlin/Swift SDKs; the `expo-ai` bridge we wired in `lib/firebase-ai.ts` calls the *same runtimes* but **outside** the AI Logic surface — no `inferenceSource`, no App Check attestation on that call — which is exactly what the rules require us to be inside.
+
+**Decision:** submit **Web**. Multi-platform is a Grand Prize *consideration*, not a requirement ("an outstanding single-platform app can still win"), and a native bridge in the remaining window is how you end up with three broken lanes instead of one excellent one.
+
+**Consequence:** the Android (`expo-ai`) path stays in the code as a documented fast follow but is **out of scope for the submission build** — see [Platform scope](#platform-scope-why-the-submission-is-web-only).
 
 ## Why Future Selves fits
 
@@ -39,13 +61,36 @@ Two structural wins that outlive the contest:
   Logic.
 - One platform is enough; multi-platform preferred.
 
+### Known rules leaks (must be closed before submission)
+
+A read-only audit on 2026-11-23 found two non-AI-Logic generative paths still reachable. Both are **pass/fail risks**, not polish:
+
+| Where | What fires | Status |
+|---|---|---|
+| `apps/default/app/index.tsx` — `handleOnboardingComplete` → `api.game.generateDailyTransmission` (Anthropic `convex/ai.ts` + ElevenLabs TTS) | **The first transmission a judge ever sees**, with no mode gate | **Fixed** — gated on `isFirebaseMode()`/`isLocalMode()`; the home chamber's client-side receive flow takes over |
+| `apps/default/components/selfie-consent-sheet.tsx` → `api.face.generatePersonalizedAvatar` (Replicate) | Avatar personalisation | **Fixed defensively** — native-only UI (`Platform.OS !== "web"`) so unreachable in the Web submission, and now refused under firebase mode |
+| `apps/default/app/voicemail.tsx` → `useLocalVoicemail` (QVAC, throws on web) | Hero "voicemail" badge navigates here in every mode | **Fixed** — badge hidden in firebase mode; the route was a dead end on web |
+| `lib/firebase-tts.ts` default `gemini-2.5-flash-preview-tts` | Premium voice | **Fixed** — that preview model is no longer in the AI Logic model list; switched to `gemini-3.8-flash-tts` (no billing required) |
+
 ## Target platforms
 
-| Platform | Path | Status |
+| Platform | Path | Submission status |
 |---|---|---|
-| **Web (Chrome)** | `firebase` JS SDK 12.5+ → `PREFER_ON_DEVICE` hits Chrome's Prompt API (Gemini Nano), cloud fallback automatic. Expo web build exists today. | Primary target — `$3k` platform prize + grand |
-| **Android** | `expo-ai` (0.2.x preview) wraps the same ML Kit Prompt API `firebase-ai-ondevice` uses; cloud lane still goes through AI Logic JS SDK. EAS APK. | Stretch — verify `expo-ai` on-device early |
-| iOS | `expo-ai` also bridges Apple Foundation Models — the same runtime AI Logic's iOS public-preview hybrid adapter uses; needs Apple-Intelligence hardware to test | Opportunistic — wired via expo-ai, untested |
+| **Web (Chrome)** | `firebase` JS SDK 13.x → `PREFER_ON_DEVICE` reaches Chrome's Prompt API (Gemini Nano), cloud fallback automatic. | **The submission.** Select "Web" on Devpost — `$3k` platform prize + Grand Prize eligibility |
+| Android | `expo-ai` 0.2.x wraps the same ML Kit Prompt API that `firebase-ai-ondevice` uses, but outside the AI Logic surface. | **Out of scope.** Code stays as a documented fast follow; not in the submission build |
+| iOS | `expo-ai` bridges Apple Foundation Models — same runtime, same caveat. | **Out of scope.** Same reason |
+
+## What judges must be able to see
+
+The hybrid split is the entry. If it isn't observable in the artifact, the submission reads as "a Gemini app" no matter how good the code is. Three requirements, all mandatory:
+
+1. **`EXPO_PUBLIC_AI_PROVIDER=firebase` in the deployed build.** `lib/ai.ts` returns `cloud` on web without it, so the Firebase lane never executes. Set it in the Vercel project env (plus the five Firebase identifiers and the App Check debug token), then confirm on a cold visit.
+2. **A Chrome Origin Trial token on the hosted origin.** Flags only work on `localhost`. For real users on a real domain, Chrome requires enrolling in the [Prompt API origin trial](https://developer.chrome.com/origintrials/#/view_trial/2533837740349325313) and serving the token as `<meta http-equiv="origin-trial">` or an `Origin-Trial` response header. Without it, `LanguageModel` is undefined, `PREFER_ON_DEVICE` silently falls back, and **every** request reports `inferenceSource: "in_cloud"` — the differentiator becomes invisible. `vercel.json` does not interpolate env vars in `headers`, so paste the literal token in once the trial issues it.
+3. **The `inferenceSource` pill on every transmission** — already implemented (`transmission-player.tsx`), and it is the honest proof: "On your device" (green) vs "Firebase" (cloud).
+
+Observability gaps worth closing before recording:
+- `hooks/use-ondevice-readiness.ts` reports web as instantly ready. Chrome's multimodal Nano is a large one-time download, so the first on-device request can hang for minutes with no UI. Web readiness should probe `LanguageModel.availability()` and surface `downloadprogress` through `ColdStartProgress` — a long cold start is fine if shown, fatal if hidden (`docs/edge-ai-qvac.md` §3.5 #6 applies unchanged).
+- No per-request debug surface. A small panel showing `inferenceSource`, model, and latency per request makes the split legible in a 20-second demo beat.
 
 ## Firebase project (provisioned 2026-11-16)
 
@@ -151,45 +196,77 @@ prompt builder server-side; `face.saveClientAvatar` records the result).
   or keep them in the local `.env` (already present for Metro dev).
 - On-device inference must run foregrounded (ML Kit requirement).
 
-## Remaining checklist
+## Checklist (revised 2026-11-23)
 
-- [x] Verify `expo export --platform web` bundles firebase/ai cleanly
-- [ ] Chrome Prompt API smoke test (Chrome 139+, flag enabled)
+Closed:
+
+- [x] `expo export --platform web` bundles `firebase/ai` cleanly (verified: 4 bundles, model ids + project id present in the output)
 - [x] Synthesis → AI Logic client call
 - [x] TTS: OS speech-synth free path + Gemini TTS premium path
-- [x] STT: OS-level recognition (web SpeechRecognition / Android)
-- [x] Avatar migrated to AI Logic image models; voicemail gated off (see decision above)
-- [ ] `expo-ai` on Android: EAS dev build, AICore device test
+- [x] STT: OS-level recognition (web `SpeechRecognition` / Android `SpeechRecognizer`)
 - [x] Gemini Live API voice session (Awakened, web) — `lib/firebase-live.ts`
-- [x] Avatar path via AI Logic image models (Nano Banana) — `lib/firebase-image.ts` + `face.saveClientAvatar`
-- [ ] reCAPTCHA v3 site key for production App Check (post-submission)
-- [ ] Quota form by Nov 18 if Imagen/TTS billing needed
-- [ ] Devpost write-up + pre-existing-code disclosure + demo video
-- [ ] Deploy web build (vercel.json exists)
-- [ ] Server prompt templates for the transmission prompt (protects prompt
-  IP + manages model-name churn server-side — optional fast follow)
-- [ ] Native `firebase-ai-ondevice` bridge (see honest framing below)
+- [x] Avatar via AI Logic image models — `lib/firebase-image.ts` + `face.saveClientAvatar`
+- [x] First-transmission path no longer reaches Anthropic/ElevenLabs in firebase mode (`app/index.tsx`)
+- [x] Premium TTS model updated to a live model id (`gemini-3.8-flash-tts`)
 
-## Android on-device honesty note (for judges)
+Open — blocking:
 
-The JS AI Logic SDK cannot reach Android's on-device lane on React
-Native — `firebase-ai-ondevice` is Kotlin-only. Our free-tier Android
-path uses `expo-ai`, which calls the **same ML Kit Prompt API / Gemini
-Nano runtime** that `firebase-ai-ondevice` wraps, then falls back to AI
-Logic cloud through the JS SDK. On-device calls in that lane therefore
-run on identical on-device infrastructure but outside the AI Logic
-adapter surface (no `inferenceSource`, no App Check attestation on that
-call); every cloud call and the entire web hybrid path are real AI
-Logic. A thin Expo module bridging `firebase-ai-ondevice` is the
-documented fast follow if judges require the on-device call itself to
-traverse the Firebase SDK.
+- [ ] **Serve the deployed build in firebase mode**: `EXPO_PUBLIC_AI_PROVIDER=firebase` + the five Firebase identifiers + the App Check debug token in the Vercel env; verify on a cold visit that the pill reads "On your device"
+- [ ] **Chrome Prompt API origin trial registered + token served** on the hosted origin (`Origin-Trial` header or meta tag). Without this, on-device cannot fire for any external judge
+- [ ] **Chrome Prompt API smoke test**: Chrome 139+, `inferenceSource === "on_device"` observed for a free-tier transmission
+- [ ] **Web on-device readiness**: probe `LanguageModel.availability()`, surface download progress through `ColdStartProgress` (today web is hardcoded "ready", so a multi-minute model download looks like a hang)
+- [ ] **Demo video ≤3 min**, public YouTube, English — script below
+- [ ] **Devpost text**: how AI Logic is used, feature summary, value proposition, **and the Nov 11–30 build summary** required for pre-existing apps
+- [ ] **README section** pointing a judge at the AI Logic runtime call (`lib/firebase-ai.ts` → `getGenerativeModel(..., { mode })`) and the `inferenceSource` pill
+
+Open — non-blocking:
+
+- [ ] Per-request inference debug panel (`inferenceSource`, model, latency)
+- [ ] reCAPTCHA v3 site key for production App Check (debug token is accepted by the rules; this is for the app, not the submission)
+- [ ] Google quota form for billing-required image models (`gemini-3.1-flash-image`, `gemini-nano-banana-2.1`) — sprint deadlines were Nov 18 / **Nov 25**. If not granted, keep avatar generation out of the demo path
+- [ ] Server prompt templates (protects prompt IP, centralises model-name churn)
+- [ ] Repo health: 153 `tsc` errors (139 a pre-existing Convex `IndexRange.eq` / generated-type mismatch, 1 in `face.saveClientAvatar`) and 136 lint errors. The firebase lane itself is type-clean
+- [ ] Remote Config driving the tier→model map (rules encourage other Firebase products; demoable in 30 seconds)
+
+Closed by decision, not by work:
+
+- [x] ~~`expo-ai` Android EAS build + AICore device test~~ — out of scope, Web-only submission
+- [x] ~~Native `firebase-ai-ondevice` bridge~~ — out of scope, documented fast follow
+
+## Plan: Nov 23 → Nov 30
+
+| Day | Work | Why this order |
+|---|---|---|
+| **Nov 23** | Vercel env → firebase mode; origin-trial registration + header; quota form; TTS model fix | Nothing else matters if the judge sees a cloud pill |
+| **Nov 24** | Close the rules leaks (first-transmission gate, selfie guard, voicemail badge) | Pass/fail gate at Stage One |
+| **Nov 25** | Web on-device readiness + download progress; inference debug panel | Turns the worst failure mode (silent hang) into a demo asset |
+| **Nov 26** | Smoke-test all three modalities on Chrome: Nano transmission, Gemini TTS, Live "speak back". Keep what is green, cut what is not | Live voice is the closer — find out on the 26th, not the 29th |
+| **Nov 27** | Record the demo (clean Chrome profile, model pre-downloaded, ≥2 takes); YouTube upload | Videos are where hackathons slip |
+| **Nov 28** | Devpost text + in-window build summary + README "how this uses AI Logic" | Explicitly required for existing apps |
+| **Nov 29** | Deploy, cold-check in incognito on a second machine | Buffer |
+| **Nov 30** | Submit by 18:00 UTC | Devpost goes down at deadlines |
+
+## Demo script (≤3 min)
+
+1. **0:00–0:20** — the problem: a daily ritual means per-user inference cost that repeats forever; users are confessing things they'd never type into a chatbot.
+2. **0:20–1:10** — free tier: onboarding → check-in word → transmission arrives with the green **"On your device"** pill. Say the number: marginal cost ≈ 0, nothing leaves the machine.
+3. **1:10–1:35** — DevTools → Offline → receive again → it still works. This is the beat no other entry will have.
+4. **1:35–2:15** — paywall → **"Firebase"** pill, visibly better prose. "The entitlement IS the inference mode."
+5. **2:15–2:45** — Awakened-only "Speak back": live voice conversation with the future self (Gemini Live API).
+6. **2:45–3:00** — the architecture in one line: one SDK, one call site, two lanes, and the billing tier decides which.
+
+## Platform scope (why the submission is Web-only)
+
+The JS AI Logic SDK reaches on-device inference only through Chrome's Prompt API on desktop. `firebase-ai-ondevice` (Android) and the Apple Foundation Models adapter (iOS) are native-only. Our `expo-ai` calls hit the **same runtimes** but outside the AI Logic surface — no `inferenceSource`, no App Check attestation — so they do not satisfy the rule that the app's AI run through Firebase AI Logic.
+
+That lane stays in the tree as a documented fast follow (a thin Expo module bridging `firebase-ai-ondevice` would bring it inside the SDK surface), but **it is not part of the submitted build and should not be claimed as multi-platform hybrid**. Being precise about this is worth more to a judge than an overclaim.
 
 ## Demo narrative
 
 "Future Selves is a daily ritual: every morning your future self leaves
 you a voicemail. Free users' transmissions generate on-device — Nano via
 the Prompt API — so a free ritual costs us ~nothing and nothing they
-write leaves their phone. Awakened subscribers get the frontier model —
+write leaves their machine. Awakened subscribers get the frontier model —
 and can *speak back*: a live voice conversation with their future self
 over the Gemini Live API. The entitlement IS the inference mode."
 Show `inferenceSource` switching on toggle/paywall, then the

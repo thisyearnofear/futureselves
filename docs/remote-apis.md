@@ -2,7 +2,9 @@
 
 **Purpose:** Single source of truth for every remote API this project can touch. Audited from source: `grep -rE 'fetch.*https?://|api\.' packages/backend/convex apps/default`.
 
-**Status note (August 2026):** The "submission build" language below described the Tether Developers Cup (QVAC track) submission, which is complete. That constraint — zero AI inference over the network in the submission build — is preserved as a real product mode (`EXPO_PUBLIC_AI_PROVIDER=local`) but is no longer a hard rule for new work. The active focus is RevenueCat Shipaton 2026 (see `docs/shipaton-2026.md`), which requires RevenueCat's billing/entitlement network calls — those are infrastructure (same category as Convex sync below), not AI inference, so they don't conflict with the original QVAC posture even where it still applies.
+**Status note (November 2026):** The active opportunity is **Firebase #BuildHybridAI 2026** (see `docs/firebase-hybrid-ai.md`), whose rules require that **all generative AI inference go through Firebase AI Logic** in the submitted build — `EXPO_PUBLIC_AI_PROVIDER=firebase`. Under that mode, the Anthropic/Featherless/Venice/ElevenLabs/Replicate rows below are replaced by AI Logic (hybrid on-device + cloud) and the remaining third-party paths are gated off. RevenueCat (Shipaton 2026, now closed) and Convex remain live as infrastructure: billing and persistence are not AI inference.
+
+The "submission build" language further down described the Tether Developers Cup (QVAC track), which is complete. That constraint — zero AI inference over the network — is preserved as a real product mode (`EXPO_PUBLIC_AI_PROVIDER=local`) but is no longer a hard rule for new work.
 
 The intent of the **QVAC submission build** (`EXPO_PUBLIC_AI_PROVIDER=local`, EAS profile `submission`) was that **no AI inference, image generation, voice synthesis, or speech recognition makes a network call**. Convex was retained as a thin auth + sync layer. Every other remote API was either gated off at the client by `isLocalMode()` or unreachable because no API key is provided in that build's env.
 
@@ -12,6 +14,7 @@ The intent of the **QVAC submission build** (`EXPO_PUBLIC_AI_PROVIDER=local`, EA
 
 | Remote API | Purpose | Called from | Submission build status |
 |---|---|---|---|
+| **Firebase AI Logic** (Gemini) | **Primary AI path in firebase mode** — hybrid on-device (Chrome Prompt API / Gemini Nano) + cloud-hosted Gemini, one SDK | `apps/default/lib/firebase-ai.ts`, `firebase-tts.ts`, `firebase-image.ts`, `firebase-live.ts` → `getGenerativeModel(ai, { mode })` | **Enabled when `EXPO_PUBLIC_AI_PROVIDER=firebase`** (the #BuildHybridAI submission build). Requires App Check (debug token accepted by the rules). Carries the user's check-in text and reflection content; on-device requests never leave the machine, cloud requests do — reported per request as `inferenceSource`. |
 | **Anthropic Claude** | Cloud LLM (transmission text) | `convex/ai.ts:103` | **Disabled.** Client guards `getAIProvider() === "local"` short-circuit before any Convex AI action fires. Also, `ANTHROPIC_API_KEY` is unset in `.env.production`. |
 | **Featherless AI** | Cloud LLM fallback | `convex/ai.ts:211,219` | **Disabled.** Same gate as Anthropic; key unset. |
 | **Venice AI** | Cloud LLM fallback | `convex/ai.ts:231` | **Disabled.** Same gate as Anthropic; key unset. |
@@ -93,14 +96,24 @@ The intent of the **QVAC submission build** (`EXPO_PUBLIC_AI_PROVIDER=local`, EA
 - **What's shipped over the wire:** subscription/entitlement state only — `app_user_id` (the Convex auth user id), `entitlement_ids`, product id, purchase/expiration timestamps, store (`APP_STORE`/`PLAY_STORE`). No persona content, check-in text, or transmission text is ever included in a RevenueCat payload.
 - **Entitlement mapping:** RevenueCat entitlement `awakened` → `personas.tier = "premium"`, `personas.premiumSource = "purchase"`. See `docs/shipaton-2026.md` for the full mapping and the streak-vs-purchase precedence rule (a lapsed subscription never revokes streak-earned premium).
 
-### 8. OAuth providers (Google / GitHub / Apple)
+### 8. Firebase AI Logic (Gemini — hybrid on-device + cloud)
+
+The AI path for the #BuildHybridAI submission build (`EXPO_PUBLIC_AI_PROVIDER=firebase`).
+
+- **Client:** `apps/default/lib/firebase.ts` (app init, `GoogleAIBackend`, App Check) and `lib/firebase-ai.ts` (one `getGenerativeModel` call site, `InferenceMode.PREFER_ON_DEVICE` for free / `PREFER_IN_CLOUD` for Awakened).
+- **What crosses the wire:** prompt text when the request is served in the cloud; nothing when it is served on-device. `response.inferenceSource` (`"on_device"` / `"in_cloud"`) is persisted on `transmissions.inferenceSource` and shown to the user as a pill.
+- **Modalities:** text + structured JSON (transmissions, weekly synthesis), TTS (`gemini-3.8-flash-tts`), image (`gemini-3.1-flash-image`, billing required), and the Gemini Live API (`gemini-3.1-flash-live-preview`, Awakened, web).
+- **App Check:** mandatory — debug token path implemented for the submission; reCAPTCHA v3 site key is the post-submission upgrade.
+- **Not AI Logic:** the `expo-ai` native on-device lane (`lib/firebase-ai.ts:generateOnDeviceText`) calls the same ML Kit / Apple Foundation Models runtimes outside the SDK surface. Out of scope for the Web submission — see `docs/firebase-hybrid-ai.md` § Platform scope.
+
+### 9. OAuth providers (Google / GitHub / Apple)
 
 - **Endpoints:** Provider OAuth endpoints (`accounts.google.com`, `github.com`, `appleid.apple.com`), reached only if the user picks a social login
 - **Call site:** `packages/backend/convex/auth.ts:1-9` (providers registered)
 - **Env vars:** `GOOGLE_CLIENT_ID/SECRET`, `GITHUB_ID/SECRET`, `APPLE_ID/SECRET` (optional)
 - **When called:** only if the user actively chooses social sign-in. The submission demo uses **Anonymous** auth (`@convex-dev/auth/providers/Anonymous`), which does not contact any third-party identity provider.
 
-### 9. QVAC model registry (cold-start download)
+### 10. QVAC model registry (cold-start download)
 
 - **Endpoint:** Resolved inside `@qvac/sdk`. Pulls weights for the three configured models on first launch.
 - **Call site:** `apps/default/lib/qvac.ts` — `useQVACModel().load(...)`, triggered by `apps/default/hooks/use-qvac-prewarm.ts` on app start.
@@ -147,11 +160,12 @@ Expected traffic: occasional `*.convex.cloud` packets (auth heartbeat, state syn
 
 ## Cross-references
 
-- `docs/shipaton-2026.md` — active RevenueCat Shipaton 2026 submission plan
+- `docs/firebase-hybrid-ai.md` — active Firebase #BuildHybridAI 2026 submission plan
+- `docs/shipaton-2026.md` — RevenueCat Shipaton 2026 plan (closed; integration still live)
 - `docs/privacy-posture.md` — public-facing privacy statement
 - `docs/edge-ai-qvac.md` — canonical QVAC integration plan (submitted, historical)
 - `apps/default/README.md` § "Local-mode cloud-call enforcement" — code-level details of the gates
 - `.env.example` — every env var the project understands
 - `apps/default/lib/ai.ts` — `getAIProvider()` / `isLocalMode()` / `isLocalLLMMode()` runtime split
 
-*Last audited from source: 2026-08-16 (added RevenueCat).*
+*Last audited from source: 2026-11-23 (added Firebase AI Logic as the primary AI path).*

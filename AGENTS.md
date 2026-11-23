@@ -9,7 +9,9 @@ Set the following environment variables to configure AI inference providers:
 
 Providers are tried in order. If one is rate limited (HTTP 429), the system automatically falls back to the next configured provider.
 
-> **Strategic direction (August 2026):** The QVAC on-device pivot (Tether Developers Cup) and the Build Small hackathon (`hf-space/`) are both **complete, submitted, and no longer the active focus**. The QVAC local-AI mode's code remains (dormant — packages uninstalled Nov 2026, see below) and the "zero third-party network calls" constraint documented below and in `docs/remote-apis.md` was specific to that submission and is no longer a hard rule for new work. **The active focus is RevenueCat Shipaton 2026** (Aug 1 – Sep 30, 2026): ship a public first release with RevenueCat-powered in-app purchases. See `docs/shipaton-2026.md` for the submission plan, entitlement model, and remaining store-readiness checklist.
+> **Strategic direction (November 2026):** The **active focus is Firebase #BuildHybridAI 2026** — deadline **November 30, 2026, 22:00 UTC**, judging Dec 10–16. Submission is **Web-only** (AI Logic hybrid on-device is Chrome-desktop only in the JS SDK); platforms Android/iOS are explicitly out of scope. Read `docs/firebase-hybrid-ai.md` first — it holds the verified contest facts, the rules-leak fixes, and the day-by-day plan.
+>
+> **Previous direction (August 2026):** The QVAC on-device pivot (Tether Developers Cup) and the Build Small hackathon (`hf-space/`) are both **complete, submitted, and no longer the active focus**. The QVAC local-AI mode's code remains (dormant — packages uninstalled Nov 2026, see below) and the "zero third-party network calls" constraint documented below and in `docs/remote-apis.md` was specific to that submission and is no longer a hard rule for new work. **RevenueCat Shipaton 2026 (Aug 1 – Sep 30, 2026) is closed** — its integration shipped and remains live in the product (`awakened` entitlement → `personas.tier`), but it is no longer the active opportunity. See `docs/shipaton-2026.md` for the entitlement model and store-readiness checklist.
 
 > **Historical note (June 2026):** We piloted pivoting the AI + audio layer onto the [QVAC](https://qvac.tether.io) on-device SDK so transmissions, TTS, and STT could run fully on the device, for the Tether Developers Cup submission. See `docs/edge-ai-qvac.md` for the full plan and `docs/privacy-posture.md` for the public-facing privacy statement. **The `@qvac/*` packages were uninstalled in Nov 2026** (~5.4 GB of native runtimes) when the Firebase AI Logic hybrid path superseded them — the code remains but is dormant: Metro maps every `@qvac/*` specifier to `apps/default/stubs/@qvac/*.js` on all platforms and `stubs/qvac-sdk.d.ts` keeps tsc happy. Restore by re-adding `@qvac/sdk` + `@qvac/decoder-audio` to `apps/default/package.json`.
 
@@ -53,7 +55,7 @@ Providers are tried in order. If one is rate limited (HTTP 429), the system auto
 - `docs/audit-log.md` + `docs/sample-audit-log.jsonl` - Structured JSONL audit log of QVAC SDK calls (model loads/unloads, LLM/TTS/STT/embedding metrics inc. TTFT and tokens/sec). Logger at `apps/default/lib/audit-log.ts`. Gated by `EXPO_PUBLIC_AUDIT_LOG=1`. Required artifact for the hackathon evidence bundle.
 - `docs/build-small-strategy.md` - Prize strategy for the Build Small hackathon (separate submission via `hf-space/`)
 
-## RevenueCat / Monetization (active — Shipaton 2026)
+## RevenueCat / Monetization (shipped — Shipaton 2026 closed)
 
 RevenueCat powers in-app purchases for the "Awakened" premium tier. Full plan in `docs/shipaton-2026.md`.
 

@@ -4,11 +4,39 @@
   <img src="https://img.shields.io/badge/QVAC-Unleash_Edge_AI-6B4C9A?style=for-the-badge&logo=data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSIxMCIgc3Ryb2tlPSIjRjdEMzhCIiBzdHJva2Utd2lkdGg9IjIiLz48cGF0aCBkPSJNMTIgNnY2bDQgMiIgc3Ryb2tlPSIjRjdEMzhCIiBzdHJva2Utd2lkdGg9IjIiLz48L3N2Zz4=" alt="QVAC" /></a>
 </p>
 
-> **🏆 QVAC "Unleash Edge AI" Hackathon Submission** — Best Use of QVAC SDK  
-> All inference (LLM, TTS, STT) runs **fully on-device** via [QVAC](https://qvac.tether.io).  
-> Zero bytes leave your hardware. No cloud keys required.
+> **🏆 Firebase #BuildHybridAI 2026** — on-device *and* cloud inference through Firebase AI Logic
+> Free users' transmissions generate **on the device** (Gemini Nano via Chrome's Prompt API); Awakened subscribers get the **cloud-hosted** frontier model. The subscription tier decides the inference lane — see [`docs/firebase-hybrid-ai.md`](docs/firebase-hybrid-ai.md).
+>
+> *Previously submitted to the QVAC "Unleash Edge AI" hackathon (fully on-device via [QVAC](https://qvac.tether.io)) — that build is preserved but dormant, see [Submission build](#submission-build-historical-qvac).*
 
 A voice-driven narrative ritual where your future selves send daily transmissions, and your smallest choices reshape who gets to speak tomorrow.
+
+## How this uses Firebase AI Logic
+
+All generative AI goes through the AI Logic SDK — one call site, two lanes:
+
+```ts
+// apps/default/lib/firebase-ai.ts — the hybrid split in one call
+getGenerativeModel(getFirebaseAI(), {
+  mode: premium
+    ? InferenceMode.PREFER_IN_CLOUD    // Awakened → cloud-hosted Gemini
+    : InferenceMode.PREFER_ON_DEVICE,  // free     → Gemini Nano, cloud fallback
+  inCloudParams: { model: /* gemini-3.5-flash-lite | gemini-3.8-flash */ },
+  onDeviceParams: { /* system prompt + JSON responseConstraint */ },
+});
+```
+
+| Surface | File | Lane |
+|---|---|---|
+| Daily transmission + weekly synthesis | `apps/default/lib/firebase-ai.ts` | hybrid (`PREFER_ON_DEVICE` / `PREFER_IN_CLOUD`) |
+| Transmission voice | `apps/default/lib/firebase-tts.ts` | OS speech (free) / Gemini TTS (Awakened) |
+| "Speak back" live voice | `apps/default/lib/firebase-live.ts` | Gemini Live API (Awakened, web) |
+| Avatar images | `apps/default/lib/firebase-image.ts` | Nano Banana via AI Logic |
+| App Check + app init | `apps/default/lib/firebase.ts` | required by AI Logic |
+
+Every response reports `response.inferenceSource` (`"on_device"` / `"in_cloud"`), which is persisted on the transmission row and shown to the user as a pill — so the hybrid split is visible per request, not just claimed in a README.
+
+**Run it in firebase mode:** set `EXPO_PUBLIC_AI_PROVIDER=firebase` plus the five `EXPO_PUBLIC_FIREBASE_*` identifiers and an App Check debug token (see `.env.example`), then `npx expo start --web`. On Chrome desktop ≥139, enable `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input` — on a real origin you need an `Origin-Trial` token instead, because the Prompt API is still gated in Chrome stable.
 
 ## Start here
 
@@ -192,9 +220,11 @@ graph TB
 > Structured QVAC SDK audit log (model loads/unloads, LLM/TTS/STT/embedding metrics including TTFT and tokens/sec): `docs/audit-log.md` and `docs/sample-audit-log.jsonl`.
 > **Real device-captured demo-run evidence (Android Pixel 6 AVD, API 34 arm64):** `docs/demo-run-evidence.jsonl` + `docs/demo-run-evidence.md`. The artifact captured a QVAC SDK API drift bug (`modelType` now required alongside `modelSrc`); the fix is committed as `485e44d`.
 
-## Submission build
+## Submission build (historical — QVAC)
 
-### Pre-built Android APK (the canonical submission artifact)
+> The #BuildHybridAI submission is a **Web** build (see above). Everything in this section describes the earlier QVAC Android submission, kept for provenance.
+
+### Pre-built Android APK (the QVAC submission artifact)
 
 **Download:** https://expo.dev/artifacts/eas/OUI85axlwSS8GQBL8zFend5zJtrfDNwuFkY9tRssrLA.apk
 
