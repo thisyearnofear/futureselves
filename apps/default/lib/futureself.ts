@@ -230,6 +230,8 @@ export interface GameState {
   todayTransmission: TransmissionState | null;
   /** Today's recorded move — present after a reload, so the day reads as closed. */
   todayChoice: Choice | null;
+  /** Recent moves, newest first — the pattern panel reads this (12 max). */
+  recentChoices: Array<{ choice: Choice; dateKey: string }>;
   recentTransmissions: Array<TransmissionState>;
   constellation: Array<ConstellationStar>;
   openThreads: Array<ThreadState>;

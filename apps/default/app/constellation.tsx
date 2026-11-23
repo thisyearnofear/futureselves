@@ -12,6 +12,7 @@ import { DivergenceGauge } from "@/components/divergence-gauge";
 import { AvatarReveal } from "@/components/avatar-reveal";
 import { TimelineMorphStrip } from "@/components/timeline-morph-strip";
 import { BottomNav } from "@/components/bottom-nav";
+import { RitualState } from "@/components/ritual-state";
 import { formatCastMember } from "@/lib/futureself";
 import type { CastMember, ConstellationStar } from "@/lib/futureself";
 import Animated, { FadeIn, FadeInUp, ZoomIn } from "react-native-reanimated";
@@ -119,6 +120,18 @@ export default function ConstellationPage() {
                   <LockedVoiceCard key={star.castMember} star={star} />
                 ))}
               </View>
+            </Animated.View>
+          ) : null}
+
+          {/*
+            Your pattern moved here from Today (docs/ux-direction.md pass 10):
+            streak risk, the freeze shield and the shape of your last seven
+            moves are facts about the *line*, not about today's act, and they
+            were sitting underneath the letter competing with it.
+          */}
+          {persona && state.recentChoices.length > 0 ? (
+            <Animated.View entering={FadeInUp.delay(450).duration(400)}>
+              <RitualState persona={persona} recentChoices={state.recentChoices.slice(0, 7)} />
             </Animated.View>
           ) : null}
 

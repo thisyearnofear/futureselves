@@ -130,6 +130,22 @@ export const styles = StyleSheet.create({
     letterSpacing: 1.4,
     textTransform: "uppercase",
   },
+  /** The "you" mark: an initial, not a labelled button (pass 14). */
+  youMark: {
+    width: 38,
+    height: 38,
+    borderRadius: 999,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(247,211,139,0.12)",
+    borderWidth: 1,
+    borderColor: "rgba(247,211,139,0.3)",
+  },
+  youMarkText: {
+    fontFamily: TYPE.serif,
+    fontSize: 17,
+    color: "#F7D38B",
+  },
   settingsEntry: {
     flexDirection: "row",
     alignItems: "center",
@@ -2066,6 +2082,73 @@ export const styles = StyleSheet.create({
     letterSpacing: 0.1,
   },
   closeKeptLabel: {
+    fontSize: 10.5,
+    letterSpacing: 1.6,
+    textTransform: "uppercase",
+    color: "#8C93AE",
+  },
+  // ─── The Sunday letter (docs/ux-direction.md pass 13) ────────────────────
+  // No card: this is the same object as the letter, one week wide, so it uses
+  // the letter's measure and its hairline vocabulary and nothing else.
+  sundayWrap: {
+    width: "100%",
+    maxWidth: 560,
+    alignSelf: "center",
+    paddingTop: 4,
+  },
+  sundayRule: {
+    width: 28,
+    height: 1,
+    backgroundColor: "rgba(247,211,139,0.35)",
+    marginBottom: 14,
+  },
+  sundayEyebrow: {
+    fontSize: 11,
+    letterSpacing: 2.4,
+    textTransform: "uppercase",
+    fontWeight: "700",
+    color: "#8C93AE",
+    marginBottom: 12,
+  },
+  sundayBody: {
+    marginTop: 14,
+  },
+  /** The byline a letter carries: a fact the system states, so UI type. */
+  sundayByline: {
+    marginTop: 14,
+    fontSize: 13,
+    color: "#8F96B4",
+    fontWeight: "600",
+  },
+  sundayAsks: {
+    marginTop: 22,
+    gap: 8,
+  },
+  sundayAsksLabel: {
+    fontSize: 10.5,
+    letterSpacing: 1.6,
+    textTransform: "uppercase",
+    color: "#8C93AE",
+    marginBottom: 2,
+  },
+  /** Instructions, not voice — the only system-type content in the object. */
+  sundayAsk: {
+    fontSize: 14,
+    lineHeight: 21,
+    fontWeight: "600",
+    color: "#D8DDF0",
+  },
+  sundayPostscript: {
+    marginTop: 24,
+    gap: 8,
+  },
+  sundayPostscriptQuote: {
+    fontFamily: TYPE.serifItalic,
+    fontSize: 17,
+    lineHeight: 25,
+    color: "#D9CFBC",
+  },
+  sundayPostscriptLabel: {
     fontSize: 10.5,
     letterSpacing: 1.6,
     textTransform: "uppercase",

@@ -577,6 +577,7 @@ export const getState = authQuery({
       openThreads: openThreadDocs,
       recentChoices: recentChoiceDocs.map((choice) => ({
         choice: choice.choice,
+        dateKey: choice.dateKey,
       })),
       // One row per user per dateKey (see `recordChoice`), so a match on today's
       // key is the whole answer and no extra read is needed.

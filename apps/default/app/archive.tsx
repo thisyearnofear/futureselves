@@ -16,6 +16,9 @@ import {
 import { BottomNav } from "@/components/bottom-nav";
 import { styles } from "@/components/futureself-home.styles";
 import { useSavedSignalPins } from "@/lib/saved-signal-pins";
+import { WeeklyReflectionSection } from "@/components/futureself-home-sections";
+import { useWeeklySynthesis } from "@/hooks/use-weekly-synthesis";
+import { useIsAwakened } from "@/lib/revenuecat";
 
 export default function ArchiveScreen() {
   const router = useRouter();
@@ -23,6 +26,15 @@ export default function ArchiveScreen() {
   const [archiveFilter, setArchiveFilter] = useState<MemoryArchiveFilter>("all");
   const state = useQuery(api.game.getState, { dateKey });
   const { pinnedSignalIds, togglePinnedSignal, isLoaded } = useSavedSignalPins();
+  const isAwakened = useIsAwakened();
+  // The week's reading is asked for here now, not on Today (pass 10): the Sunday
+  // letter is the archive's object, because it is the only surface about more
+  // than one letter. The hook only needs the letters themselves.
+  const weeklySynthesis = useWeeklySynthesis({
+    isAwakened,
+    transmissions: ((state as GameState | undefined)?.recentTransmissions ?? []),
+    dateKey,
+  });
 
   if (state === undefined || !isLoaded) {
     return (
@@ -85,6 +97,14 @@ export default function ArchiveScreen() {
             </View>
             <Text style={styles.archiveMemoryLinkChevron}>›</Text>
           </Pressable>
+
+          <WeeklyReflectionSection
+            currentSynthesis={gameState.currentSynthesis}
+            isGeneratingSynthesis={weeklySynthesis.isGeneratingSynthesis}
+            onGenerateSynthesis={weeklySynthesis.generate}
+            persona={gameState.persona}
+            transmissions={gameState.recentTransmissions}
+          />
 
           <MemoryArchiveSection
             expandedByDefault

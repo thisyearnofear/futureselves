@@ -178,6 +178,12 @@ export const stateReturnValidator = v.object({
   // The close (`DayClose`) reads it so a reload shows the day as finished
   // instead of re-asking the question it already answered.
   todayChoice: v.union(choiceValidator, v.null()),
+  recentChoices: v.array(
+    v.object({
+      choice: choiceValidator,
+      dateKey: v.string(),
+    }),
+  ),
   recentTransmissions: v.array(transmissionReturnValidator),
   constellation: v.array(constellationReturnValidator),
   openThreads: v.array(

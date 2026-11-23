@@ -30,6 +30,7 @@ import { ConstellationMap } from "@/components/constellation-map";
 import { DivergenceGauge } from "@/components/divergence-gauge";
 import { TransmissionPlayer } from "@/components/transmission-player";
 import { styles } from "@/components/futureself-home.styles";
+import { LetterBody, LetterTitle } from "@/components/letter";
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -126,6 +127,17 @@ export function SessionArc({ hasCheckIn, hasTransmission, hasChoice }: SessionAr
   const done = [hasCheckIn, hasTransmission, hasChoice];
   const allDone = done.every(Boolean);
 
+  // The evening nudge lives here now, not in its own banner (pass 10: "one state
+  // reporter"). Same true fact — the day rolls at midnight and the arc is
+  // unfinished — said by the instrument already reporting the arc, so the screen
+  // does not repeat itself to manufacture urgency.
+  const hour = new Date().getHours();
+  const eyebrow = allDone
+    ? "The line is complete"
+    : hour >= 18
+      ? "The line closes at midnight"
+      : "Today&apos;s line";
+
   // Celebration glow when the full arc is complete — a quiet "you did the
   // thing" beat that fades in after the last beat fills.
   const glowOpacity = useSharedValue(0);
@@ -152,7 +164,7 @@ export function SessionArc({ hasCheckIn, hasTransmission, hasChoice }: SessionAr
  />
  ) : null}
       <Text style={[styles.arcEyebrow, allDone && styles.arcEyebrowDone]}>
- {allDone ? "The line is complete" : "Today&apos;s line"}
+ {eyebrow}
       </Text>
       <View style={styles.arcRow}>
         {ARC_BEATS.map((beat, index) => {
@@ -205,25 +217,6 @@ export function SessionArc({ hasCheckIn, hasTransmission, hasChoice }: SessionAr
   );
 }
 
-// ─── Evening urgency (streak health) ───────────────────────────────────────
-
-/**
- * A gentle loss-aversion nudge after 6pm when today's beat is still open:
- * "one word before midnight" makes the cost of missing explicit at the exact
- * moment the user is most likely to abandon the day.
- */
-export function EveningUrgencyBanner() {
-  const hour = new Date().getHours();
-  if (hour < 18) return null;
-  return (
-    <View style={styles.urgencyBanner}>
-      <Ionicons name="time-outline" size={15} color="#F7D38B" />
-      <Text style={styles.urgencyText}>
-        Your line is holding — one word before midnight keeps it.
-      </Text>
-    </View>
-  );
-}
 
 interface ActionNudge {
   label: string;
@@ -240,7 +233,8 @@ interface NextUnlock {
 }
 
 interface HeroSectionProps {
-  hasTransmissionToday: boolean;
+  // No `hasTransmissionToday`: the hero states the product, never the day's
+  // state. The arc below it is the only state reporter (pass 10).
   shouldShowSystemDepth: boolean;
   persona: PersonaState | null;
   isDebugMode: boolean;
@@ -270,7 +264,6 @@ export function getDivergenceBand(score: number): number {
 }
 
 export function HeroSection({
-  hasTransmissionToday,
   shouldShowSystemDepth,
   persona,
   isDebugMode,
@@ -315,9 +308,23 @@ export function HeroSection({
             </Pressable>
           ) : null}
         </View>
-        <Pressable onPress={onOpenSettings} style={styles.settingsEntry}>
-          <Ionicons name="settings-outline" size={16} color="#F8F0DE" />
-          <Text style={styles.settingsEntryText}>Ritual settings</Text>
+        {/*
+          One quiet mark for "me" (docs/ux-direction.md pass 14). It used to be a
+          pill that said "Ritual settings", which sentences the reader to
+          administration and hides the voice, the name and the memory ledger
+          behind a form. An initial is the whole affordance; the sheet states the
+          four facts and offers the two doors.
+        */}
+        <Pressable
+          accessibilityHint="Your voice, your name, sound, and what the line remembers"
+          accessibilityLabel={persona ? `You, ${persona.name}` : "You"}
+          accessibilityRole="button"
+          onPress={onOpenSettings}
+          style={({ pressed }) => [styles.youMark, pressed && styles.pressed]}
+        >
+          <Text style={styles.youMarkText}>
+            {persona?.name?.trim()?.charAt(0)?.toUpperCase() ?? "\u00B7"}
+          </Text>
         </Pressable>
       </View>
 
@@ -337,14 +344,16 @@ export function HeroSection({
         </View>
       ) : null}
 
-      <Text style={styles.heroTitle}>
-        {hasTransmissionToday ? "The voice has arrived." : "One word is enough."}
-      </Text>
-      <Text style={styles.heroCopy}>
-        {hasTransmissionToday
-          ? "Make one small choice."
-          : "Your future self does the rest."}
-      </Text>
+      {/*
+        The hero states the product, never the day's state (pass 10). It used to
+        swap its headline on whether today's letter had arrived, which meant the
+        masthead reported the same facts as the arc below it — and a visitor
+        arriving mid-session read a status line where the thesis should be. The
+        arc is the only state reporter now; this is what the thing *is*, every
+        time you open it.
+      */}
+      <Text style={styles.heroTitle}>A letter from a self who made it.</Text>
+      <Text style={styles.heroCopy}>One word a day, and the line answers.</Text>
 
       {isDebugMode && forcedCastMember ? (
         <View style={styles.demoLockPill}>
@@ -1266,6 +1275,101 @@ function VisualChoiceCard({
   );
 }
 
+// ─── The Sunday letter (docs/ux-direction.md pass 13) ──────────────────────
+
+/** Sunday + six days, from a `YYYY-MM-DD` key, without timezone drift. */
+export function weekWindow(weekStartDateKey: string): { start: string; end: string } | null {
+  const [year, month, day] = weekStartDateKey.split("-").map(Number);
+  if (!year || !month || !day) return null;
+  const start = new Date(year, month - 1, day, 12, 0, 0, 0);
+  const end = new Date(start);
+  end.setDate(start.getDate() + 6);
+  const toKey = (date: Date) =>
+    `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(
+      date.getDate(),
+    ).padStart(2, "0")}`;
+  return { start: toKey(start), end: toKey(end) };
+}
+
+/**
+ * The weekly synthesis, presented the way this product presents everything else:
+ * as a letter, once, at the top of the day.
+ *
+ * Before this it lived in a card called "This week" three screens down, with
+ * three stat tiles (`followed through 4 / kept close 1 / landed 0`) — a KPI panel
+ * inside a product whose whole argument is that a week of letters is not a
+ * dashboard. The synthesis is the only thing in the app that speaks *across*
+ * letters; it should read like a letter, not report on one.
+ *
+ * Register rules applied (`docs/design.md` § Register):
+ *  - the week's reading is the voice: upright display serif, letter measure;
+ *  - what the week *asks of you* is instructions, so it is the only system-type
+ *    content in the object, and it sits last;
+ *  - the P.S. is the reader's own most-cherished line, quoted in the italic
+ *    serif reserved for their words.
+ *
+ * It shows while its week is the current week — so it is a Sunday visitor, not
+ * another permanent block, and it does not have to be dismissed.
+ */
+export function SundayLetter({
+  synthesis,
+  transmissions,
+  dateKey,
+}: {
+  synthesis: SynthesisState;
+  transmissions: TransmissionState[];
+  dateKey: string;
+}) {
+  const window = weekWindow(synthesis.weekStartDateKey);
+  if (!window || dateKey < window.start || dateKey > window.end) return null;
+
+  const week = transmissions.filter(
+    (transmission) =>
+      transmission.dateKey >= window.start && transmission.dateKey <= window.end,
+  );
+  // The P.S. comes from a line the reader marked — provenance, not a guess. If
+  // they marked none, it quotes the week's first letter, and says so.
+  const marked = week.find((transmission) => transmission.response?.reaction === "keep_close");
+  const source = marked ?? week[week.length - 1];
+  const postscript = source?.cliffhanger?.trim();
+
+  return (
+    <Animated.View entering={FadeIn.duration(320)} style={styles.sundayWrap}>
+      <View style={styles.sundayRule} />
+      <Text style={styles.sundayEyebrow}>the week, read back</Text>
+      <LetterTitle shape="letter" title="The week, as I remember it" />
+      <View style={styles.sundayBody}>
+        <LetterBody shape="letter" text={synthesis.summary} />
+      </View>
+      <Text style={styles.sundayByline}>
+        {`${formatDateKey(window.start)} \u2013 ${formatDateKey(window.end)}`}
+      </Text>
+
+      {synthesis.actionItems.length > 0 ? (
+        <View style={styles.sundayAsks}>
+          <Text style={styles.sundayAsksLabel}>what next week asks of you</Text>
+          {synthesis.actionItems.map((item) => (
+            <Text key={item} style={styles.sundayAsk}>
+              {item}
+            </Text>
+          ))}
+        </View>
+      ) : null}
+
+      {postscript ? (
+        <View style={styles.sundayPostscript}>
+          <Text style={styles.sundayPostscriptQuote}>{`P.S. ${postscript}`}</Text>
+          <Text style={styles.sundayPostscriptLabel}>
+            {marked
+              ? `from the line you kept close\u2009\u00B7\u2009${formatDateKey(source?.dateKey ?? window.start)}`
+              : "from this week's last letter"}
+          </Text>
+        </View>
+      ) : null}
+    </Animated.View>
+  );
+}
+
 interface WeeklyReflectionProps {
   transmissions: Array<TransmissionState>;
   persona: { streak: number; name: string } | null;
@@ -1309,38 +1413,25 @@ export function WeeklyReflectionSection({
         <Text style={styles.sectionTitle}>This week</Text>
       </View>
       <Text style={styles.weeklySummary}>{weekLabel}</Text>
-      <View style={styles.weeklyStatsRow}>
-        <View style={styles.weeklyStat}>
-          <Text style={styles.weeklyStatValue}>{didIts}</Text>
-          <Text style={styles.weeklyStatLabel}>followed through</Text>
-        </View>
-        <View style={styles.weeklyStat}>
-          <Text style={styles.weeklyStatValue}>{keepCloses}</Text>
-          <Text style={styles.weeklyStatLabel}>kept close</Text>
-        </View>
-        <View style={styles.weeklyStat}>
-          <Text style={styles.weeklyStatValue}>{landed}</Text>
-          <Text style={styles.weeklyStatLabel}>landed</Text>
-        </View>
-      </View>
+      {/*
+        The three tiles that used to sit here (`followed through 4 / kept close 1
+        / landed 0`) are gone. A week of letters is not a dashboard, and the
+        numbers said less than the sentence above them. What the week amounts to
+        is now stated once, in the Sunday letter, in the letter's own type.
+      */}
       {topVoice ? (
         <Text style={styles.weeklyVoice}>
           {formatCastMember(topVoice[0] as CastMember)} spoke {topVoice[1]} time{topVoice[1] > 1 ? "s" : ""} this week.
         </Text>
       ) : null}
 
-      {currentSynthesis ? (
-        <View style={styles.synthesisContainer}>
-          <Text style={styles.synthesisSummary}>{currentSynthesis.summary}</Text>
-          <Text style={styles.synthesisActionHeader}>Action Items:</Text>
-          {currentSynthesis.actionItems.map((item, idx) => (
-            <View key={idx} style={styles.synthesisActionItem}>
-              <Ionicons name="ellipse" size={6} color="#F7D38B" style={{ marginTop: 6 }} />
-              <Text style={styles.synthesisActionText}>{item}</Text>
-            </View>
-          ))}
-        </View>
-      ) : onGenerateSynthesis ? (
+      {/*
+        The synthesis itself is no longer rendered here — it is the Sunday letter
+        at the top of the day (`SundayLetter`). This section keeps the two things
+        that belong to the week rhythm rather than to the reading: the sentence
+        about how the week went, and the one control that asks for the reading.
+      */}
+      {!currentSynthesis && onGenerateSynthesis ? (
         <HoldToCommitButton
           isProcessing={Boolean(isGeneratingSynthesis)}
           onCommit={onGenerateSynthesis}

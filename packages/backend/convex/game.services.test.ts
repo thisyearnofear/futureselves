@@ -385,7 +385,7 @@ describe("game.state", () => {
           castMember: "future_partner",
         },
       ],
-      recentChoices: [{ choice: "repair" }],
+      recentChoices: [{ choice: "repair", dateKey: "2026-05-01" }],
       todayChoice: "repair",
       reactionStreaks: null,
     });

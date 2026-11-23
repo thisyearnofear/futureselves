@@ -17,6 +17,7 @@ export function buildEmptyState() {
     todayCheckIn: null,
     todayTransmission: null,
     todayChoice: null,
+    recentChoices: [],
     recentTransmissions: [],
     constellation: [],
     openThreads: [],
@@ -50,7 +51,10 @@ export function buildStateReturn(params: {
     seed: string;
     castMember: ConstellationReturn["castMember"];
   }>;
-  recentChoices: Array<{ choice: Choice }>;
+  // Recent moves with their day, newest first. The home screen used to reach for
+  // this through a cast (`(state as unknown as {recentChoices})`); the pattern
+  // panel needs it, so it is part of the contract now.
+  recentChoices: Array<{ choice: Choice; dateKey: string }>;
   // The move recorded for *today*, so the day can be shown as closed after a
   // reload. Without it the only record of "you already answered" is client
   // state, and a refresh politely asks the user to answer again.
@@ -91,6 +95,7 @@ export function buildStateReturn(params: {
     todayCheckIn: params.todayCheckIn,
     todayTransmission,
     todayChoice: params.todayChoice,
+    recentChoices: params.recentChoices.slice(0, 12),
     recentTransmissions: enhancedRecentTransmissions,
     constellation: buildConstellation(params.persona),
     openThreads: params.openThreads.map((thread) => ({

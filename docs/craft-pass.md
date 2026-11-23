@@ -327,6 +327,94 @@ for the date key, and the close is gated on that.
 - `CI=1 npx expo export --platform web`: passes.
 - `node scripts/verify-submission-readiness.mjs`: 8/8.
 
+## Pass 11 — the Sunday letter (the week, in the letter's type)
+
+Surface: the top of Today, plus the weekly synthesis re-housed
+(`components/futureself-home-sections.tsx` → `SundayLetter`, `app/archive.tsx`).
+
+The synthesis worked and nobody would ever have found it: a card called "This
+week" three screens down, three stat tiles over seven letters, and the prose
+underneath them in body UI type. `docs/design-research.md` §5's rule is that the
+product's own vocabulary is the letter — so the week becomes one.
+
+`SundayLetter` sets the week as a letter: eyebrow, `LetterTitle` (*"The week, as I
+remember it"*), `LetterBody` for the summary, a byline with the week's date range,
+the action items in the only system type in the object (they are instructions, not
+voice), and a P.S. quoting a line **the reader marked `keep_close`** — with
+`from the line you kept close · 26 nov` under it, so the provenance is a fact
+rather than a guess. If they marked nothing it quotes the week's last letter and
+says that instead.
+
+It visits. The object renders only while its own week is the current week, so it
+arrives and leaves without needing to be dismissed, and next week's reading needs
+a new synthesis rather than a stale one on the screen.
+
+The three stat tiles are gone. A week of letters is not a dashboard, and
+`followed through 4 / kept close 1 / landed 0` said less than the sentence above
+them.
+
+## Pass 12 — one mark for "me"
+
+Surface: the hero's top-right corner (`components/you-sheet.tsx`).
+
+The corner said "Ritual settings" and opened a form about timeline, archetype,
+voice and reminders — administration where self-recognition should be — while the
+four things people actually look for were scattered across that form, the archive
+and a memory screen nobody had found.
+
+Now: an initial in the hero. It opens a *sentence about you* — `Read by Ember`,
+`Amani, Nairobi`, the sound switch, `what the line remembers →`, `everything else
+→`. Facts about you in the voice's serif, controls in system type, hairline rows,
+no cards. It is the only affordance of its kind: if a fact is not one of those
+four, it does not go in the sheet.
+
+Deviation from the doc's wording, stated: it lives in the hero, not on literally
+every screen. Every session starts there, the other screens are subordinate views
+with their own back affordance, and a floating mark on all of them would be the
+chrome the same doc forbids.
+
+## Pass 13 — Today is one act
+
+Surface: the home screen, end to end, plus two tabs that now own what was taken
+off it.
+
+The screen had 16 stacked blocks and three of them reported the same three facts.
+That is the whole finding (`docs/ux-direction.md` §2, §3). What it is now, in
+order: hero (thesis) → Sunday letter (when a week is being read back) → the arc →
+word or letter → "how do you answer?" → the close. Then the two conditional
+nudges that ask for profile detail, and nothing else.
+
+Moved, not deleted:
+
+| Was on Today | Now |
+|---|---|
+| Constellation map, divergence gauge, next unlock | `/constellation` — which already had all three |
+| Open threads | `/constellation` — which already had them |
+| Streak risk, freeze shield, choice pattern (`RitualState`) | `/constellation`, under the voices it belongs to |
+| Pinned letters, filter, memory entry row | `/archive` — which already had them |
+| Weekly reflection + "synthesize this week" | `/archive`, control included via `hooks/use-weekly-synthesis.ts` |
+
+Deleted: the evening urgency banner. Its one true fact ("the line closes at
+midnight") is now the arc's eyebrow after 18:00 — one instrument, one urgency,
+instead of a banner repeating what the arc already showed. The hero also stopped
+reporting the day's state: its headline used to swap on whether the letter had
+arrived, which made the masthead a third state reporter and meant a visitor
+arriving mid-session read *"The voice has arrived / Make one small choice"* where
+the thesis should be.
+
+**A cast removed on the way.** `RitualState` reached for `recentChoices` through
+`(state as unknown as {recentChoices})`. The state query now returns
+`recentChoices` (choice + dateKey) and `todayChoice` as part of its validator, so
+the pattern panel and the close both read declared data.
+
+**Verification.**
+
+- `npm run typecheck`: 3/3 packages, 0 errors.
+- `npx vitest run`: 81/81.
+- `eslint` on the seven touched files: pre-existing `any`/unused-vars only.
+- `CI=1 npx expo export --platform web`: passes.
+- `node scripts/verify-submission-readiness.mjs`: 8/8.
+
 ## Queued — next pass, in priority order
 
 The arrival-format set is complete: **whisper**, **voice-first**, **question**,

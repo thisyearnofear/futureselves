@@ -95,7 +95,7 @@ Risk: an early generated letter costs a call and can be poor. Mitigation: use th
 existing first-contact prompt, keep the early sample to one sentence per step,
 and fall back to the scripted letter.
 
-### Pass 10 — Today is one act; everything else is furniture (home)
+### Pass 10 — Today is one act; everything else is furniture (home)  ·  **shipped**
 1. **Stage the day, don't stack the corpus.** One primary surface: word → letter
    → choice → closed. Progression, story, weekly reflection and the archive move
    behind the tabs that already exist (Voices / Archive / the new memory ledger).
@@ -138,12 +138,12 @@ Effort: small. Effect: the single cheapest engagement win available, and it uses
 Risk: taste. Guardrail — if a sound can be heard in a screen recording without
 being noticed, it is right; if a viewer asks "what was that noise?", it is wrong.
 
-### Pass 13 — The Sunday letter (weekly synthesis)
+### Pass 13 — The Sunday letter (weekly synthesis)  ·  **shipped**
 The synthesis is now reachable. Present it the way the product presents
 everything else: once a week, in the letter's typography, at the top of the day,
 with the same byline treatment and a P.S. drawn from the week's strongest line.
 
-### Pass 14 — Findability without chrome
+### Pass 14 — Findability without chrome  ·  **shipped**
 One "you" affordance on every screen (a small mark in the hero), opening a short
 sheet: your voice, your name, sound on/off, what the line remembers. Settings
 stop being a secret; nothing gains a toolbar.

@@ -210,6 +210,32 @@ reassuring *and checkable*, say that instead.
 - **Never fake progress.** No percentage that isn't measured, no staged ticks.
   If the duration is unknown, say "this can take a minute" and mean it.
 
+## One act per screen
+
+Today does one job: word → letter → move → closed. Every other fact about the
+line lives on the tab that owns it, and a screen that repeats another screen's
+instrument is a bug, not a bonus.
+
+- **One state reporter.** `SessionArc` reports the day — including the one urgent
+  fact ("the line closes at midnight" after 18:00). The hero does not: it states
+  the product (*"A letter from a self who made it. One word a day, and the line
+  answers."*) every time you open it, because a masthead that changes with your
+  progress is a status bar, and a visitor arriving mid-session then reads a status
+  line where the thesis should be.
+- **The tabs own their nouns.** `/constellation` owns the voices, the pattern and
+  the threads; `/archive` owns the week and the letters; the memory ledger is its
+  own screen. Nothing below the close on Today competes with it.
+- **The weekly reading is asked for where the week lives.** The Sunday letter
+  visits Today (it shows only while its own week is current, so it leaves on its
+  own); the control that asks for it sits in the archive
+  (`hooks/use-weekly-synthesis.ts`).
+- **A week is not a dashboard.** No stat tiles over letters. The week is stated
+  once, in the letter's own type, with a byline and a P.S. from a line the reader
+  marked — provenance, not a guess.
+- **One affordance for "me".** An initial in the hero, opening four facts (voice,
+  name, sound, what the line remembers) and two doors. If a fact about the reader
+  is not one of those four, it does not go in the sheet.
+
 ## Sound and weight
 
 Three cues, no more (`apps/default/lib/sound-cues.ts` — the mix is data, and

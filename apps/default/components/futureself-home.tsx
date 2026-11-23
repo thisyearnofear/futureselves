@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
   Platform,
-  Pressable,
   ScrollView,
   Text,
   View,
@@ -25,38 +24,27 @@ import type {
   CastMember,
   Choice,
   ChoiceOutcome,
-  ConstellationStar,
   FirstVoiceCastMember,
   GameState,
   PersonaState,
   VoicePreset,
 } from "@/lib/futureself";
 import type { ReminderPreferences } from "@/lib/reminder-preferences";
-import { useSavedSignalPins } from "@/lib/saved-signal-pins";
 import { buildSignalLink, formatCastMember, inferVoicePresetFromSelectedVoice } from "@/lib/futureself";
 import {
   ChoiceSection,
   DayClose,
-  EveningUrgencyBanner,
   FlareOverlay,
   HeroSection,
   MilestoneOverlay,
-  ProgressionSection,
   ReceiveSignalSection,
   SessionArc,
+  SundayLetter,
   VoiceUnlockOverlay,
-  WeeklyReflectionSection,
   RitualRefinementPrompt,
-  StorySection,
   TransmissionSection,
   YesterdayMoment,
 } from "@/components/futureself-home-sections";
-import { RitualState } from "@/components/ritual-state";
-import {
-  MemoryArchiveSection,
-  sortMemoryTransmissions,
-  type MemoryArchiveFilter,
-} from "@/components/memory-archive-section";
 import { FutureselfProfileSheet } from "@/components/futureself-profile-sheet";
 import { FutureselfSettingsSheet } from "@/components/futureself-settings-sheet";
 import { TransmissionShareCard } from "@/components/transmission-share-card";
@@ -64,10 +52,10 @@ import { MemoryReadout } from "@/components/memory-readout";
 import { BottomNav } from "@/components/bottom-nav";
 import { styles } from "@/components/futureself-home.styles";
 import { isSoundArmed, playCue, useRitualSound } from "@/lib/sound";
+import { YouSheet } from "@/components/you-sheet";
 import { isFirebaseMode, isLocalMode } from "@/lib/ai";
 import { generateLocalTransmission } from "@/lib/local-llm";
 import {
-  generateFirebaseSynthesis,
   generateFirebaseTransmission,
 } from "@/lib/firebase-ai";
 import { generateAvatarImageBytes } from "@/lib/firebase-image";
@@ -153,14 +141,12 @@ export function FutureselfHome({
   const convexClient = useConvex();
   const generateAvatarUploadUrl = useMutation(api.face.generateAvatarUploadUrl);
   const saveClientAvatar = useMutation(api.face.saveClientAvatar);
-  const generateSynthesis = useAction(api.synthesis.generateWeeklySynthesis);
   // The module is `convex/voicemail.native.ts`, so Convex namespaces it under
   // "voicemail.native". `api.voicemail_native` never resolved — this call was
   // dead on arrival, and the restored typing is what surfaced it.
   const generateWelcomeVoicemail = useAction(
     api["voicemail.native"].generateNativeVoicemail,
   );
-  const saveSynthesis = useMutation(api.synthesis.saveSynthesis);
 
   // Debug mutations
   const debugReset = useMutation(api.game.debugResetPersona);
@@ -211,7 +197,6 @@ export function FutureselfHome({
   const ritualSound = useRitualSound();
   const [isReceiving, setIsReceiving] = useState(false);
   const [isSavingResponse, setIsSavingResponse] = useState(false);
-  const [isGeneratingSynthesis, setIsGeneratingSynthesis] = useState(false);
   const [selectedChoice, setSelectedChoice] = useState<Choice | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [showFlare, setShowFlare] = useState(false);
@@ -230,6 +215,7 @@ export function FutureselfHome({
   const unlockedRef = useRef<Set<string>>(new Set());
   const [showTransmissionArrival, setShowTransmissionArrival] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
+  const [showYouSheet, setShowYouSheet] = useState(false);
   const [isSavingSettings, setIsSavingSettings] = useState(false);
   const [showProfileSheet, setShowProfileSheet] = useState(false);
   const [isSavingProfile, setIsSavingProfile] = useState(false);
@@ -243,33 +229,12 @@ export function FutureselfHome({
   const [choiceOutcome, setChoiceOutcome] = useState<ChoiceOutcome | null>(
     null,
   );
-  const [archiveFilter, setArchiveFilter] = useState<MemoryArchiveFilter>("all");
   const arrivalPulse = useSharedValue(0);
   const arrivalSweep = useSharedValue(-280);
   const welcomeVoicemailTriggered = useRef(false);
   const shareCardRef = useRef<View>(null);
 
   const persona = state.persona;
-  const { pinnedSignalIds, togglePinnedSignal } = useSavedSignalPins();
-  const nextUnlock = useMemo(
-    () => (persona ? getNextUnlock(persona, state.constellation) : null),
-    [persona, state.constellation],
-  );
-  const previousTransmissions = useMemo(
-    () =>
-      state.recentTransmissions.filter(
-        (transmission) => transmission.id !== state.todayTransmission?.id,
-      ),
-    [state.recentTransmissions, state.todayTransmission],
-  );
-  const memoryTransmissions = useMemo(
-    () => sortMemoryTransmissions(previousTransmissions, pinnedSignalIds),
-    [pinnedSignalIds, previousTransmissions],
-  );
-  const homeMemoryTransmissions = useMemo(
-    () => memoryTransmissions.slice(0, 3),
-    [memoryTransmissions],
-  );
   const transmissionCount = state.recentTransmissions.length;
   const hasTransmissionToday = Boolean(state.todayTransmission);
   const isProfileIncomplete = Boolean(
@@ -287,13 +252,11 @@ export function FutureselfHome({
   // Progressive disclosure & Focus Mode Enforcement:
   // If today's transmission hasn't arrived, hide most of the UI to focus on the check-in ritual.
   const isFocusMode = !hasTransmissionToday;
-  const shouldShowProgression = hasTransmissionToday;
   // Lowered from >= 5 to >= 1 so Day-1 users see their streak/divergence/constellation
   // immediately after their first transmission. The early constellation is sparse on purpose
   // — it visualises future capacity rather than current emptiness.
   const shouldShowSystemDepth = !isFocusMode && transmissionCount >= 1;
   const shouldShowStoryDepth = !isFocusMode && transmissionCount >= 3;
-  const shouldShowWeeklyReflection = !isFocusMode && transmissionCount >= 7;
 
   const transmissionArrivalGlow = useAnimatedStyle(() => ({
     transform: [{ scale: 1 + arrivalPulse.value * 0.08 }],
@@ -881,57 +844,6 @@ export function FutureselfHome({
     }
   }
 
-  async function handleGenerateSynthesis() {
-    // Synthesis ships the 7-day transmission log + user notes to a cloud LLM via
-    // convex/synthesis.ts → generateWithAI. Refuse in local mode so the submission's
-    // on-device thesis holds. (A local-LLM synthesis path can land later.)
-    if (localMode) {
-      Alert.alert(
-        "Synthesis runs in cloud mode",
-        "Weekly synthesis isn't available on the local-only build yet — it would send your 7-day log to a cloud LLM.",
-      );
-      return;
-    }
-    try {
-      setIsGeneratingSynthesis(true);
-
-      const last7 = state.recentTransmissions.slice(0, 7);
-      const textLog = last7.map(t =>
-        `Date: ${t.dateKey}\nVoice: ${t.castMember}\nMessage: ${t.text}\nUser's Reaction: ${t.response?.reaction || 'none'}\nUser's Note: ${t.response?.replyNote || 'none'}`
-      ).join("\n\n---\n\n");
-
-      const weekStartDateKey = last7[last7.length - 1]?.dateKey || dateKey;
-
-      if (isFirebaseMode()) {
-        // Firebase path: synthesize client-side through AI Logic (hybrid),
-        // persist via the existing public saveSynthesis mutation.
-        const result = await generateFirebaseSynthesis(textLog, isAwakened);
-        if (!result) {
-          throw new Error("AI failed to generate synthesis.");
-        }
-        await saveSynthesis({
-          weekStartDateKey,
-          summary: result.summary,
-          actionItems: result.actionItems,
-        });
-      } else {
-        await generateSynthesis({
-          dateKey,
-          weekStartDateKey,
-          transmissionsText: textLog,
-        });
-      }
-
-      if (Platform.OS !== "web") {
-        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      }
-    } catch (err) {
-      Alert.alert("Failed to synthesize", err instanceof Error ? err.message : String(err));
-    } finally {
-      setIsGeneratingSynthesis(false);
-    }
-  }
-
   async function handleChoice(choice: Choice) {
     if (!state.todayTransmission) return;
 
@@ -1075,23 +987,33 @@ export function FutureselfHome({
           divergenceLabel={persona ? getDivergenceLabel(persona.timelineDivergenceScore) : "steady"}
           divergenceScore={persona?.timelineDivergenceScore ?? 0}
           forcedCastMember={forcedCastMember}
-          hasTransmissionToday={hasTransmissionToday}
           isDebugMode={isDebugMode}
           onDebugTap={handleDebugTap}
-          onOpenSettings={() => setShowSettings(true)}
+          onOpenSettings={() => setShowYouSheet(true)}
           onOpenVoicemail={() => router.push("/voicemail" as any)}
           showVoicemail={!firebaseMode}
           persona={persona}
           shouldShowSystemDepth={shouldShowSystemDepth}
         />
 
+        {/*
+          The Sunday letter sits above the day, not below it: the week is the
+          frame the day is read in (docs/ux-direction.md pass 13). It renders
+          only while its own week is the current week, so it visits and leaves.
+        */}
+        {state.currentSynthesis ? (
+          <SundayLetter
+            dateKey={dateKey}
+            synthesis={state.currentSynthesis}
+            transmissions={state.recentTransmissions}
+          />
+        ) : null}
+
         <SessionArc
           hasCheckIn={Boolean(state.todayCheckIn)}
-          hasChoice={Boolean(choiceOutcome)}
+          hasChoice={Boolean(state.todayChoice)}
           hasTransmission={hasTransmissionToday}
         />
-
-        {!hasTransmissionToday ? <EveningUrgencyBanner /> : null}
 
         {state.todayTransmission ? (
           <TransmissionSection
@@ -1187,77 +1109,19 @@ export function FutureselfHome({
           />
         ) : null}
 
-        {shouldShowWeeklyReflection ? (
-          <WeeklyReflectionSection
-            persona={persona}
-            transmissions={state.recentTransmissions}
-            currentSynthesis={state.currentSynthesis}
-            isGeneratingSynthesis={isGeneratingSynthesis}
-            onGenerateSynthesis={handleGenerateSynthesis}
-          />
-        ) : null}
+        {/*
+          Everything that used to follow the close is gone from Today
+          (docs/ux-direction.md pass 10, "one act"). The constellation map, the
+          divergence gauge, the next unlock, the open threads and the pinned
+          letters were a second and third copy of surfaces that already exist as
+          tabs: `/constellation` owns the voices, the pattern and the threads;
+          `/archive` owns the week and the letters. The weekly reflection moved
+          with them, control included (`hooks/use-weekly-synthesis.ts`).
 
-        {shouldShowSystemDepth && persona ? (
-          <RitualState
-            persona={persona}
-            recentChoices={(
-              (state as unknown as {
-                recentChoices?: Array<{ choice: Choice; dateKey: string }>;
-              }).recentChoices ?? []
-            ).slice(0, 7)}
-          />
-        ) : null}
-
-        <ProgressionSection
-          constellation={state.constellation}
-          divergenceScore={persona?.timelineDivergenceScore ?? 0}
-          nextUnlock={nextUnlock}
-          shouldShowStoryDepth={shouldShowStoryDepth}
-          shouldShowSystemDepth={shouldShowSystemDepth}
-          systemSignals={state.systemSignals}
-        />
-
-        {shouldShowStoryDepth ? (
-          <StorySection
-            description="Lines your next transmissions can tug on."
-            items={state.openThreads.map((thread) => ({
-              id: thread.id,
-              castMember: thread.castMember,
-              title: thread.title,
-              body: thread.seed,
-            }))}
-            title="Open threads"
-          />
-        ) : null}
-
-        {shouldShowStoryDepth ? (
-          <View style={styles.memoryArchiveEntryRow}>
-            <Text style={styles.memoryArchiveEntryCopy}>
-              Pin transmissions and revisit recent lines in one place.
-            </Text>
-            <Pressable
-              onPress={() => router.push("./archive")}
-              style={({ pressed }) => [styles.memoryArchiveEntryButton, pressed && styles.pressed]}
-            >
-              <Text style={styles.memoryArchiveEntryButtonText}>Open archive</Text>
-              <Ionicons name="arrow-forward-outline" size={14} color="#101320" />
-            </Pressable>
-          </View>
-        ) : null}
-
-        {shouldShowStoryDepth ? (
-          <MemoryArchiveSection
-            expandedByDefault
-            filter={archiveFilter}
-            onFilterChange={setArchiveFilter}
-            onOpenArchive={() => router.push("./archive")}
-            onTogglePin={togglePinnedSignal}
-            pinnedSignalIds={pinnedSignalIds}
-            showHeaderCta
-            transmissions={homeMemoryTransmissions}
-          />
-        ) : null}
-
+          What is left on Today is the whole job of the screen: one word, one
+          letter, one move, and the day closing. Nothing below the close competes
+          with it, which is the point — a finished day should look finished.
+        */}
         {error ? <Text style={styles.error}>{error}</Text> : null}
       </ScrollView>
 
@@ -1273,6 +1137,13 @@ export function FutureselfHome({
         onShare={(voiceLabel) => handleShareVoiceUnlock(voiceLabel, newlyUnlockedVoice?.castMember)}
       />
       <FlareOverlay flareColor={flareColor} visible={showFlare} />
+      <YouSheet
+        onClose={() => setShowYouSheet(false)}
+        onOpenMemory={() => router.push("/memory")}
+        onOpenSettings={() => setShowSettings(true)}
+        persona={persona}
+        visible={showYouSheet}
+      />
       <FutureselfSettingsSheet
         isSaving={isSavingSettings}
         onClose={() => setShowSettings(false)}
@@ -1321,27 +1192,6 @@ function getDivergenceLabel(score: number): string {
   return "steady line";
 }
 
-function getNextUnlock(
-  persona: PersonaState,
-  constellation: Array<ConstellationStar>,
-) {
-  const candidate = constellation.find(
-    (star) => star.state === "locked" || star.state === "quiet",
-  );
-  if (!candidate) return null;
-
-  const requirement =
-    candidate.castMember === "shadow" && persona.timelineDivergenceScore < 4
-      ? "Let the line drift a little more before this voice appears."
-      : candidate.unlockHint;
-
-  return {
-    label: candidate.label,
-    requirement,
-    emotionalRegister: candidate.emotionalRegister,
-    castMember: candidate.castMember,
-  };
-}
 
 /**
  * Build the LLM generation context for the local QVAC path.
