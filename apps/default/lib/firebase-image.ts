@@ -21,6 +21,7 @@ import {
   ResponseModality,
 } from "firebase/ai";
 import { getFirebaseAI } from "@/lib/firebase";
+import { recordInference } from "@/lib/inference-telemetry";
 
 const IMAGE_MODEL =
   process.env.EXPO_PUBLIC_FIREBASE_IMAGE_MODEL ?? "gemini-3.1-flash-image";
@@ -39,6 +40,7 @@ function base64ToBytes(b64: string): Uint8Array {
 export async function generateAvatarImageBytes(
   prompt: string,
 ): Promise<{ bytes: Uint8Array; mimeType: string } | null> {
+  const startedAt = Date.now();
   try {
     const model = getGenerativeModel(getFirebaseAI(), {
       mode: InferenceMode.ONLY_IN_CLOUD,
@@ -55,13 +57,42 @@ export async function generateAvatarImageBytes(
     const img = parts.find((p) =>
       p.inlineData.mimeType?.startsWith("image/"),
     );
-    if (!img?.inlineData.data) return null;
+    if (!img?.inlineData.data) {
+      recordInference({
+        surface: "image",
+        tier: "free",
+        requested: InferenceMode.ONLY_IN_CLOUD,
+        model: IMAGE_MODEL,
+        latencyMs: Date.now() - startedAt,
+        ok: false,
+        detail: "no image part in response (image models need billing)",
+      });
+      return null;
+    }
+    recordInference({
+      surface: "image",
+      tier: "free",
+      requested: InferenceMode.ONLY_IN_CLOUD,
+      lane: "in_cloud",
+      model: IMAGE_MODEL,
+      latencyMs: Date.now() - startedAt,
+      ok: true,
+    });
     return {
       bytes: base64ToBytes(img.inlineData.data),
       mimeType: img.inlineData.mimeType ?? "image/png",
     };
   } catch (e) {
     console.warn("[FirebaseImage] avatar generation failed:", e);
+    recordInference({
+      surface: "image",
+      tier: "free",
+      requested: InferenceMode.ONLY_IN_CLOUD,
+      model: IMAGE_MODEL,
+      latencyMs: Date.now() - startedAt,
+      ok: false,
+      detail: e instanceof Error ? e.message : String(e),
+    });
     return null;
   }
 }

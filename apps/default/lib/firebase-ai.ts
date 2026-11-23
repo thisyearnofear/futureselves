@@ -27,6 +27,10 @@ import {
 } from "firebase/ai";
 import { getFirebaseAI } from "@/lib/firebase";
 import {
+  recordInference,
+  type InferenceSurface,
+} from "@/lib/inference-telemetry";
+import {
   buildLocalPrompt,
   getSystemPrompt,
   localFallbackTransmission,
@@ -78,6 +82,8 @@ const SYNTHESIS_JSON_SCHEMA = {
 
 interface JSONJobOptions {
   premium: boolean;
+  /** Which feature this job serves — recorded in the inference panel. */
+  surface: InferenceSurface;
   systemPrompt: string;
   /** JSON schema for structured output (cloud responseSchema + on-device responseConstraint). */
   schema: Record<string, unknown>;
@@ -121,11 +127,42 @@ async function generateJSON(
   opts: JSONJobOptions,
   prompt: string,
 ): Promise<{ text: string; source?: InferenceSource }> {
-  const result = await getHybridModel(opts).generateContent(prompt);
-  return {
-    text: result.response.text(),
-    source: result.response.inferenceSource,
-  };
+  const startedAt = Date.now();
+  // The requested lane, for the record: PREFER_* means "this one first, the
+  // other as fallback", which is the whole point of the hybrid SDK.
+  const requested = opts.premium
+    ? InferenceMode.PREFER_IN_CLOUD
+    : InferenceMode.PREFER_ON_DEVICE;
+  const model = opts.premium ? CLOUD_MODEL_PREMIUM : CLOUD_MODEL_FREE;
+
+  try {
+    const result = await getHybridModel(opts).generateContent(prompt);
+    const text = result.response.text();
+    const source = result.response.inferenceSource;
+    recordInference({
+      surface: opts.surface,
+      tier: opts.premium ? "awakened" : "free",
+      requested,
+      lane: source,
+      model,
+      latencyMs: Date.now() - startedAt,
+      ok: true,
+    });
+    return { text, source };
+  } catch (error) {
+    // The caller degrades (on-device retry, then scripted fallback); the
+    // panel should show that the lane failed rather than a silent gap.
+    recordInference({
+      surface: opts.surface,
+      tier: opts.premium ? "awakened" : "free",
+      requested,
+      model,
+      latencyMs: Date.now() - startedAt,
+      ok: false,
+      detail: error instanceof Error ? error.message : String(error),
+    });
+    throw error;
+  }
 }
 
 function extractJSON(value: string): unknown {
@@ -211,7 +248,12 @@ export async function generateFirebaseTransmission(
 
   try {
     const { text, source } = await generateJSON(
-      { premium, systemPrompt, schema: TRANSMISSION_JSON_SCHEMA },
+      {
+        premium,
+        surface: "transmission",
+        systemPrompt,
+        schema: TRANSMISSION_JSON_SCHEMA,
+      },
       fullPrompt,
     );
     const parsed = parseLocalTransmission(text);
@@ -273,6 +315,7 @@ export async function generateFirebaseSynthesis(
     const { text, source } = await generateJSON(
       {
         premium,
+        surface: "synthesis",
         systemPrompt: SYNTHESIS_SYSTEM_PROMPT,
         schema: SYNTHESIS_JSON_SCHEMA,
         temperature: 0.7,

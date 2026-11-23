@@ -20,6 +20,7 @@ import {
   ResponseModality,
 } from "firebase/ai";
 import { getFirebaseAI } from "@/lib/firebase";
+import { recordInference } from "@/lib/inference-telemetry";
 import type { CastMember } from "@/lib/futureself";
 
 /**
@@ -109,6 +110,7 @@ export async function synthesizeGeminiSpeechBytes(
   text: string,
   castMember?: CastMember,
 ): Promise<Uint8Array | null> {
+  const startedAt = Date.now();
   try {
     const model = getGenerativeModel(getFirebaseAI(), {
       mode: InferenceMode.ONLY_IN_CLOUD,
@@ -136,9 +138,27 @@ export async function synthesizeGeminiSpeechBytes(
     if (!inline?.data) return null;
     const rateMatch = /rate=(\d+)/.exec(inline.mimeType ?? "");
     const rate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+    recordInference({
+      surface: "tts",
+      tier: "awakened",
+      requested: InferenceMode.ONLY_IN_CLOUD,
+      lane: "in_cloud",
+      model: TTS_MODEL,
+      latencyMs: Date.now() - startedAt,
+      ok: true,
+    });
     return pcmToWavBytes(inline.data, rate);
   } catch (e) {
     console.warn("[FirebaseTTS] Gemini TTS failed:", e);
+    recordInference({
+      surface: "tts",
+      tier: "awakened",
+      requested: InferenceMode.ONLY_IN_CLOUD,
+      model: TTS_MODEL,
+      latencyMs: Date.now() - startedAt,
+      ok: false,
+      detail: e instanceof Error ? e.message : String(e),
+    });
     return null;
   }
 }

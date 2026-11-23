@@ -31,6 +31,7 @@ import type { CastMember, TransmissionState } from "@/lib/futureself";
 import { formatCastMember } from "@/lib/futureself";
 import { AvatarReveal } from "@/components/avatar-reveal";
 import { isFirebaseMode, isLocalMode } from "@/lib/ai";
+import { openInferencePanel } from "@/lib/inference-telemetry";
 import { useLocalTTS } from "@/lib/qvac";
 import { useTransmissionAudio, type AudioSynthesizer } from "@/hooks/use-transmission-audio";
 import { useIsAwakened } from "@/lib/revenuecat";
@@ -225,16 +226,30 @@ export function TransmissionPlayer({
           <AnimatedReanimated.View style={[styles.liveDot, dotStyle]} />
           <Text style={styles.liveText}>{statusLabel}</Text>
         </View>
+        {/* The pill reports the lane that served this transmission. Tapping it
+            opens the session's inference log — the same claim, per request,
+            instead of once. This is the demo's proof beat, so it is a
+            control rather than decoration. */}
         {transmission.inferenceSource === "on_device" ? (
-          <View style={[styles.livePill, styles.devicePill]}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="On your device. Show the inference log."
+            onPress={openInferencePanel}
+            style={[styles.livePill, styles.devicePill]}
+          >
             <Ionicons name="hardware-chip-outline" size={11} color="#9DD6A0" />
             <Text style={[styles.liveText, styles.devicePillText]}>On your device</Text>
-          </View>
+          </Pressable>
         ) : transmission.inferenceSource === "in_cloud" && isFirebaseMode() ? (
-          <View style={[styles.livePill, styles.devicePill]}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Firebase cloud. Show the inference log."
+            onPress={openInferencePanel}
+            style={[styles.livePill, styles.devicePill]}
+          >
             <Ionicons name="cloud-outline" size={11} color="#A0B4D0" />
             <Text style={[styles.liveText, styles.cloudPillText]}>Firebase</Text>
-          </View>
+          </Pressable>
         ) : null}
       </AnimatedReanimated.View>
 

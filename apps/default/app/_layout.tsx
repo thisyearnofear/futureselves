@@ -9,6 +9,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { useAvatarPreloading } from "@/hooks/use-avatar-preloading";
 import { useOnDeviceReadiness } from "@/hooks/use-ondevice-readiness";
 import { OnDeviceReadinessProvider, type OnDeviceReadinessState } from "@/lib/ondevice-readiness-context";
+import { InferenceLanePanel } from "@/components/inference-lane-panel";
 import { configureRevenueCat, identifyRevenueCatUser, useCustomerInfo } from "@/lib/revenuecat";
 import { api } from "@/convex/_generated/api";
 
@@ -162,6 +163,10 @@ export default function RootLayout() {
                         }}
                     />
                 </Stack>
+                {/* Observability for the hybrid split. Mounted at the root so
+                    the transmission pill can open it from any screen; it
+                    renders nothing until opened. */}
+                <InferenceLanePanel />
             </OnDeviceReadinessProvider>
         </ConvexAuthProvider>
     );
