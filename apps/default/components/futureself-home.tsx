@@ -152,7 +152,12 @@ export function FutureselfHome({
   const generateAvatarUploadUrl = useMutation(api.face.generateAvatarUploadUrl);
   const saveClientAvatar = useMutation(api.face.saveClientAvatar);
   const generateSynthesis = useAction(api.synthesis.generateWeeklySynthesis);
-  const generateWelcomeVoicemail = useAction(api.voicemail_native.generateNativeVoicemail);
+  // The module is `convex/voicemail.native.ts`, so Convex namespaces it under
+  // "voicemail.native". `api.voicemail_native` never resolved — this call was
+  // dead on arrival, and the restored typing is what surfaced it.
+  const generateWelcomeVoicemail = useAction(
+    api["voicemail.native"].generateNativeVoicemail,
+  );
   const saveSynthesis = useMutation(api.synthesis.saveSynthesis);
 
   // Debug mutations
@@ -737,7 +742,10 @@ export function FutureselfHome({
           actionPrompt: generated.actionPrompt,
           cliffhanger: generated.cliffhanger,
           inferenceSource:
-            "inferenceSource" in generated ? generated.inferenceSource : undefined,
+            "inferenceSource" in generated &&
+            typeof generated.inferenceSource === "string"
+              ? generated.inferenceSource
+              : undefined,
         });
       } else {
         // Cloud path: existing Convex action.

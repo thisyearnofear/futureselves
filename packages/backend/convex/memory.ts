@@ -58,13 +58,7 @@ const memoryVoiceValidator = v.object({
   lastDateKey: v.string(),
 });
 
-/**
- * Kept as a named validator even though `returns` is not wired up below — see
- * the note on the handler. When the project's Convex generic typing is fixed
- * (the 150-odd pre-existing tsc errors are all one root cause: `query()`
- * resolving to `GenericDataModel`), this becomes `returns: memoryLedgerReturnValidator`
- * with no other change.
- */
+/** The ledger's shape, used for the query's `returns` (and the client types). */
 export const memoryLedgerReturnValidator = v.object({
   notes: v.array(memoryNoteValidator),
   threads: v.array(memoryThreadValidator),
@@ -77,17 +71,12 @@ export const memoryLedgerReturnValidator = v.object({
   }),
 });
 
-type MemoryLedger = Infer<typeof memoryLedgerReturnValidator>;
 type CastMemberId = Infer<typeof castMemberValidator>;
 
 export const getMemoryLedger = authQuery({
   args: {},
-  // NOTE: `returns` is intentionally omitted. In this repo every `returns:` —
-  // even `v.object({ id: v.id("transmissions") })` — fails to type-check
-  // because `query()` resolves to `GenericDataModel` (the same root cause as
-  // the pre-existing errors across `game.ts`). Adding it here would add errors
-  // that mask new ones; the validator above is exported and ready.
-  handler: async (ctx): Promise<MemoryLedger> => {
+  returns: memoryLedgerReturnValidator,
+  handler: async (ctx) => {
     const responseDocs = (await ctx.db
       .query("transmissionResponses")
       .withIndex("by_userId_and_createdAt", (q) => q.eq("userId", ctx.user._id))
@@ -104,29 +93,26 @@ export const getMemoryLedger = authQuery({
       .order("desc")
       .take(MAX_TRANSMISSIONS)) as Doc<"transmissions">[];
 
-    // Keyed by string id: the generated query types collapse `_id` to
-    // `Id<string>` in this repo, so keying on the literal table id would not
-    // type-check (see the handler note).
-    const transmissionById = new Map<string, Doc<"transmissions">>(
-      transmissionDocs.map((transmission) => [String(transmission._id), transmission]),
+    const transmissionById = new Map<Id<"transmissions">, Doc<"transmissions">>(
+      transmissionDocs.map((transmission) => [transmission._id, transmission]),
     );
 
     // A note can reference a letter older than the transmission window; fetch
     // those individually rather than widening the window for everyone.
     const missingIds = noteDocs
-      .map((response) => String(response.transmissionId))
+      .map((response) => response.transmissionId)
       .filter((transmissionId) => !transmissionById.has(transmissionId));
     const missingDocs = await Promise.all(
       Array.from(new Set(missingIds)).map((transmissionId) =>
-        ctx.db.get(transmissionId as Id<"transmissions">),
+        ctx.db.get(transmissionId),
       ),
     );
     for (const doc of missingDocs as Array<Doc<"transmissions"> | null>) {
-      if (doc) transmissionById.set(String(doc._id), doc);
+      if (doc) transmissionById.set(doc._id, doc);
     }
 
     const notes = noteDocs.flatMap((response) => {
-      const transmission = transmissionById.get(String(response.transmissionId));
+      const transmission = transmissionById.get(response.transmissionId);
       if (!transmission) return [];
       return [
         {
@@ -139,7 +125,7 @@ export const getMemoryLedger = authQuery({
           createdAt: response.createdAt,
         },
       ];
-    }) as MemoryLedger["notes"];
+    });
 
     const threadDocs = (await ctx.db
       .query("narrativeThreads")
@@ -155,7 +141,7 @@ export const getMemoryLedger = authQuery({
       seed: thread.seed,
       createdAt: thread.createdAt,
       updatedAt: thread.updatedAt,
-    })) as MemoryLedger["threads"];
+    }));
 
     // Which voices have spoken, most frequent first. Derived from the
     // transmissions we already read, so this costs nothing extra. The window is
@@ -184,7 +170,7 @@ export const getMemoryLedger = authQuery({
       }))
       .sort(
         (a, b) => b.count - a.count || b.lastDateKey.localeCompare(a.lastDateKey),
-      ) as MemoryLedger["voices"];
+      );
 
     return {
       notes,

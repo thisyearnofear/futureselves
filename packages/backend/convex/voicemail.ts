@@ -6,30 +6,150 @@
  */
 
 import { v } from "convex/values";
-import { api } from "./_generated/api";
+import { api, internal } from "./_generated/api";
+import { internalQuery } from "./_generated/server";
+import { getAuthUserId } from "@convex-dev/auth/server";
 import { authAction, authMutation, authQuery } from "./functions";
 import { getMeliusClient } from "./melius";
 import { voicePresetIds } from "./voice";
+import { castMemberValidator } from "./validators";
+import type { CastMember } from "../../domain/src";
+
 import { canGenerateVoicemail, buildVoicemailContext } from "./voicemail.milestones";
 
 /**
  * Premium voicemail generation — full cinematic experience via Melius.
  * Requires premium tier OR premium voicemail credits.
  */
+/** The cinematics this pipeline produces — declared so the action's return type
+ * is independent of the API it calls into (see the handler annotation). */
+export interface PremiumVoicemailResult {
+  situation?: string;
+  emotionalCore: string;
+  transcript: string;
+  audioUrl?: string;
+  imageUrl?: string;
+  videoUrl?: string;
+  critique?: string;
+  contextSource: "milestone" | "manual";
+  castMember: CastMember;
+  streakAtGeneration: number;
+  generationTier: "premium";
+  meliusProjectId: string;
+  meliusCanvasId: string;
+}
+
+/**
+ * The premium voicemail's context, read directly.
+ *
+ * This used to come from `api.game.getState`, which does not carry
+ * `persona.tier` or `persona.voicemailCredits` (see `toPersonaReturn`), so the
+ * entitlement check was evaluating `undefined` on both sides — the gate could
+ * never have worked. Reading the fields here also gives the prompt the check-in
+ * words and choices it was asking for: `state` exposed neither.
+ */
+export const getPremiumVoicemailContext = internalQuery({
+  args: {},
+  returns: v.object({
+    tier: v.union(v.string(), v.null()),
+    voicemailCredits: v.union(v.number(), v.null()),
+    persona: v.object({
+      name: v.string(),
+      selectedVoiceId: v.string(),
+      currentChapter: v.string(),
+      primaryArc: v.string(),
+      miraculousYear: v.string(),
+      avoiding: v.string(),
+      afraidWontHappen: v.string(),
+      draining: v.string(),
+      streak: v.number(),
+      timelineDivergenceScore: v.number(),
+    }),
+    recentCheckIns: v.array(
+      v.object({
+        word: v.string(),
+        note: v.optional(v.string()),
+        dateKey: v.string(),
+      }),
+    ),
+    recentChoices: v.array(
+      v.object({
+        choice: v.string(),
+        dateKey: v.string(),
+      }),
+    ),
+  }),
+  handler: async (ctx) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Authentication required");
+
+    const persona = await ctx.db
+      .query("personas")
+      .withIndex("by_userId", (q) => q.eq("userId", userId))
+      .unique();
+    if (!persona) throw new Error("Complete onboarding first.");
+
+    const checkIns = await ctx.db
+      .query("checkIns")
+      .withIndex("by_userId_and_dateKey", (q) => q.eq("userId", userId))
+      .collect();
+    const choices = await ctx.db
+      .query("choices")
+      .withIndex("by_userId", (q) => q.eq("userId", userId))
+      .collect();
+
+    return {
+      tier: persona.tier ?? null,
+      voicemailCredits: persona.voicemailCredits ?? null,
+      persona: {
+        name: persona.name,
+        selectedVoiceId: persona.selectedVoiceId,
+        currentChapter: persona.currentChapter,
+        primaryArc: persona.primaryArc,
+        miraculousYear: persona.miraculousYear,
+        avoiding: persona.avoiding,
+        afraidWontHappen: persona.afraidWontHappen,
+        draining: persona.draining,
+        streak: persona.streak,
+        timelineDivergenceScore: persona.timelineDivergenceScore,
+      },
+      recentCheckIns: checkIns
+        .sort((a, b) => b.createdAt - a.createdAt)
+        .slice(0, 14)
+        .map((entry) => ({
+          word: entry.word,
+          note: entry.note,
+          dateKey: entry.dateKey,
+        })),
+      recentChoices: choices
+        .sort((a, b) => b.createdAt - a.createdAt)
+        .slice(0, 7)
+        .map((entry) => ({ choice: entry.choice, dateKey: entry.dateKey })),
+    };
+  },
+});
+
 export const generatePremiumVoicemail = authAction({
   args: {
     situation: v.optional(v.string()),
-    castMember: v.optional(v.string()),
+    castMember: v.optional(castMemberValidator),
   },
-  handler: async (ctx, args) => {
-    // 1. Tier check
-    // @ts-expect-error - game property is generated dynamically by Convex
-    const state = await ctx.runQuery(api.game.getState);
-    if (!state?.persona) throw new Error("Complete onboarding first.");
+  // Explicit types here are load-bearing: this handler calls `api.voicemail.*`,
+  // which is defined in this same module, so inference would otherwise be
+  // circular and every value in the body would silently become `any`.
+  handler: async (
+    ctx,
+    args,
+  ): Promise<PremiumVoicemailResult> => {
+    // 1. Tier check — against the fields the gate actually needs
+    const context = await ctx.runQuery(
+      internal.voicemail.getPremiumVoicemailContext,
+      {},
+    );
 
     const canGenerate = canGenerateVoicemail(
-      state.persona.voicemailCredits,
-      state.persona.tier,
+      context.voicemailCredits ?? undefined,
+      context.tier ?? undefined,
       "premium",
     );
     if (!canGenerate) {
@@ -44,19 +164,9 @@ export const generatePremiumVoicemail = authAction({
       contextInput = args.situation;
     } else {
       contextInput = buildVoicemailContext({
-        persona: {
-          name: state.persona.name,
-          currentChapter: state.persona.currentChapter,
-          primaryArc: state.persona.primaryArc,
-          miraculousYear: state.persona.miraculousYear,
-          avoiding: state.persona.avoiding,
-          afraidWontHappen: state.persona.afraidWontHappen,
-          draining: state.persona.draining,
-          streak: state.persona.streak,
-          timelineDivergenceScore: state.persona.timelineDivergenceScore,
-        },
-        recentCheckIns: state.recentCheckIns ?? [],
-        recentChoices: state.recentChoices ?? [],
+        persona: context.persona,
+        recentCheckIns: context.recentCheckIns,
+        recentChoices: context.recentChoices,
       });
     }
 
@@ -141,7 +251,7 @@ export const generatePremiumVoicemail = authAction({
     const imageResult = bulkResults[imageNode.id];
     const videoResult = bulkResults[videoNode.id];
 
-    const result = {
+    const result: PremiumVoicemailResult = {
       situation: args.situation,
       emotionalCore,
       transcript,
@@ -151,18 +261,16 @@ export const generatePremiumVoicemail = authAction({
       critique: critique.includes("PASSED") ? undefined : critique,
       contextSource: args.situation ? ("manual" as const) : ("milestone" as const),
       castMember: args.castMember ?? "future_self",
-      streakAtGeneration: state.persona.streak,
+      streakAtGeneration: context.persona.streak,
       generationTier: "premium" as const,
       meliusProjectId: project.id,
       meliusCanvasId: canvas.id,
     };
 
-    // @ts-expect-error - voicemail property is generated dynamically by Convex
     await ctx.runMutation(api.voicemail.saveVoicemail, result);
 
     // Deduct credit (unless premium subscriber)
-    if (state.persona.tier !== "premium") {
-      // @ts-expect-error - voicemail property is generated dynamically by Convex
+    if (context.tier !== "premium") {
       await ctx.runMutation(api.voicemail.deductVoicemailCredit, {});
     }
 
@@ -181,10 +289,19 @@ export const saveVoicemail = authMutation({
     imageUrl: v.optional(v.string()),
     videoUrl: v.optional(v.string()),
     critique: v.optional(v.string()),
-    contextSource: v.optional(v.string()),
-    castMember: v.optional(v.string()),
+    contextSource: v.optional(
+      v.union(
+        v.literal("milestone"),
+        v.literal("arc_completion"),
+        v.literal("weekly_reflection"),
+        v.literal("manual"),
+      ),
+    ),
+    castMember: v.optional(castMemberValidator),
     streakAtGeneration: v.optional(v.number()),
-    generationTier: v.optional(v.string()),
+    generationTier: v.optional(
+      v.union(v.literal("free"), v.literal("premium")),
+    ),
     meliusProjectId: v.optional(v.string()),
     meliusCanvasId: v.optional(v.string()),
   },
@@ -207,10 +324,10 @@ export const deductVoicemailCredit = authMutation({
 
     if (!persona) throw new Error("No persona found");
 
-    const currentCredits = (persona.voicemailCredits as unknown as number | undefined) ?? 0;
+    const currentCredits = persona.voicemailCredits ?? 0;
     if (currentCredits <= 0) return;
 
-    await ctx.db.patch(persona._id as any, {
+    await ctx.db.patch(persona._id, {
       voicemailCredits: currentCredits - 1,
       updatedAt: Date.now(),
     });

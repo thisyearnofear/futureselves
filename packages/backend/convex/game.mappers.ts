@@ -121,6 +121,8 @@ export async function toTransmissionReturn(
     actionPrompt: string;
     cliffhanger: string;
     audioStorageId?: Id<"_storage">;
+    /** Which AI Logic lane produced this ("on_device" | "in_cloud"). */
+    inferenceSource?: string;
     status: "generating" | "text_ready" | "ready" | "failed";
     createdAt: number;
     response?: TransmissionResponseReturn | null;

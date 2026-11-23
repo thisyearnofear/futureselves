@@ -132,10 +132,10 @@ export interface TransmissionState {
 /**
  * The memory ledger — "what the line remembers" (`app/memory.tsx`).
  *
- * MIRROR: this must stay identical to `memoryLedgerReturnValidator` in
- * `packages/backend/convex/memory.ts`. The query deliberately omits `returns:`
- * (see the note there), so the client is the only place the shape is written
- * down twice — which is why it is written down with a warning.
+ * Mirrors `memoryLedgerReturnValidator` in `packages/backend/convex/memory.ts`,
+ * which the query now declares as its `returns:`, so Convex validates it at
+ * runtime and `useQuery` types it for the screen. Keep them aligned: the
+ * validator is the enforcement, this is the readable shape.
  */
 export interface MemoryLedgerNote {
   responseId: string;

@@ -7,7 +7,12 @@
         "allowSyntheticDefaultImports": true,
         "ignoreDeprecations": "5.0",
         "paths": {
-            "@/convex/*": ["./convex/*"]
+            "@/convex/*": ["./convex/*"],
+            // Mirrors the aliases in vitest.config.ts: the backend test suite
+            // exercises pure client helpers (ritual logic, retry policy) rather
+            // than duplicating them. Without these, `tsc` cannot see the imports
+            // the tests already resolve at runtime.
+            "@/lib/*": ["../../apps/default/lib/*"]
         },
         "jsx": "react-jsx",
         "resolveJsonModule": true,

@@ -37,7 +37,7 @@ export function VoicemailExperience() {
   }
 
   if (!status.unlocked) {
-    return <LockedState streak={status.streak} nextMilestone={status.nextMilestone} />;
+    return <LockedState streak={status.streak} nextMilestone={status.nextMilestone ?? null} />;
   }
 
   return (

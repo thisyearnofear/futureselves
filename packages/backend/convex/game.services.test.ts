@@ -52,6 +52,8 @@ function createPersonaOverrides() {
     peopleMentioned: [],
     significantDates: [],
     streak: 4,
+    streakFreezeCount: 1,
+    streakFrozenDateKey: undefined as string | undefined,
     lastCheckInDateKey: "2026-04-30",
     lastTransmissionDateKey: "2026-04-30",
     timelineDivergenceScore: 2,

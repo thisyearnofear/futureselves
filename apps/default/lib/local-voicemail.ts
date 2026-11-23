@@ -1,5 +1,5 @@
 import { Platform } from "react-native";
-import * as FileSystem from "expo-file-system";
+import * as FileSystem from "expo-file-system/legacy";
 import type { CastMember } from "@/lib/futureself";
 import type { VoicemailContext } from "@/lib/voicemail-milestones";
 import {

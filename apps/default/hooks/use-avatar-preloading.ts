@@ -16,15 +16,13 @@ export function useAvatarPreloading() {
 
     // Preload all avatar images into the cache
     const preloadPromises = avatars
-      .filter((avatar) => avatar.url)
-      .map((avatar) => {
-        return Image.prefetch(avatar.url!);
-      });
+      .filter((avatar: { url: string | null }) => avatar.url)
+      .map((avatar: { url: string | null }) => Image.prefetch(avatar.url!));
 
     // Wait for all preloads to complete (but don't block the UI)
     Promise.allSettled(preloadPromises).then((results) => {
-      const successful = results.filter((r) => r.status === "fulfilled").length;
-      const failed = results.filter((r) => r.status === "rejected").length;
+      const successful = results.filter((r: PromiseSettledResult<boolean>) => r.status === "fulfilled").length;
+      const failed = results.filter((r: PromiseSettledResult<boolean>) => r.status === "rejected").length;
       
       if (failed > 0) {
         console.warn(`Avatar preloading: ${successful} succeeded, ${failed} failed`);

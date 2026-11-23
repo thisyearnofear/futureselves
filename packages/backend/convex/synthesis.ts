@@ -1,6 +1,7 @@
 import { v } from "convex/values";
 import { action, mutation, query } from "./_generated/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
+import { api } from "./_generated/api";
 import { generateWithAI } from "./ai";
 
 export const getSyntheses = query({
@@ -88,7 +89,7 @@ Provide exactly 2 to 3 actionItems. Do not wrap the JSON in markdown code blocks
         throw new Error("Invalid schema from AI");
       }
 
-      await ctx.runMutation((await import("./synthesis")).saveSynthesis, {
+      await ctx.runMutation(api.synthesis.saveSynthesis, {
         weekStartDateKey: args.weekStartDateKey,
         summary: result.summary,
         actionItems: result.actionItems,

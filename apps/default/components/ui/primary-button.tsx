@@ -1,4 +1,14 @@
-import { Platform, Pressable, StyleSheet, StyleProp, Text, TextStyle, View, ViewStyle } from "react-native";
+import {
+  Animated,
+  Platform,
+  Pressable,
+  StyleSheet,
+  StyleProp,
+  Text,
+  TextStyle,
+  View,
+  ViewStyle,
+} from "react-native";
 import {
   Easing,
   useAnimatedStyle,

@@ -144,12 +144,11 @@ export const getDrillHistory = authQuery({
   ),
   handler: async (ctx, args) => {
     const limit = args.limit ?? 50;
-    let q = ctx.db
+    const sessions = await ctx.db
       .query("drillSessions")
-      .withIndex("by_userId_and_createdAt", (q) =>
-        q.eq("userId", ctx.user._id),
-      );
-    const sessions = await q.order("desc").take(limit);
+      .withIndex("by_userId_and_createdAt", (q) => q.eq("userId", ctx.user._id))
+      .order("desc")
+      .take(limit);
     return sessions
       .filter((s) => (args.drillType ? s.drillType === args.drillType : true))
       .map((s) => ({
@@ -241,10 +240,16 @@ export const recomputeTrajectory = authMutation({
       .withIndex("by_userId_and_drillType", (q) =>
         q.eq("userId", ctx.user._id).eq("drillType", args.drillType),
       )
-      .filter((s) => s.completedAt !== undefined && s.resultValue !== undefined)
       .collect();
 
-    const completed = sessions.sort((a, b) => a.startedAt - b.startedAt);
+    // Convex's `.filter((q) => ...)` receives a FilterBuilder, not the
+    // document — the old predicate read `s.completedAt` off it, which silently
+    // never filtered (and could not type-check once the schema was real).
+    // Filtering in JS keeps the predicate honest; the index already bounds the
+    // read to one drill type for this user.
+    const completed = sessions
+      .filter((s) => s.completedAt !== undefined && s.resultValue !== undefined)
+      .sort((a, b) => a.startedAt - b.startedAt);
     if (completed.length === 0) return;
 
     const firstValue = completed[0]!.resultValue!;

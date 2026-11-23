@@ -278,10 +278,8 @@ work:
    it). The browsable-memory gap is closed (pass 8).
 3. **Presence** — Finch's lesson is that widgets, not notifications, are the
    retention engine. Out of scope for the web submission.
-4. **The pre-existing Convex typing** — one root cause (`query()` resolving to
-   `GenericDataModel`) accounts for essentially every error in
-   `tsc --noEmit`, and it costs a validator per new function in `returns:`
-   omissions. Fixing it is a contained task that unblocks `returns:` everywhere.
+4. **The pre-existing Convex typing** — done: 153 → 0 errors, eight live bugs
+   found and fixed. See `docs/typecheck.md`.
 
 ## Verification — pass 5
 

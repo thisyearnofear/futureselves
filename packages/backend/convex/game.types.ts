@@ -162,6 +162,14 @@ export const stateSignalsReturnValidator = v.object({
   ),
 });
 
+export const synthesisReturnValidator = v.object({
+  id: v.id("syntheses"),
+  weekStartDateKey: v.string(),
+  summary: v.string(),
+  actionItems: v.array(v.string()),
+  createdAt: v.number(),
+});
+
 export const stateReturnValidator = v.object({
   persona: v.union(personaReturnValidator, v.null()),
   todayCheckIn: v.union(checkInReturnValidator, v.null()),
@@ -194,6 +202,11 @@ export const stateReturnValidator = v.object({
     }),
     v.null(),
   ),
+  // Declared because `getState` returns it and the home screen renders it
+  // (`SynthesisPanel`). It was missing from this validator, which means the
+  // weekly synthesis could never survive validation — a live bug that only the
+  // restored Convex typing could surface.
+  currentSynthesis: v.union(synthesisReturnValidator, v.null()),
   yesterdayAccountability: v.union(
     v.object({
       actionPrompt: v.string(),

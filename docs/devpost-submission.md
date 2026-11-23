@@ -120,7 +120,10 @@ fully-on-device build.
    premium TTS moved off a retired preview model.
 6. `docs/firebase-hybrid-ai.md` — the verified rules analysis, platform scope
    decision, and plan this submission followed.
-7. The craft passes that carry the design score: the letter as one typography
+7. The type-safety restoration: 153 → 0 errors, with eight latent bugs fixed
+   (`docs/typecheck.md`) — including two that would have broken the tier story
+   the video tells.
+8. The craft passes that carry the design score: the letter as one typography
    (`components/letter.tsx`), the arrival reveal rebuilt to be readable in
    ~1.1s instead of 12.6s, the wait line that names the inference lane, the
    waveform scrubber, and the rule set in `docs/design.md` they were held to.
@@ -148,6 +151,14 @@ Commits are in the repo history; `git log --since=2026-11-11` is the receipt.
 - **Chrome's model download is invisible to the SDK.** The first on-device
   request can block for minutes. Pre-warming and announcing it was the
   difference between "on-device AI" and "the app is broken."
+- **The backend had 153 TypeScript errors, and they were hiding bugs.** Two root
+  causes — an `...(authTables as any)` spread that collapsed the schema's data
+  model, and a duplicate `convex` install — meant `ctx.db` was untyped
+  everywhere. Fixing them took the count to zero and surfaced eight real
+  defects, two of them in this submission's own path: `getState` returned a
+  field its validator didn't declare, and the entitlement fields
+  (`tier`, `voicemailCredits`) never reached the client at all, so the premium
+  gate compared `undefined`. The write-up is `docs/typecheck.md`.
 
 ## What's next
 

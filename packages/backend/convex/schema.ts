@@ -15,7 +15,7 @@ import {
 } from "./validators";
 
 export default defineSchema({
-  ...(authTables as any),
+  ...authTables,
   personas: defineTable({
     userId: v.id("users"),
     name: v.string(),

@@ -89,8 +89,8 @@ export function FutureselfSettingsSheet({
     if (!avatars) return new Set<CastMember>();
     return new Set(
       avatars
-        .filter((a) => a.tier === "personalized")
-        .map((a) => a.castMember),
+        .filter((a: { tier: string }) => a.tier === "personalized")
+        .map((a: { castMember: CastMember }) => a.castMember),
     );
   }, [avatars]);
 

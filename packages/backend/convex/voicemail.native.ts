@@ -4,6 +4,7 @@
  */
 
 import { v } from "convex/values";
+import { api, internal } from "./_generated/api";
 import { authAction } from "./functions";
 import { getAIProvider } from "./ai";
 import { buildVoicemailContext, canGenerateVoicemail } from "./voicemail.milestones";
@@ -15,22 +16,36 @@ import { getCastDirection } from "./cast";
  * Generate a free-tier voicemail from accumulated ritual data.
  * No image/video — text + audio only.
  */
+/** Result shape for the free-tier path (no Melius assets). */
+export interface NativeVoicemailResult {
+  emotionalCore: string;
+  transcript: string;
+  audioUrl?: string;
+  contextSource: "milestone";
+  castMember: CastMember;
+  streakAtGeneration: number;
+  generationTier: "free";
+  critique?: string;
+}
+
 export const generateNativeVoicemail = authAction({
   args: {
     castMember: v.optional(v.string()),
   },
-  handler: async (ctx, args) => {
-    // 1. Fetch persona and check credits
-    // @ts-expect-error - game property is generated dynamically by Convex
-    const persona = await ctx.runQuery((await import("./_generated/api")).api.game.getState);
-
-    if (!persona) {
-      throw new Error("No persona found. Complete onboarding first.");
-    }
+  // Annotated for the same reason as the premium action: this handler calls
+  // back into `api.voicemail.*`, which is this module.
+  handler: async (ctx, args): Promise<NativeVoicemailResult> => {
+    // 1. Fetch the fields the gate needs. `getState` never carried
+    // `tier`/`voicemailCredits`, so this check was reading `undefined` for both
+    // (see the note on `getPremiumVoicemailContext`).
+    const context = await ctx.runQuery(
+      internal.voicemail.getPremiumVoicemailContext,
+      {},
+    );
 
     const canGenerate = canGenerateVoicemail(
-      persona.persona?.voicemailCredits,
-      persona.persona?.tier,
+      context.voicemailCredits ?? undefined,
+      context.tier ?? undefined,
       "free",
     );
 
@@ -40,21 +55,21 @@ export const generateNativeVoicemail = authAction({
       );
     }
 
-    // 2. Get recent check-ins and choices for context
-    const recentCheckIns = persona.recentCheckIns ?? [];
-    const recentChoices = persona.recentChoices ?? [];
+    // 2. Recent check-ins and choices for context
+    const recentCheckIns = context.recentCheckIns;
+    const recentChoices = context.recentChoices;
 
     const contextSummary = buildVoicemailContext({
       persona: {
-        name: persona.persona.name,
-        currentChapter: persona.persona.currentChapter,
-        primaryArc: persona.persona.primaryArc,
-        miraculousYear: persona.persona.miraculousYear,
-        avoiding: persona.persona.avoiding,
-        afraidWontHappen: persona.persona.afraidWontHappen,
-        draining: persona.persona.draining,
-        streak: persona.persona.streak,
-        timelineDivergenceScore: persona.persona.timelineDivergenceScore,
+        name: context.persona.name,
+        currentChapter: context.persona.currentChapter,
+        primaryArc: context.persona.primaryArc,
+        miraculousYear: context.persona.miraculousYear,
+        avoiding: context.persona.avoiding,
+        afraidWontHappen: context.persona.afraidWontHappen,
+        draining: context.persona.draining,
+        streak: context.persona.streak,
+        timelineDivergenceScore: context.persona.timelineDivergenceScore,
       },
       recentCheckIns,
       recentChoices,
@@ -144,7 +159,7 @@ Script: ${transcript}`,
       console.log("[Voicemail:Native] Synthesizing audio...");
       const voiceId = resolveTransmissionVoiceId(
         selectedCast,
-        persona.persona.selectedVoiceId,
+        context.persona.selectedVoiceId,
       );
       const settings =
         castMemberVoiceSettings[selectedCast] ?? defaultVoiceSettings;
@@ -184,19 +199,18 @@ Script: ${transcript}`,
     }
 
     // 6. Save voicemail and deduct credit
-    const result = {
+    const result: NativeVoicemailResult = {
       emotionalCore,
       transcript,
       audioUrl,
       contextSource: "milestone" as const,
       castMember: selectedCast,
-      streakAtGeneration: persona.persona.streak,
+      streakAtGeneration: context.persona.streak,
       generationTier: "free" as const,
       critique: critique.includes("PASSED") ? undefined : critique,
     };
 
-    // @ts-expect-error - voicemail property is generated dynamically by Convex
-    await ctx.runMutation((await import("./_generated/api")).api.voicemail.saveVoicemail, {
+    await ctx.runMutation(api.voicemail.saveVoicemail, {
       ...result,
       situation: undefined,
       meliusProjectId: undefined,
@@ -204,7 +218,6 @@ Script: ${transcript}`,
     });
 
     // Deduct credit
-    // @ts-expect-error - voicemail property is generated dynamically by Convex
     await ctx.runMutation((await import("./_generated/api")).api.voicemail.deductVoicemailCredit, {});
 
     return result;

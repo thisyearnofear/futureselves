@@ -1,4 +1,4 @@
-import { v } from "convex/values";
+import { v, type Infer } from "convex/values";
 import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { authAction, authMutation, authQuery } from "./functions";
@@ -483,7 +483,9 @@ export const getState = authQuery({
     dateKey: v.string(),
   },
   returns: stateReturnValidator,
-  handler: async (ctx, args) => {
+  // Annotated to break self-referential inference: the handler calls helpers
+  // that take the same state shape, and unannotated it collapses to `any`.
+  handler: async (ctx, args): Promise<Infer<typeof stateReturnValidator>> => {
     const personaDoc = await ctx.db
       .query("personas")
       .withIndex("by_userId", (q) => q.eq("userId", ctx.user._id))
@@ -702,7 +704,7 @@ export const beginTransmissionGenerationLocal = authMutation({
     castMember: castMemberValidator,
   },
   returns: v.id("transmissions"),
-  handler: async (ctx, args) => {
+  handler: async (ctx, args): Promise<Id<"transmissions">> => {
     return await ctx.runMutation(internal.game.beginTransmissionGeneration, {
       userId: ctx.user._id,
       dateKey: args.dateKey,

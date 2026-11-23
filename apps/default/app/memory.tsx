@@ -7,11 +7,7 @@ import { useQuery } from "convex/react";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { api } from "@/convex/_generated/api";
-import {
-  formatCastMember,
-  getLocalDateKey,
-  type MemoryLedger,
-} from "@/lib/futureself";
+import { formatCastMember, getLocalDateKey } from "@/lib/futureself";
 import { BottomNav } from "@/components/bottom-nav";
 import { TYPE } from "@/lib/design-tokens";
 
@@ -37,12 +33,7 @@ import { TYPE } from "@/lib/design-tokens";
 export default function MemoryScreen() {
   const router = useRouter();
   const [dateKey] = useState(() => getLocalDateKey());
-  // Cast once: the query's inferred type collapses to `any` in this repo's
-  // (pre-existing) Convex typing, and the shape is declared in
-  // `lib/futureself.ts` with a mirror warning against the backend validator.
-  const ledger = useQuery(api.memory.getMemoryLedger, {}) as
-    | MemoryLedger
-    | undefined;
+  const ledger = useQuery(api.memory.getMemoryLedger, {});
   // Kept for parity with the home screen's date-keyed queries; this screen
   // reads history rather than today, so it does not depend on the value.
   void dateKey;

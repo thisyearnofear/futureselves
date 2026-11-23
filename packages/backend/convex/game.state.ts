@@ -13,6 +13,7 @@ import type { Choice } from "../../domain/src";
 export function buildEmptyState() {
   return {
     persona: null,
+    currentSynthesis: null,
     todayCheckIn: null,
     todayTransmission: null,
     recentTransmissions: [],
@@ -54,6 +55,13 @@ export function buildStateReturn(params: {
     didItCount: number;
     landedCount: number;
   } | null;
+  currentSynthesis?: {
+    id: Id<"syntheses">;
+    weekStartDateKey: string;
+    summary: string;
+    actionItems: string[];
+    createdAt: number;
+  } | null;
 }) {
   const enhancedRecentTransmissions = enrichTransmissionsWithContinuity(
     params.recentTransmissions,
@@ -86,6 +94,7 @@ export function buildStateReturn(params: {
       castMember: thread.castMember,
     })),
     reactionStreaks: params.reactionStreaks,
+    currentSynthesis: params.currentSynthesis ?? null,
     yesterdayAccountability,
     systemSignals: buildStateSignals({
       persona: params.persona,

@@ -36,6 +36,7 @@ import {
   arcValues,
   firstVoiceCastMembers,
   firstVoiceLabels,
+  type FirstVoiceCastMember,
 } from "@/lib/futureself";
 
 const bgAudio = require("@/assets/audio/spacious-hum.mp3");
@@ -399,9 +400,15 @@ export function OnboardingFlow({ onCompleted }: OnboardingFlowProps) {
 
 // ── Voice picker: morphing avatar crossfade between the 3 first voices ──
 
+/**
+ * The picker only offers the three first voices, so its props are the narrow
+ * `FirstVoiceCastMember` — the same type `OnboardingDraft.firstVoice` holds. They
+ * disagreed (one `string`, one the narrow union) for as long as the picker was
+ * untyped, which meant an out-of-list voice could be written into the draft.
+ */
 interface VoicePickerProps {
-  selected: string;
-  onSelect: (voice: string) => void;
+  selected: FirstVoiceCastMember;
+  onSelect: (voice: FirstVoiceCastMember) => void;
 }
 
 function VoicePicker({ selected, onSelect }: VoicePickerProps) {

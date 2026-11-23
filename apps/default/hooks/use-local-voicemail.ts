@@ -24,9 +24,7 @@ export function useLocalVoicemail(llmModelId?: string, ttsModelId?: string): Use
   const [step, setStep] = useState(0);
 
   const dateKey = getLocalDateKey();
-  // @ts-expect-error - voicemail property is generated dynamically by Convex
   const status = useQuery(api.voicemail.getVoicemailStatus);
-  // @ts-expect-error - game property is generated dynamically by Convex
   const gameState = useQuery(api.game.getState, { dateKey });
 
   const { complete } = useQVACChat(llmModelId);
