@@ -58,7 +58,10 @@ yarn-error.*
 # Lock files
 *.lockb
 *.lock
-package-lock.json
+# package-lock.json IS committed: Vercel installs with `npm install --force` and
+# does NOT run `npx convex codegen`, so without a lockfile every deploy resolved
+# fresh and picked a mismatched expo/expo-asset pair (2026-11-24: build failed on
+# `Unable to resolve module expo/internal/bundle-origin`).
 
 # Demo media (video files are large; docs stay tracked)
 demo/qvac-video/*.mp4
