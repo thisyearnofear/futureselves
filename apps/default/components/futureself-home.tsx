@@ -505,7 +505,7 @@ export function FutureselfHome({
       from: persona?.name,
       streak: currentStreak,
     });
-    const shareText = `I've kept my Future Selves ritual going for ${currentStreak} days straight. 🔮\n\n${signalLink}`;
+    const shareText = `${currentStreak} days on the line. The line remembers all of it.\n\n${signalLink}`;
     if (Platform.OS === "web" && typeof navigator !== "undefined" && navigator.share) {
       try {
         await navigator.share({ title: "Future Selves Streak", text: shareText });
@@ -527,7 +527,7 @@ export function FutureselfHome({
       from: persona?.name,
       streak: persona?.streak,
     });
-    const shareText = `A new voice just arrived on my Future Selves line: ${voiceLabel}. ✨\n\n${signalLink}`;
+    const shareText = `A new voice arrived on the line: ${voiceLabel}.\n\n${signalLink}`;
     if (Platform.OS === "web" && typeof navigator !== "undefined" && navigator.share) {
       try { await navigator.share({ title: "Future Selves — New Voice", text: shareText }); } catch { /* cancelled */ }
     } else if (Platform.OS === "web") {
@@ -582,7 +582,7 @@ export function FutureselfHome({
         caught instanceof Error
           ? caught.message
           : "Could not save your ritual settings just now.";
-      Alert.alert("Could not save settings", message);
+      setError(message);
     } finally {
       setIsSavingSettings(false);
     }
@@ -636,7 +636,7 @@ export function FutureselfHome({
         caught instanceof Error
           ? caught.message
           : "Could not save your profile just now.";
-      Alert.alert("Could not save profile", message);
+      setError(message);
     } finally {
       setIsSavingProfile(false);
     }
@@ -811,7 +811,7 @@ export function FutureselfHome({
         caught instanceof Error
           ? caught.message
           : "Could not save your note back just now.";
-      Alert.alert("Could not save response", message);
+      setError(message);
     } finally {
       setIsSavingResponse(false);
     }
@@ -985,7 +985,6 @@ export function FutureselfHome({
         keyboardShouldPersistTaps="handled"
       >
         <HeroSection
-          divergenceLabel={persona ? getDivergenceLabel(persona.timelineDivergenceScore) : "steady"}
           divergenceScore={persona?.timelineDivergenceScore ?? 0}
           forcedCastMember={forcedCastMember}
           isDebugMode={isDebugMode}
@@ -994,7 +993,6 @@ export function FutureselfHome({
           onOpenVoicemail={() => router.push("/voicemail" as any)}
           showVoicemail={!firebaseMode}
           persona={persona}
-          shouldShowSystemDepth={shouldShowSystemDepth}
         />
 
         {/*
@@ -1082,6 +1080,24 @@ export function FutureselfHome({
           query means the close survives a reload instead of the page quietly
           asking the user to answer the same question again.
         */}
+        {/*
+          Nudges live above the close: they are acts still on the day, so they
+          render while the day is open — never beneath the last line, which
+          belongs to the voice (docs/convergence-plan.md Phase 3).
+        */}
+        {shouldShowRefinementPrompt ? (
+          <RitualRefinementPrompt onOpenSettings={() => setShowSettings(true)} />
+        ) : null}
+
+        {shouldShowProfilePrompt ? (
+          <RitualRefinementPrompt
+            body="A few extra details make later transmissions feel more grounded. Add what's draining you, the future you almost don't let yourself want, plus one date worth remembering."
+            buttonLabel="Complete your profile"
+            onOpenSettings={() => setShowProfileSheet(true)}
+            title="Ready to deepen the line?"
+          />
+        ) : null}
+
         {state.todayTransmission && (state.todayChoice ?? null) ? (
           <DayClose
             keptNote={state.todayTransmission.response?.replyNote ?? null}
@@ -1094,19 +1110,6 @@ export function FutureselfHome({
                 replyNote: note,
               })
             }
-          />
-        ) : null}
-
-        {shouldShowRefinementPrompt ? (
-          <RitualRefinementPrompt onOpenSettings={() => setShowSettings(true)} />
-        ) : null}
-
-        {shouldShowProfilePrompt ? (
-          <RitualRefinementPrompt
-            body="A few extra details make later transmissions feel more grounded. Add what's draining you, the future you almost don't let yourself want, plus one date worth remembering."
-            buttonLabel="Complete your profile"
-            onOpenSettings={() => setShowProfileSheet(true)}
-            title="Ready to deepen the line?"
           />
         ) : null}
 
@@ -1185,14 +1188,6 @@ export function FutureselfHome({
     </View>
   );
 }
-
-function getDivergenceLabel(score: number): string {
-  if (score >= 5) return "shadow close";
-  if (score >= 3) return "flickering";
-  if (score >= 1) return "slight drift";
-  return "steady line";
-}
-
 
 /**
  * Build the LLM generation context for the local QVAC path.

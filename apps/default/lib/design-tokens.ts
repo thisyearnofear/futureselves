@@ -63,8 +63,10 @@ export const EASE = {
 
 // ─── Press feedback scale ────────────────────────────────────────────────────
 
-/** The scale to apply on press for any pressable element. */
-export const PRESS_SCALE = 0.97;
+/** The scale to apply on press for any pressable element.
+ *  design.md § Sound and weight: "a pressed choice compresses to 0.98" —
+ *  weight is 2%, and opacity does not change (a fading button reads as disabled). */
+export const PRESS_SCALE = 0.98;
 
 // ─── Colors (shared across all surfaces) ─────────────────────────────────────
 
@@ -128,6 +130,21 @@ export const HAIRLINE = "rgba(255,255,255,0.06)";
 /** Gradient stops for the primary button border (the one special material). */
 export const PRIMARY_GRADIENT = ["#F7D38B", "#E8B85C", "#F7D38B"] as const;
 
+/**
+ * The timeline's band ramp, indexed by divergence score 0–6: steady gold →
+ * drift → flicker → shadow violet. One copy lives here; every surface that
+ * tints by the line's state reads from it (docs/convergence-plan.md Phase 5).
+ */
+export const DIVERGENCE_BAND_COLORS = [
+  "#F7D38B", // 0 — steady
+  "#F7D38B", // 1 — steady
+  "#E8C87A", // 2 — slight drift
+  "#D4A017", // 3 — flickering
+  "#B8860B", // 4 — flickering
+  "#7850A0", // 5 — shadow close
+  "#5A3A7A", // 6 — shadow
+] as const;
+
 // ─── Colors (shared across all surfaces) ─────────────────────────────────────
 
 export const COLORS = {
@@ -151,4 +168,16 @@ export const COLORS = {
   goldBorder: "rgba(247,211,139,0.2)",
   /** Gold background tint. */
   goldTint: "rgba(247,211,139,0.08)",
+  /** Ink — text set on gold surfaces (the primary button's label color). */
+  ink: "#101320",
+  /** Faintest white fill — input wells, quiet secondaries. */
+  mistSoft: "rgba(255,255,255,0.05)",
+  /** White fill — selectable quiet surfaces. */
+  mist: "rgba(255,255,255,0.08)",
+  /** White hairline — input borders only, stronger than HAIRLINE. */
+  mistLine: "rgba(255,255,255,0.12)",
+  /** Strongest white tint: swipe-progress fill over dark surfaces. */
+  mistStrong: "rgba(255,255,255,0.25)",
+  /** Modal scrim behind sheets and dialogs. */
+  scrim: "rgba(0,0,0,0.5)",
 } as const;

@@ -14,6 +14,7 @@
  * Usage: node scripts/verify-submission-readiness.mjs
  */
 
+import { execSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -122,6 +123,20 @@ check("Web on-device readiness probes the Prompt API", false, () => {
     detail: probes
       ? "probes availability + reports download progress"
       : "web readiness is still hardcoded",
+  };
+});
+
+// ── Design register census (see docs/convergence-plan.md) ────────────────────
+
+check("Design register violations (repo census)", false, () => {
+  const out = execSync("node scripts/verify-design-register.mjs --count", {
+    cwd: root,
+    encoding: "utf8",
+  }).trim();
+  const n = Number.parseInt(out, 10);
+  return {
+    ok: n === 0,
+    detail: `${n} violation(s) remaining — npm run verify:design for the census`,
   };
 });
 

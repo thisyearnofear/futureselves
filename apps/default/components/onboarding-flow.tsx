@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  ActivityIndicator,
   BackHandler,
   Keyboard,
   KeyboardAvoidingView,
@@ -15,15 +14,14 @@ import * as Haptics from "expo-haptics";
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { useAudioPlayer } from "expo-audio";
+import { useRouter } from "expo-router";
 import Animated, {
-  FadeInUp,
   SlideInRight,
   SlideOutLeft,
   LinearTransition,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
-  withSequence,
   Easing,
   interpolate,
   Extrapolation,
@@ -38,6 +36,15 @@ import {
   firstVoiceLabels,
   type FirstVoiceCastMember,
 } from "@/lib/futureself";
+import { getLetterShape, LetterBody } from "@/components/letter";
+import { PrimaryButton } from "@/components/ui/primary-button";
+import {
+  COLORS,
+  FONT_SIZE,
+  LETTER_SPACING,
+  PRESS_SCALE,
+  TYPE,
+} from "@/lib/design-tokens";
 
 const bgAudio = require("@/assets/audio/spacious-hum.mp3");
 
@@ -89,13 +96,14 @@ const chapterNudges = {
   ],
 };
 
-// ── Step definitions: each step is one field, one screen ──
+// ── Step definitions: each step is one field, one screen — except the
+// interleaf, which is the product arriving early (ux-direction.md Pass 9). ──
 interface Step {
   id: string;
   title: string;
   subtitle: string;
   field?: keyof OnboardingDraft;
-  type: "text" | "tap" | "voice";
+  type: "text" | "tap" | "voice" | "letter";
   placeholder?: string;
   multiline?: boolean;
   suggestions?: string[];
@@ -118,10 +126,18 @@ const STEPS: Step[] = [
     type: "text",
     placeholder: "City",
   },
+  // The interleaf: once the line has a name and a city, a letter arrives
+  // through them. Everything after this reads as an answer to it.
+  {
+    id: "interleaf",
+    title: "",
+    subtitle: "",
+    type: "letter",
+  },
   {
     id: "chapter",
     title: "What scene are you living through?",
-    subtitle: "Tap one, or write your own.",
+    subtitle: "The voice asked. Answer it, or write your own.",
     field: "currentChapter",
     type: "tap",
     multiline: true,
@@ -131,13 +147,13 @@ const STEPS: Step[] = [
   {
     id: "arc",
     title: "What's the gravitational pull?",
-    subtitle: "The direction that matters most right now.",
+    subtitle: "What the letter should bend toward.",
     type: "tap",
   },
   {
     id: "miraculous",
     title: "If a year from now worked, what would be different?",
-    subtitle: "Tap one, or write your own.",
+    subtitle: "The sentence your future would be proud to say.",
     field: "miraculousYear",
     type: "tap",
     multiline: true,
@@ -147,7 +163,7 @@ const STEPS: Step[] = [
   {
     id: "avoiding",
     title: "What door are you not opening?",
-    subtitle: "Name it gently.",
+    subtitle: "Name it gently — it stays on your own line.",
     field: "avoiding",
     type: "tap",
     multiline: true,
@@ -157,7 +173,7 @@ const STEPS: Step[] = [
   {
     id: "voice",
     title: "Choose your first voice.",
-    subtitle: "Start simple. Refine after your first transmission.",
+    subtitle: "Who should hold this line first.",
     type: "voice",
   },
 ];
@@ -168,18 +184,38 @@ interface OnboardingFlowProps {
 
 export function OnboardingFlow({ onCompleted }: OnboardingFlowProps) {
   const completeOnboarding = useMutation(api.game.completeOnboarding);
+  const router = useRouter();
   const [stepIndex, setStepIndex] = useState(0);
   const [draft, setDraft] = useState<OnboardingDraft>(initialDraft);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Background atmospheric audio
+  // Background atmospheric audio. design.md § Sound and weight: "web arms on
+  // the first gesture" — browsers refuse audio before interaction, so the hum
+  // starts on the first Continue press rather than pretending to play on
+  // mount. Native may start immediately.
   const player = useAudioPlayer(bgAudio);
-  useEffect(() => {
-    player.loop = true;
-    player.play();
-    return () => player.pause();
+  const audioArmed = useRef(false);
+  const armAudio = useCallback(() => {
+    if (audioArmed.current) return;
+    audioArmed.current = true;
+    try {
+      player.loop = true;
+      player.play();
+    } catch {
+      // Decoration only — silence is a valid outcome.
+    }
   }, [player]);
+  useEffect(() => {
+    if (Platform.OS !== "web") armAudio();
+    return () => {
+      try {
+        player.pause();
+      } catch {
+        // noop
+      }
+    };
+  }, [armAudio, player]);
 
   const step = STEPS[stepIndex]!;
   const isLast = stepIndex === STEPS.length - 1;
@@ -219,8 +255,8 @@ export function OnboardingFlow({ onCompleted }: OnboardingFlowProps) {
       setError("One more line before you turn the page.");
       return;
     }
+    armAudio(); // first real gesture — the web may now play the hum
     Keyboard.dismiss();
-    if (Platform.OS !== "web") await Haptics.selectionAsync();
     if (stepIndex < STEPS.length - 1) {
       setStepIndex((c) => c + 1);
       return;
@@ -245,9 +281,16 @@ export function OnboardingFlow({ onCompleted }: OnboardingFlowProps) {
     }
   }
 
-  // ── Progress orb: morphs color as you advance ──
-  const orbColors = ["#F7D38B", "#F7D38B", "#E8C87A", "#D4A017", "#D4A017", "#B8860B", "#7850A0"];
-  const orbColor = orbColors[Math.min(stepIndex, orbColors.length - 1)]!;
+  // The interleaf — a short note through the name and city just given. It is
+  // scripted, not generated: onboarding must not fire an AI call mid-flow.
+  // Shape is derived like every letter (getLetterShape → whisper): a note,
+  // not a letter, so it shouldn't make you wait like one.
+  const interleafText = `${draft.name.trim() || "You"} — I found you in ${
+    draft.city.trim() || "your city"
+  }, and the line opened. I am a little further down the years than you. Before I tell you what they held, answer me this: what scene are you living through?`;
+  const interleafShape = getLetterShape(interleafText);
+
+  // ── Progress: a thin gold line, a fact — no counter. ──
   const progress = useSharedValue(stepIndex / (STEPS.length - 1));
   useEffect(() => {
     progress.value = withTiming(stepIndex / (STEPS.length - 1), { duration: 600, easing: Easing.out(Easing.quad) });
@@ -255,7 +298,7 @@ export function OnboardingFlow({ onCompleted }: OnboardingFlowProps) {
 
   const progressStyle = useAnimatedStyle(() => ({
     width: `${interpolate(progress.value, [0, 1], [12, 100], Extrapolation.CLAMP)}%`,
-    backgroundColor: orbColor,
+    backgroundColor: COLORS.gold,
   }));
 
   return (
@@ -263,12 +306,11 @@ export function OnboardingFlow({ onCompleted }: OnboardingFlowProps) {
       behavior={Platform.OS === "ios" ? "padding" : undefined}
       style={styles.root}
     >
-      {/* ── Progress bar (morphing orb) ── */}
+      {/* ── Progress: a thin line, nothing to count ── */}
       <View style={styles.progressRow}>
         <View style={styles.progressTrack}>
           <Animated.View style={[styles.progressFill, progressStyle]} />
         </View>
-        <Text style={styles.progressCount}>{stepIndex + 1} / {STEPS.length}</Text>
       </View>
 
       {/* ── Step content with sliding transition ── */}
@@ -280,14 +322,28 @@ export function OnboardingFlow({ onCompleted }: OnboardingFlowProps) {
           layout={Platform.OS === "web" ? undefined : LinearTransition.springify().damping(18)}
           style={styles.stepContainer}
         >
-          <Text style={styles.title}>{step.title}</Text>
-          <Text style={styles.subtitle}>{step.subtitle}</Text>
+          {step.type === "letter" ? (
+            /* Pass 9: the product arrives early — a real letter through the
+               name and city just given, in the letter's own object shape
+               (hairline → micro-label → the line). The questions that follow
+               read as answers to it. */
+            <View style={styles.interleaf}>
+              <View style={styles.interleafRule} />
+              <Text style={styles.interleafLabel}>a letter finds you</Text>
+              <LetterBody text={interleafText} shape={interleafShape} />
+            </View>
+          ) : (
+            <>
+              <Text style={styles.title}>{step.title}</Text>
+              <Text style={styles.subtitle}>{step.subtitle}</Text>
+            </>
+          )}
 
           {step.type === "text" && step.field ? (
             <TextInput
               style={styles.input}
               placeholder={step.placeholder}
-              placeholderTextColor="#6F7591"
+              placeholderTextColor={COLORS.subtle}
               value={draft[step.field] as string}
               onChangeText={(v) => updateDraft(step.field!, v)}
               autoFocus
@@ -297,32 +353,31 @@ export function OnboardingFlow({ onCompleted }: OnboardingFlowProps) {
           ) : null}
 
           {step.type === "tap" && step.id === "arc" ? (
-            <View style={styles.arcGrid}>
-              {arcValues.map((arc) => (
-                <Pressable
-                  key={arc}
-                  onPress={() => {
-                    updateDraft("primaryArc", arc);
-                    if (Platform.OS !== "web") void Haptics.selectionAsync();
-                  }}
-                  style={[styles.arcCard, draft.primaryArc === arc && styles.arcCardActive]}
-                >
-                  <Ionicons
-                    name={arc === "money" ? "cash-outline" : arc === "love" ? "heart-outline" : arc === "purpose" ? "compass-outline" : "fitness-outline"}
-                    size={22}
-                    color={draft.primaryArc === arc ? "#101320" : "#F7D38B"}
-                  />
-                  <Text style={[styles.arcLabel, draft.primaryArc === arc && styles.arcLabelActive]}>
-                    {arcLabels[arc]}
-                  </Text>
-                </Pressable>
-              ))}
+            <View style={styles.arcStack}>
+              {arcValues.map((arc) => {
+                const isSelected = draft.primaryArc === arc;
+                return (
+                  <Pressable
+                    key={arc}
+                    onPress={() => {
+                      updateDraft("primaryArc", arc);
+                      if (Platform.OS !== "web") void Haptics.selectionAsync();
+                    }}
+                    style={({ pressed }) => [styles.arcRow, pressed && styles.pressed]}
+                  >
+                    <View style={[styles.rowMark, isSelected && styles.rowMarkActive]} />
+                    <Text style={[styles.arcLabel, isSelected && styles.arcLabelActive]}>
+                      {arcLabels[arc]}
+                    </Text>
+                  </Pressable>
+                );
+              })}
             </View>
           ) : null}
 
           {step.type === "tap" && step.field && step.suggestions ? (
             <View style={styles.suggestionStack}>
-              {step.suggestions.map((sug, i) => {
+              {step.suggestions.map((sug) => {
                 const isSelected = draft[step.field!] === sug;
                 return (
                   <Pressable
@@ -332,11 +387,11 @@ export function OnboardingFlow({ onCompleted }: OnboardingFlowProps) {
                       if (Platform.OS !== "web") void Haptics.selectionAsync();
                     }}
                     style={({ pressed }) => [
-                      styles.suggestionCard,
-                      isSelected && styles.suggestionCardActive,
+                      styles.suggestionRow,
                       pressed && styles.pressed,
                     ]}
                   >
+                    <View style={[styles.rowMark, isSelected && styles.rowMarkActive]} />
                     <Text style={[styles.suggestionText, isSelected && styles.suggestionTextActive]}>
                       {sug}
                     </Text>
@@ -347,7 +402,7 @@ export function OnboardingFlow({ onCompleted }: OnboardingFlowProps) {
                 <TextInput
                   style={styles.ownInput}
                   placeholder="Or write your own…"
-                  placeholderTextColor="#6F7591"
+                  placeholderTextColor={COLORS.subtle}
                   value={(draft[step.field!] as string) || ""}
                   onChangeText={(v) => updateDraft(step.field!, v)}
                   multiline={step.multiline}
@@ -365,34 +420,54 @@ export function OnboardingFlow({ onCompleted }: OnboardingFlowProps) {
               }}
             />
           ) : null}
+
+          {step.id === "avoiding" ? (
+            /* The most intimate ask carries the trust language in-product —
+               the privacy posture exists as a screen (/privacy), not only in docs. */
+            <Pressable
+              onPress={() => router.push("/privacy" as never)}
+              style={styles.privacyRow}
+              accessibilityRole="link"
+            >
+              <Text style={styles.privacyText}>
+                What you write stays on your own line.{" "}
+                <Text style={styles.privacyLink}>How it is kept</Text>
+              </Text>
+            </Pressable>
+          ) : null}
         </Animated.View>
       </View>
 
       {error ? <Text style={styles.error}>{error}</Text> : null}
 
-      {/* ── Footer ── */}
+      {/* ── Footer: quiet steps back and forward; the last act gets the one
+          special material. ── */}
       <View style={styles.footerRow}>
         <Pressable
           disabled={!canGoBack}
           onPress={moveBack}
           style={({ pressed }) => [styles.backButton, !canGoBack && styles.backDisabled, pressed && styles.pressed]}
         >
-          <Ionicons name="chevron-back" size={18} color={canGoBack ? "#C5CCE6" : "#626A83"} />
+          <Ionicons name="chevron-back" size={18} color={canGoBack ? COLORS.muted : COLORS.subtle} />
           <Text style={[styles.backText, !canGoBack && styles.backTextDisabled]}>Back</Text>
         </Pressable>
-        <Pressable
-          disabled={isSubmitting}
-          onPress={moveNext}
-          style={({ pressed }) => [styles.nextButton, pressed && styles.pressed]}
-        >
-          {isSubmitting ? (
-            <ActivityIndicator color="#101320" />
-          ) : (
-            <Text style={styles.nextText}>
-              {isLast ? "Receive first transmission" : "Continue"}
-            </Text>
-          )}
-        </Pressable>
+        {isLast ? (
+          <PrimaryButton
+            label="Receive the first letter"
+            onPress={moveNext}
+            loading={isSubmitting}
+            style={styles.finalButton}
+          />
+        ) : (
+          <Pressable
+            disabled={isSubmitting}
+            onPress={moveNext}
+            style={({ pressed }) => [styles.nextButton, pressed && styles.pressed]}
+          >
+            <Text style={styles.nextText}>Continue</Text>
+            <Ionicons name="arrow-forward" size={16} color={COLORS.gold} />
+          </Pressable>
+        )}
       </View>
     </KeyboardAvoidingView>
   );
@@ -439,23 +514,23 @@ function VoicePicker({ selected, onSelect }: VoicePickerProps) {
         })}
       </View>
 
-      {/* Voice selection cards */}
-      <View style={styles.voiceGrid}>
-        {firstVoiceCastMembers.map((voice) => (
-          <Pressable
-            key={voice}
-            onPress={() => onSelect(voice)}
-            style={({ pressed }) => [
-              styles.voiceCard,
-              selected === voice && styles.voiceCardActive,
-              pressed && styles.pressed,
-            ]}
-          >
-            <Text style={[styles.voiceLabel, selected === voice && styles.voiceLabelActive]}>
-              {firstVoiceLabels[voice]}
-            </Text>
-          </Pressable>
-        ))}
+      {/* Voice selection — quiet rows, same mark as every other choice */}
+      <View style={styles.voiceStack}>
+        {firstVoiceCastMembers.map((voice) => {
+          const isSelected = selected === voice;
+          return (
+            <Pressable
+              key={voice}
+              onPress={() => onSelect(voice)}
+              style={({ pressed }) => [styles.voiceRow, pressed && styles.pressed]}
+            >
+              <View style={[styles.rowMark, isSelected && styles.rowMarkActive]} />
+              <Text style={[styles.voiceLabel, isSelected && styles.voiceLabelActive]}>
+                {firstVoiceLabels[voice]}
+              </Text>
+            </Pressable>
+          );
+        })}
       </View>
     </View>
   );
@@ -473,24 +548,17 @@ const styles = StyleSheet.create({
   progressRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
   },
   progressTrack: {
     flex: 1,
-    height: 4,
+    height: 2,
     borderRadius: 999,
-    backgroundColor: "rgba(255,255,255,0.08)",
+    backgroundColor: COLORS.mist,
     overflow: "hidden",
   },
   progressFill: {
     height: "100%",
     borderRadius: 999,
-  },
-  progressCount: {
-    color: "#8F96B4",
-    fontSize: 11,
-    fontWeight: "800",
-    fontVariant: ["tabular-nums"],
   },
   contentArea: {
     flex: 1,
@@ -500,20 +568,44 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 14,
   },
+  // Step titles are the voice's questions — the upright display serif, not a
+  // 900-weight system font (design.md § Type: serif is what a voice says).
   title: {
-    color: "#F8F0DE",
-    fontSize: 28,
-    fontWeight: "900",
-    letterSpacing: -1,
-    lineHeight: 34,
+    fontFamily: TYPE.serif,
+    color: COLORS.cream,
+    fontSize: TYPE.statement.fontSize,
+    lineHeight: TYPE.statement.lineHeight,
+    letterSpacing: LETTER_SPACING.display,
     textAlign: "center",
+    maxWidth: 480,
   },
   subtitle: {
-    color: "#AEB6D4",
-    fontSize: 14,
+    color: COLORS.muted,
+    fontSize: FONT_SIZE.caption,
     fontWeight: "600",
     textAlign: "center",
     marginBottom: 8,
+  },
+  // The interleaf: the letter's own object shape — 28px gold hairline, then a
+  // letterspaced micro-label, then the line. No box, no card.
+  interleaf: {
+    width: "100%",
+    maxWidth: 560,
+    alignItems: "flex-start",
+  },
+  interleafRule: {
+    width: 28,
+    height: 1,
+    backgroundColor: COLORS.goldBorder,
+    marginBottom: 14,
+  },
+  interleafLabel: {
+    color: COLORS.subtle,
+    fontSize: FONT_SIZE.eyebrow,
+    fontWeight: "700",
+    letterSpacing: LETTER_SPACING.eyebrow,
+    textTransform: "uppercase",
+    marginBottom: 20,
   },
   input: {
     width: "100%",
@@ -521,81 +613,78 @@ const styles = StyleSheet.create({
     minHeight: 52,
     borderRadius: 18,
     borderCurve: "continuous",
-    backgroundColor: "rgba(255,255,255,0.07)",
+    backgroundColor: COLORS.mist,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.11)",
-    color: "#F8F0DE",
+    borderColor: COLORS.mistLine,
+    color: COLORS.cream,
     fontSize: 16,
     paddingHorizontal: 16,
   },
-  arcGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 10,
+  // Choices are quiet rows: a short gold mark, then the words — never a
+  // bordered card, chip or pill (design.md § Composition, § Memory).
+  arcStack: {
+    width: "100%",
     maxWidth: 440,
-    justifyContent: "center",
+    gap: 4,
   },
-  arcCard: {
+  arcRow: {
+    flexDirection: "row",
     alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 18,
+    gap: 14,
     paddingVertical: 14,
-    borderRadius: 20,
-    borderCurve: "continuous",
-    backgroundColor: "rgba(255,255,255,0.06)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
   },
-  arcCardActive: {
-    backgroundColor: "rgba(247,211,139,0.18)",
-    borderColor: "rgba(247,211,139,0.45)",
+  rowMark: {
+    width: 28,
+    height: 1,
+    backgroundColor: COLORS.mistLine,
+  },
+  rowMarkActive: {
+    backgroundColor: COLORS.gold,
   },
   arcLabel: {
-    color: "#AEB6D4",
+    color: COLORS.muted,
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
+    letterSpacing: LETTER_SPACING.eyebrow * 0.5,
+    textTransform: "uppercase",
   },
   arcLabelActive: {
-    color: "#F7D38B",
+    color: COLORS.gold,
   },
   suggestionStack: {
     width: "100%",
     maxWidth: 440,
-    gap: 10,
+    gap: 4,
   },
-  suggestionCard: {
-    padding: 14,
-    borderRadius: 20,
-    borderCurve: "continuous",
-    backgroundColor: "rgba(247,211,139,0.08)",
-    borderWidth: 1,
-    borderColor: "rgba(247,211,139,0.14)",
+  suggestionRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+    paddingVertical: 12,
   },
-  suggestionCardActive: {
-    backgroundColor: "rgba(247,211,139,0.2)",
-    borderColor: "rgba(247,211,139,0.5)",
-  },
+  // Suggestions are candidate answers to the letter — the reader's own words
+  // — so they sit in the italic serif, as whisper lines (ux-direction § 9).
   suggestionText: {
-    color: "#D7DCEE",
-    fontSize: 14,
-    lineHeight: 20,
-    fontWeight: "600",
+    flex: 1,
+    fontFamily: TYPE.serifItalic,
+    color: COLORS.muted,
+    fontSize: 19,
+    lineHeight: 26,
   },
   suggestionTextActive: {
-    color: "#F7D38B",
-    fontWeight: "800",
+    color: COLORS.cream,
   },
   ownRow: {
-    marginTop: 4,
+    marginTop: 8,
   },
   ownInput: {
     minHeight: 48,
     borderRadius: 16,
     borderCurve: "continuous",
-    backgroundColor: "rgba(255,255,255,0.05)",
+    backgroundColor: COLORS.mistSoft,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
-    color: "#F8F0DE",
+    borderColor: COLORS.mistLine,
+    color: COLORS.cream,
     fontSize: 14,
     paddingHorizontal: 14,
     paddingVertical: 10,
@@ -622,80 +711,89 @@ const styles = StyleSheet.create({
     height: 160,
     borderRadius: 80,
   },
-  voiceGrid: {
+  voiceStack: {
+    width: "100%",
+    maxWidth: 440,
+    gap: 4,
+  },
+  voiceRow: {
     flexDirection: "row",
-    gap: 10,
-    flexWrap: "wrap",
-    justifyContent: "center",
-  },
-  voiceCard: {
-    paddingHorizontal: 18,
-    paddingVertical: 12,
-    borderRadius: 999,
-    backgroundColor: "rgba(255,255,255,0.06)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
-  },
-  voiceCardActive: {
-    backgroundColor: "rgba(247,211,139,0.18)",
-    borderColor: "rgba(247,211,139,0.45)",
+    alignItems: "center",
+    gap: 14,
+    paddingVertical: 14,
   },
   voiceLabel: {
-    color: "#AEB6D4",
+    color: COLORS.muted,
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
+    letterSpacing: LETTER_SPACING.eyebrow * 0.5,
+    textTransform: "uppercase",
   },
   voiceLabelActive: {
-    color: "#F7D38B",
+    color: COLORS.gold,
+  },
+  privacyRow: {
+    marginTop: 10,
+    paddingVertical: 6,
+  },
+  privacyText: {
+    color: COLORS.subtle,
+    fontSize: 12,
+    lineHeight: 18,
+    textAlign: "center",
+  },
+  privacyLink: {
+    color: COLORS.gold,
   },
   footerRow: {
     flexDirection: "row",
+    alignItems: "center",
     gap: 12,
     paddingBottom: 4,
   },
   backButton: {
-    width: 88,
     minHeight: 54,
     alignItems: "center",
     justifyContent: "center",
     flexDirection: "row",
     gap: 4,
-    borderRadius: 18,
-    borderCurve: "continuous",
-    backgroundColor: "rgba(255,255,255,0.08)",
+    paddingHorizontal: 8,
   },
   backDisabled: {
     opacity: 0.4,
   },
   backText: {
-    color: "#C5CCE6",
-    fontWeight: "900",
+    color: COLORS.muted,
+    fontSize: FONT_SIZE.body,
+    fontWeight: "700",
   },
   backTextDisabled: {
-    color: "#626A83",
+    color: COLORS.subtle,
   },
   nextButton: {
     flex: 1,
     minHeight: 54,
     alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 18,
-    borderCurve: "continuous",
-    backgroundColor: "#F7D38B",
+    justifyContent: "flex-end",
+    flexDirection: "row",
+    gap: 8,
+    paddingRight: 8,
   },
   nextText: {
-    color: "#101320",
+    color: COLORS.gold,
     fontSize: 16,
-    fontWeight: "900",
+    fontWeight: "700",
+  },
+  finalButton: {
+    flex: 1,
   },
   error: {
-    color: "#FF9A9A",
+    color: COLORS.error,
     fontSize: 13,
     textAlign: "center",
     paddingBottom: 4,
   },
   pressed: {
-    opacity: 0.78,
-    transform: [{ scale: 0.99 }],
+    transform: [{ scale: PRESS_SCALE }],
   },
 });

@@ -51,14 +51,29 @@ done <<EOF
 $staged_files
 EOF
 
+# Design-register ratchet: staged app files must satisfy the lintable rules in
+# docs/design.md (scripts/verify-design-register.mjs). A file that already has
+# violations must be cleaned to be committed — that is what keeps the register
+# from regressing mid-burn-down. Repo-wide census: npm run verify:design.
+if command -v node >/dev/null 2>&1 && [ -f scripts/verify-design-register.mjs ]; then
+  if ! node scripts/verify-design-register.mjs --staged; then
+    has_failures=1
+  fi
+fi
+
 if [ "$has_failures" -ne 0 ]; then
   cat >&2 <<'EOF'
-pre-commit: commit blocked to protect secrets.
+pre-commit: commit blocked.
 
-What to do:
+If the secrets scan failed above:
 - remove the secret from the staged file
 - move real values into an untracked `.env`
 - keep only placeholders in `.env.example`
+
+If the design-register check failed above:
+- clean the flagged lines in your staged files (rules: docs/design.md)
+- see the repo-wide census with `npm run verify:design`
+
 - restage with `git add ...` after cleaning
 EOF
   exit 1

@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { TYPE } from "@/lib/design-tokens";
+import { COLORS, HAIRLINE, TYPE } from "@/lib/design-tokens";
 
 export const styles = StyleSheet.create({
   content: {
@@ -15,7 +15,7 @@ export const styles = StyleSheet.create({
     backgroundColor: "rgba(14,17,34,0.84)",
     borderWidth: 1,
     borderColor: "rgba(247,211,139,0.2)",
-    boxShadow: "0 22px 64px rgba(0,0,0,0.32)",
+    boxShadow: "0 22px 64px " + COLORS.scrim,
     alignItems: "center",
     overflow: "hidden",
   },
@@ -55,7 +55,7 @@ export const styles = StyleSheet.create({
     marginTop: 16,
     paddingTop: 16,
     borderTopWidth: 1,
-    borderColor: "rgba(255,255,255,0.05)",
+    borderColor: COLORS.mistSoft,
   },
   synthesisSummary: {
     color: "#BFC6DE",
@@ -66,7 +66,7 @@ export const styles = StyleSheet.create({
   synthesisActionHeader: {
     color: "#F8F0DE",
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
     textTransform: "uppercase",
     letterSpacing: 1.2,
     marginBottom: 12,
@@ -96,7 +96,7 @@ export const styles = StyleSheet.create({
   synthesizeButtonText: {
     color: "#F7D38B",
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
   },
 
   northStarText: {
@@ -126,7 +126,7 @@ export const styles = StyleSheet.create({
   signalBadgeText: {
     color: "#F7D38B",
     fontSize: 11,
-    fontWeight: "900",
+    fontWeight: "700",
     letterSpacing: 1.4,
     textTransform: "uppercase",
   },
@@ -153,20 +153,20 @@ export const styles = StyleSheet.create({
     borderRadius: 999,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    backgroundColor: "rgba(255,255,255,0.07)",
+    backgroundColor: COLORS.mist,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
+    borderColor: COLORS.mist,
   },
   settingsEntryText: {
     color: "#F8F0DE",
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   heroTitle: {
+    fontFamily: TYPE.serif,
     color: "#F8F0DE",
     fontSize: 38,
     lineHeight: 41,
-    fontWeight: "900",
     letterSpacing: -1.45,
     textAlign: "center",
   },
@@ -192,7 +192,7 @@ export const styles = StyleSheet.create({
   demoLockText: {
     color: "#F7D38B",
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   heroStatsGrid: {
     flexDirection: "row",
@@ -204,9 +204,9 @@ export const styles = StyleSheet.create({
     padding: 14,
     borderRadius: 20,
     borderCurve: "continuous",
-    backgroundColor: "rgba(255,255,255,0.06)",
+    backgroundColor: HAIRLINE,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
+    borderColor: COLORS.mist,
   },
   heroStatLabelRow: {
     flexDirection: "row",
@@ -216,14 +216,14 @@ export const styles = StyleSheet.create({
   heroStatLabel: {
     color: "#AEB6D4",
     fontSize: 11,
-    fontWeight: "900",
+    fontWeight: "700",
     letterSpacing: 0.8,
     textTransform: "uppercase",
   },
   heroStatValue: {
     color: "#F8F0DE",
     fontSize: 18,
-    fontWeight: "900",
+    fontWeight: "700",
     letterSpacing: -0.3,
   },
   transmissionShell: {
@@ -305,15 +305,15 @@ export const styles = StyleSheet.create({
   transmissionArrivalEyebrow: {
     color: "#F7D38B",
     fontSize: 11,
-    fontWeight: "900",
+    fontWeight: "700",
     letterSpacing: 1,
     textTransform: "uppercase",
   },
   transmissionArrivalTitle: {
+    fontFamily: TYPE.serif,
     color: "#F8F0DE",
     fontSize: 28,
     lineHeight: 30,
-    fontWeight: "900",
     letterSpacing: -0.8,
     textAlign: "center",
   },
@@ -355,9 +355,9 @@ export const styles = StyleSheet.create({
     backgroundColor: "rgba(247,211,139,0.12)",
   },
   sectionTitle: {
+    fontFamily: TYPE.serif,
     color: "#F8F0DE",
     fontSize: 22,
-    fontWeight: "900",
     letterSpacing: -0.55,
     textAlign: "center",
   },
@@ -393,15 +393,16 @@ export const styles = StyleSheet.create({
     gap: 10,
   },
   wordInput: {
+    fontFamily: TYPE.serif,
     flex: 1,
     minHeight: 58,
     borderRadius: 20,
     borderCurve: "continuous",
-    backgroundColor: "rgba(255,255,255,0.08)",
+    backgroundColor: COLORS.mist,
     color: "#F8F0DE",
     paddingHorizontal: 17,
     fontSize: 22,
-    fontWeight: "900",
+    fontWeight: "700",
     textAlign: "center",
   },
   micButton: {
@@ -410,7 +411,7 @@ export const styles = StyleSheet.create({
     borderRadius: 29,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.08)",
+    backgroundColor: COLORS.mist,
     borderWidth: 1,
     borderColor: "rgba(247,211,139,0.3)",
   },
@@ -423,7 +424,7 @@ export const styles = StyleSheet.create({
     bottom: -18,
     color: "#FF6B6B",
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
     fontVariant: ["tabular-nums"],
   },
   noteInput: {
@@ -431,7 +432,7 @@ export const styles = StyleSheet.create({
     minHeight: 82,
     borderRadius: 20,
     borderCurve: "continuous",
-    backgroundColor: "rgba(255,255,255,0.06)",
+    backgroundColor: HAIRLINE,
     color: "#F8F0DE",
     padding: 15,
     fontSize: 15,
@@ -462,7 +463,7 @@ export const styles = StyleSheet.create({
   nudgeLabel: {
     color: "#8F96B4",
     fontSize: 12,
-    fontWeight: "900",
+    fontWeight: "700",
     letterSpacing: 0.4,
     textTransform: "uppercase",
     textAlign: "center",
@@ -477,9 +478,9 @@ export const styles = StyleSheet.create({
     borderRadius: 999,
     paddingHorizontal: 11,
     paddingVertical: 9,
-    backgroundColor: "rgba(255,255,255,0.07)",
+    backgroundColor: COLORS.mist,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
+    borderColor: COLORS.mist,
   },
   nudgeChipActive: {
     backgroundColor: "rgba(247,211,139,0.18)",
@@ -488,7 +489,7 @@ export const styles = StyleSheet.create({
   nudgeText: {
     color: "#AEB6D4",
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   nudgeTextActive: {
     color: "#F7D38B",
@@ -504,7 +505,7 @@ export const styles = StyleSheet.create({
   receiveText: {
     color: "#101320",
     fontSize: 16,
-    fontWeight: "900",
+    fontWeight: "700",
   },
   choiceCard: {
     gap: 14,
@@ -513,7 +514,7 @@ export const styles = StyleSheet.create({
     borderCurve: "continuous",
     backgroundColor: "rgba(14,17,34,0.72)",
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.1)",
+    borderColor: COLORS.mistLine,
     alignItems: "center",
   },
   choiceHeaderRow: {
@@ -567,9 +568,9 @@ export const styles = StyleSheet.create({
     padding: 12,
     borderRadius: 18,
     borderCurve: "continuous",
-    backgroundColor: "rgba(255,255,255,0.05)",
+    backgroundColor: COLORS.mistSoft,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
+    borderColor: COLORS.mist,
   },
   threadTargetChipActive: {
     backgroundColor: "rgba(247,211,139,0.14)",
@@ -578,7 +579,7 @@ export const styles = StyleSheet.create({
   threadTargetEyebrow: {
     color: "#8F96B4",
     fontSize: 10,
-    fontWeight: "900",
+    fontWeight: "700",
     letterSpacing: 0.8,
     textTransform: "uppercase",
     textAlign: "center",
@@ -590,7 +591,7 @@ export const styles = StyleSheet.create({
     color: "#D7DCEE",
     fontSize: 13,
     lineHeight: 18,
-    fontWeight: "800",
+    fontWeight: "700",
     textAlign: "center",
   },
   threadTargetTitleActive: {
@@ -618,7 +619,7 @@ export const styles = StyleSheet.create({
   choiceOutcomeTitle: {
     color: "#F8F0DE",
     fontSize: 15,
-    fontWeight: "900",
+    fontWeight: "700",
   },
   choiceOutcomeBody: {
     color: "#D8DDF0",
@@ -649,15 +650,15 @@ export const styles = StyleSheet.create({
   actionNudgeText: {
     color: "#F6DDA9",
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   choiceButton: {
     paddingHorizontal: 14,
     paddingVertical: 12,
     borderRadius: 999,
-    backgroundColor: "rgba(255,255,255,0.07)",
+    backgroundColor: COLORS.mist,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.09)",
+    borderColor: COLORS.mist,
   },
   choiceButtonActive: {
     backgroundColor: "rgba(247,211,139,0.18)",
@@ -680,12 +681,12 @@ export const styles = StyleSheet.create({
   },
   choiceText: {
     color: "#AEB6D4",
-    fontWeight: "800",
+    fontWeight: "700",
   },
   choiceTextHero: {
     color: "#F7D38B",
     fontSize: 16,
-    fontWeight: "900",
+    fontWeight: "700",
   },
   choiceTextActive: {
     color: "#F7D38B",
@@ -701,9 +702,9 @@ export const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 16,
     borderCurve: "continuous",
-    backgroundColor: "rgba(255,255,255,0.05)",
+    backgroundColor: COLORS.mistSoft,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.07)",
+    borderColor: COLORS.mist,
     alignItems: "center",
   },
   choiceButtonSecondaryActive: {
@@ -713,7 +714,7 @@ export const styles = StyleSheet.create({
   choiceTextSecondary: {
     color: "#8F96B4",
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   accountabilityBanner: {
     flexDirection: "row",
@@ -767,7 +768,7 @@ export const styles = StyleSheet.create({
   weeklyStatValue: {
     color: "#F7D38B",
     fontSize: 24,
-    fontWeight: "900",
+    fontWeight: "700",
     fontVariant: ["tabular-nums"],
   },
   weeklyStatLabel: {
@@ -787,9 +788,9 @@ export const styles = StyleSheet.create({
     padding: 18,
     borderRadius: 28,
     borderCurve: "continuous",
-    backgroundColor: "rgba(255,255,255,0.055)",
+    backgroundColor: COLORS.mistSoft,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
+    borderColor: COLORS.mist,
   },
   unlockHeader: {
     gap: 5,
@@ -823,7 +824,7 @@ export const styles = StyleSheet.create({
   nextUnlockTitle: {
     color: "#F8F0DE",
     fontSize: 15,
-    fontWeight: "900",
+    fontWeight: "700",
   },
   nextUnlockText: {
     color: "#D2D8EE",
@@ -833,16 +834,16 @@ export const styles = StyleSheet.create({
   nextUnlockMood: {
     color: "#F7D38B",
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   systemSignalsCard: {
     gap: 10,
     padding: 14,
     borderRadius: 20,
     borderCurve: "continuous",
-    backgroundColor: "rgba(255,255,255,0.045)",
+    backgroundColor: COLORS.mistSoft,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
+    borderColor: COLORS.mist,
   },
   systemSignalsCardWarning: {
     borderColor: "rgba(255,154,154,0.2)",
@@ -859,13 +860,13 @@ export const styles = StyleSheet.create({
     borderCurve: "continuous",
     backgroundColor: "rgba(14,17,34,0.42)",
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
+    borderColor: COLORS.mist,
   },
   systemSignalsEventTitle: {
     color: "#F8F0DE",
     fontSize: 14,
     lineHeight: 18,
-    fontWeight: "900",
+    fontWeight: "700",
   },
   systemSignalsEventBody: {
     color: "#D7DCEE",
@@ -876,7 +877,7 @@ export const styles = StyleSheet.create({
   systemSignalsTitle: {
     color: "#F8F0DE",
     fontSize: 15,
-    fontWeight: "900",
+    fontWeight: "700",
   },
   systemSignalsList: {
     gap: 10,
@@ -887,7 +888,7 @@ export const styles = StyleSheet.create({
   systemSignalEyebrow: {
     color: "#8F96B4",
     fontSize: 10,
-    fontWeight: "900",
+    fontWeight: "700",
     letterSpacing: 0.8,
     textTransform: "uppercase",
   },
@@ -895,7 +896,7 @@ export const styles = StyleSheet.create({
     color: "#F6DDA9",
     fontSize: 13,
     lineHeight: 17,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   systemSignalBody: {
     color: "#D2D8EE",
@@ -938,7 +939,7 @@ export const styles = StyleSheet.create({
     fontSize: 11,
     lineHeight: 14,
     textAlign: "center",
-    fontWeight: "800",
+    fontWeight: "700",
   },
   voiceHint: {
     color: "#8F96B4",
@@ -954,7 +955,7 @@ export const styles = StyleSheet.create({
     borderCurve: "continuous",
     backgroundColor: "rgba(14,17,34,0.66)",
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
+    borderColor: COLORS.mist,
   },
   storyList: {
     gap: 10,
@@ -964,21 +965,21 @@ export const styles = StyleSheet.create({
     padding: 14,
     borderRadius: 18,
     borderCurve: "continuous",
-    backgroundColor: "rgba(255,255,255,0.05)",
+    backgroundColor: COLORS.mistSoft,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.06)",
+    borderColor: HAIRLINE,
   },
   storyEyebrow: {
     color: "#F7D38B",
     fontSize: 11,
-    fontWeight: "900",
+    fontWeight: "700",
     letterSpacing: 1,
     textTransform: "uppercase",
   },
   storyTitle: {
     color: "#F8F0DE",
     fontSize: 15,
-    fontWeight: "900",
+    fontWeight: "700",
   },
   storyBody: {
     color: "#BFC6DE",
@@ -1024,14 +1025,14 @@ export const styles = StyleSheet.create({
     borderRadius: 999,
     paddingHorizontal: 12,
     paddingVertical: 9,
-    backgroundColor: "rgba(255,255,255,0.06)",
+    backgroundColor: HAIRLINE,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
+    borderColor: COLORS.mist,
   },
   memoryArchiveButtonText: {
     color: "#F7D38B",
     fontSize: 12,
-    fontWeight: "900",
+    fontWeight: "700",
   },
   memorySummaryRow: {
     flexDirection: "row",
@@ -1054,19 +1055,19 @@ export const styles = StyleSheet.create({
     borderRadius: 999,
     paddingHorizontal: 11,
     paddingVertical: 7,
-    backgroundColor: "rgba(255,255,255,0.06)",
+    backgroundColor: HAIRLINE,
   },
   memorySummaryText: {
     color: "#F7D38B",
     fontSize: 11,
-    fontWeight: "900",
+    fontWeight: "700",
     letterSpacing: 0.5,
     textTransform: "uppercase",
   },
   memorySummaryTextMuted: {
     color: "#AEB6D4",
     fontSize: 11,
-    fontWeight: "900",
+    fontWeight: "700",
     letterSpacing: 0.5,
     textTransform: "uppercase",
   },
@@ -1079,9 +1080,9 @@ export const styles = StyleSheet.create({
     borderRadius: 999,
     paddingHorizontal: 12,
     paddingVertical: 9,
-    backgroundColor: "rgba(255,255,255,0.05)",
+    backgroundColor: COLORS.mistSoft,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
+    borderColor: COLORS.mist,
   },
   memoryFilterChipActive: {
     backgroundColor: "rgba(247,211,139,0.16)",
@@ -1090,7 +1091,7 @@ export const styles = StyleSheet.create({
   memoryFilterText: {
     color: "#AEB6D4",
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   memoryFilterTextActive: {
     color: "#F7D38B",
@@ -1101,14 +1102,14 @@ export const styles = StyleSheet.create({
     padding: 16,
     borderRadius: 20,
     borderCurve: "continuous",
-    backgroundColor: "rgba(255,255,255,0.04)",
+    backgroundColor: COLORS.mistSoft,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.06)",
+    borderColor: HAIRLINE,
   },
   memoryEmptyTitle: {
     color: "#F8F0DE",
     fontSize: 14,
-    fontWeight: "900",
+    fontWeight: "700",
   },
   memoryEmptyBody: {
     color: "#AEB6D4",
@@ -1124,9 +1125,9 @@ export const styles = StyleSheet.create({
     padding: 14,
     borderRadius: 18,
     borderCurve: "continuous",
-    backgroundColor: "rgba(255,255,255,0.045)",
+    backgroundColor: COLORS.mistSoft,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.06)",
+    borderColor: HAIRLINE,
   },
   memoryItemExpanded: {
     backgroundColor: "rgba(247,211,139,0.08)",
@@ -1155,7 +1156,7 @@ export const styles = StyleSheet.create({
   memoryIndex: {
     color: "#F7D38B",
     fontSize: 10,
-    fontWeight: "900",
+    fontWeight: "700",
     letterSpacing: 0.9,
     textTransform: "uppercase",
   },
@@ -1176,14 +1177,14 @@ export const styles = StyleSheet.create({
   memoryPinnedBadgeText: {
     color: "#101320",
     fontSize: 10,
-    fontWeight: "900",
+    fontWeight: "700",
     letterSpacing: 0.5,
     textTransform: "uppercase",
   },
   memoryVoice: {
     color: "#D7DCEE",
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
     letterSpacing: 0.5,
     textTransform: "uppercase",
   },
@@ -1191,7 +1192,7 @@ export const styles = StyleSheet.create({
     color: "#F8F0DE",
     fontSize: 15,
     lineHeight: 19,
-    fontWeight: "900",
+    fontWeight: "700",
   },
   memoryTitleRow: {
     flexDirection: "row",
@@ -1237,7 +1238,7 @@ export const styles = StyleSheet.create({
     marginTop: 2,
     paddingTop: 10,
     borderTopWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
+    borderColor: COLORS.mist,
   },
   memoryExcerpt: {
     color: "#D7DCEE",
@@ -1255,16 +1256,16 @@ export const styles = StyleSheet.create({
     color: "#F7D38B",
     fontSize: 12,
     lineHeight: 18,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   memoryArchiveEntryRow: {
     gap: 12,
     padding: 18,
     borderRadius: 24,
     borderCurve: "continuous",
-    backgroundColor: "rgba(255,255,255,0.05)",
+    backgroundColor: COLORS.mistSoft,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
+    borderColor: COLORS.mist,
   },
   memoryArchiveEntryCopy: {
     color: "#D7DCEE",
@@ -1286,7 +1287,7 @@ export const styles = StyleSheet.create({
   memoryArchiveEntryButtonText: {
     color: "#101320",
     fontSize: 13,
-    fontWeight: "900",
+    fontWeight: "700",
   },
   archiveScreenContent: {
     padding: 20,
@@ -1306,15 +1307,15 @@ export const styles = StyleSheet.create({
   archiveEyebrow: {
     color: "#F7D38B",
     fontSize: 11,
-    fontWeight: "900",
+    fontWeight: "700",
     letterSpacing: 1,
     textTransform: "uppercase",
   },
   archiveTitle: {
+    fontFamily: TYPE.serif,
     color: "#F8F0DE",
     fontSize: 30,
     lineHeight: 32,
-    fontWeight: "900",
     letterSpacing: -0.9,
   },
   archiveBody: {
@@ -1333,20 +1334,20 @@ export const styles = StyleSheet.create({
     padding: 14,
     borderRadius: 18,
     borderCurve: "continuous",
-    backgroundColor: "rgba(255,255,255,0.06)",
+    backgroundColor: HAIRLINE,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
+    borderColor: COLORS.mist,
   },
   archiveStatValue: {
     color: "#F8F0DE",
     fontSize: 22,
-    fontWeight: "900",
+    fontWeight: "700",
     fontVariant: ["tabular-nums"],
   },
   archiveStatLabel: {
     color: "#AEB6D4",
     fontSize: 11,
-    fontWeight: "900",
+    fontWeight: "700",
     letterSpacing: 0.8,
     textTransform: "uppercase",
   },
@@ -1361,9 +1362,9 @@ export const styles = StyleSheet.create({
     marginTop: 18,
     borderRadius: 20,
     borderCurve: "continuous",
-    backgroundColor: "rgba(255,255,255,0.035)",
+    backgroundColor: COLORS.mistSoft,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.07)",
+    borderColor: COLORS.mist,
   },
   archiveMemoryLinkTitle: {
     fontFamily: TYPE.serif,
@@ -1424,7 +1425,7 @@ export const styles = StyleSheet.create({
   refinementTitle: {
     color: "#F8F0DE",
     fontSize: 15,
-    fontWeight: "900",
+    fontWeight: "700",
     textAlign: "center",
   },
   refinementBody: {
@@ -1446,7 +1447,7 @@ export const styles = StyleSheet.create({
   refinementButtonText: {
     color: "#101320",
     fontSize: 14,
-    fontWeight: "900",
+    fontWeight: "700",
   },
   contextNote: {
     flexDirection: "row",
@@ -1455,7 +1456,7 @@ export const styles = StyleSheet.create({
     padding: 12,
     borderRadius: 18,
     borderCurve: "continuous",
-    backgroundColor: "rgba(255,255,255,0.055)",
+    backgroundColor: COLORS.mistSoft,
   },
   contextNoteText: {
     flex: 1,
@@ -1478,12 +1479,12 @@ export const styles = StyleSheet.create({
     borderCurve: "continuous",
     backgroundColor: "rgba(14,17,34,0.66)",
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
+    borderColor: COLORS.mist,
   },
   arcEyebrow: {
     color: "#8F96B4",
     fontSize: 10,
-    fontWeight: "900",
+    fontWeight: "700",
     letterSpacing: 1.1,
     textTransform: "uppercase",
     textAlign: "center",
@@ -1502,9 +1503,9 @@ export const styles = StyleSheet.create({
     borderRadius: 17,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.07)",
+    backgroundColor: COLORS.mist,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.09)",
+    borderColor: COLORS.mist,
   },
   arcNodeDone: {
     backgroundColor: "#F7D38B",
@@ -1519,7 +1520,7 @@ export const styles = StyleSheet.create({
     height: 2,
     marginTop: 16,
     borderRadius: 1,
-    backgroundColor: "rgba(255,255,255,0.08)",
+    backgroundColor: COLORS.mist,
   },
   arcLineDone: {
     backgroundColor: "rgba(247,211,139,0.55)",
@@ -1527,7 +1528,7 @@ export const styles = StyleSheet.create({
   arcLabel: {
     color: "#6F7591",
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
     textAlign: "center",
   },
   arcLabelActive: {
@@ -1561,7 +1562,7 @@ export const styles = StyleSheet.create({
     color: "#F6DDA9",
     fontSize: 13,
     lineHeight: 18,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   // ─── Word echo ───
   wordEchoWrap: {
@@ -1600,7 +1601,7 @@ export const styles = StyleSheet.create({
     flex: 1,
     height: 6,
     borderRadius: 3,
-    backgroundColor: "rgba(255,255,255,0.08)",
+    backgroundColor: COLORS.mist,
     borderWidth: 1,
     borderColor: "transparent",
   },
@@ -1626,7 +1627,7 @@ export const styles = StyleSheet.create({
     color: "#F6DDA9",
     fontSize: 12,
     lineHeight: 17,
-    fontWeight: "800",
+    fontWeight: "700",
     textAlign: "center",
   },
   // ─── Dark voice (Unchosen Self) approaching ───
@@ -1646,7 +1647,7 @@ export const styles = StyleSheet.create({
   darkVoiceTag: {
     color: "#B08CF0",
     fontSize: 10,
-    fontWeight: "900",
+    fontWeight: "700",
     letterSpacing: 1.1,
     textTransform: "uppercase",
   },
@@ -1685,7 +1686,7 @@ export const styles = StyleSheet.create({
   yesterdayEyebrow: {
     color: "#F7D38B",
     fontSize: 11,
-    fontWeight: "900",
+    fontWeight: "700",
     letterSpacing: 1.2,
     textTransform: "uppercase",
   },
@@ -1698,9 +1699,9 @@ export const styles = StyleSheet.create({
     fontStyle: "italic",
   },
   yesterdayQuestion: {
+    fontFamily: TYPE.serif,
     color: "#F8F0DE",
     fontSize: 20,
-    fontWeight: "900",
     textAlign: "center",
     letterSpacing: -0.4,
   },
@@ -1718,9 +1719,9 @@ export const styles = StyleSheet.create({
     minHeight: 48,
     borderRadius: 16,
     borderCurve: "continuous",
-    backgroundColor: "rgba(255,255,255,0.07)",
+    backgroundColor: COLORS.mist,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
+    borderColor: COLORS.mist,
   },
   yesterdayButtonPrimary: {
     backgroundColor: "#F7D38B",
@@ -1729,12 +1730,12 @@ export const styles = StyleSheet.create({
   yesterdayButtonText: {
     color: "#AEB6D4",
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   yesterdayButtonTextPrimary: {
     color: "#101320",
     fontSize: 13,
-    fontWeight: "900",
+    fontWeight: "700",
   },
   yesterdayDismiss: {
     paddingVertical: 4,
@@ -1800,9 +1801,9 @@ export const styles = StyleSheet.create({
     fontSize: 48,
   },
   milestoneTitle: {
+    fontFamily: TYPE.serif,
     color: "#F7D38B",
     fontSize: 24,
-    fontWeight: "900",
     letterSpacing: -0.5,
   },
   milestoneCopy: {
@@ -1828,7 +1829,7 @@ export const styles = StyleSheet.create({
   milestoneShareText: {
     color: "#101320",
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   milestoneDismiss: {
     alignItems: "center",
@@ -1845,7 +1846,7 @@ export const styles = StyleSheet.create({
     marginTop: 10,
     paddingTop: 10,
     borderTopWidth: 1,
-    borderColor: "rgba(255,255,255,0.05)",
+    borderColor: COLORS.mistSoft,
   },
   relatedHeader: {
     flexDirection: "row",
@@ -1856,7 +1857,7 @@ export const styles = StyleSheet.create({
   relatedHeaderText: {
     color: "#A0B4D0",
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
     letterSpacing: 0.4,
     textTransform: "uppercase",
   },
@@ -1877,7 +1878,7 @@ export const styles = StyleSheet.create({
     width: 3,
     height: 28,
     borderRadius: 2,
-    backgroundColor: "rgba(255,255,255,0.08)",
+    backgroundColor: COLORS.mist,
     overflow: "hidden",
     justifyContent: "flex-end",
   },
@@ -1893,7 +1894,7 @@ export const styles = StyleSheet.create({
   relatedVoice: {
     color: "#A0B4D0",
     fontSize: 9,
-    fontWeight: "900",
+    fontWeight: "700",
     letterSpacing: 0.5,
     textTransform: "uppercase",
   },
@@ -1911,7 +1912,7 @@ export const styles = StyleSheet.create({
   relatedSimilarityText: {
     color: "#A0B4D0",
     fontSize: 9,
-    fontWeight: "900",
+    fontWeight: "700",
     fontVariant: ["tabular-nums"],
   },
 
@@ -1960,7 +1961,7 @@ export const styles = StyleSheet.create({
   speechHint: {
     color: "#F8F0DE",
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
     letterSpacing: 0.2,
     textAlign: "center",
   },
@@ -1979,7 +1980,7 @@ export const styles = StyleSheet.create({
   speechFallbackLabel: {
     color: "#6F7591",
     fontSize: 10,
-    fontWeight: "800",
+    fontWeight: "700",
     letterSpacing: 1.6,
     textTransform: "uppercase",
   },
@@ -1987,7 +1988,7 @@ export const styles = StyleSheet.create({
     width: "100%",
     minHeight: 44,
     borderRadius: 14,
-    backgroundColor: "rgba(255,255,255,0.05)",
+    backgroundColor: COLORS.mistSoft,
     color: "#C8D4E8",
     paddingHorizontal: 14,
     fontSize: 16,
@@ -2065,7 +2066,7 @@ export const styles = StyleSheet.create({
   closeKeepText: {
     color: "#101320",
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
     letterSpacing: 0.2,
   },
   /** The reader's own words, in the reader's register: italic serif. */

@@ -16,6 +16,7 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "verify:submission": "node scripts/verify-submission-readiness.mjs",
+    "verify:design": "node scripts/verify-design-register.mjs",
     "postinstall": "bash scripts/install-hooks.sh"
   },
   "devDependencies": {

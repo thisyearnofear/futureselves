@@ -21,12 +21,20 @@ import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withRepeat,
-  withSequence,
   withTiming,
   Easing,
   interpolate,
   Extrapolation,
 } from "react-native-reanimated";
+import {
+  COLORS,
+  FONT_SIZE,
+  HAIRLINE,
+  LETTER_SPACING,
+  PRESS_SCALE,
+  SPACE,
+  TYPE,
+} from "@/lib/design-tokens";
 
 const TAGLINE_FULL = "Hear from the future version of your life.";
 
@@ -41,26 +49,6 @@ const CONSTELLATION_AVATARS = [
   require("@/assets/images/avatars/alternate_self.webp"),
 ] as const;
 
-function useTypewriter(text: string, speed = 38, delay = 600) {
-  const [displayed, setDisplayed] = useState("");
-  useEffect(() => {
-    let cancelled = false;
-    let i = 0;
-    const timeout = setTimeout(() => {
-      const interval = setInterval(() => {
-        i++;
-        if (!cancelled) setDisplayed(text.slice(0, i));
-        if (i >= text.length) clearInterval(interval);
-      }, speed);
-    }, delay);
-    return () => {
-      cancelled = true;
-      clearTimeout(timeout);
-    };
-  }, [text, speed, delay]);
-  return displayed;
-}
-
 export function AuthScreen() {
   const { signIn } = useAuthActions();
   const { signInWith, isLoading: isOAuthLoading } = useOAuthSignIn();
@@ -72,34 +60,12 @@ export function AuthScreen() {
   const [error, setError] = useState<string | null>(null);
 
   const isBusy = isSubmitting || isOAuthLoading;
-  const tagline = useTypewriter(TAGLINE_FULL);
-
-  // ── Orb pulse ──
-  const orbScale = useSharedValue(1);
-  const orbGlow = useSharedValue(0.12);
-
-  useEffect(() => {
-    orbScale.value = withRepeat(
-      withSequence(
-        withTiming(1.06, { duration: 2800, easing: Easing.inOut(Easing.ease) }),
-        withTiming(1, { duration: 2800, easing: Easing.inOut(Easing.ease) }),
-      ),
-      -1,
-      true,
-    );
-    orbGlow.value = withRepeat(
-      withSequence(
-        withTiming(0.24, { duration: 2800, easing: Easing.inOut(Easing.ease) }),
-        withTiming(0.12, { duration: 2800, easing: Easing.inOut(Easing.ease) }),
-      ),
-      -1,
-      true,
-    );
-  }, []);
 
   // ── Morphing constellation: 6 faint portraits orbiting the orb,
   // auto-rotating and crossfading. Each portrait sits at a fixed angle and
-  // fades in/out as the morph sweep passes through it. ──
+  // fades in/out as the morph sweep passes through it. This is the screen's
+  // one living scene (design.md § Motion budget); the orb itself is still —
+  // breathing auras are removed, not tuned. ──
   const morphProgress = useSharedValue(0);
   useEffect(() => {
     morphProgress.value = withRepeat(
@@ -108,11 +74,6 @@ export function AuthScreen() {
       false,
     );
   }, []);
-
-  const orbAnimatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: orbScale.value }],
-    backgroundColor: `rgba(247,211,139,${orbGlow.value})`,
-  }));
 
   async function handleStartPrologue() {
     setIsSubmitting(true);
@@ -196,24 +157,22 @@ export function AuthScreen() {
           })}
         </View>
 
-        {/* ── Orb ── */}
+        {/* ── Orb — still. The constellation behind it is the living scene. ── */}
         <View style={styles.orbContainer}>
           <View style={styles.orbGlowStatic} />
-          <Animated.View style={[styles.orb, orbAnimatedStyle]}>
-            <Ionicons name="radio" size={28} color="#F7D38B" />
-          </Animated.View>
+          <View style={styles.orb}>
+            <Ionicons name="radio" size={28} color={COLORS.gold} />
+          </View>
         </View>
 
-        {/* ── Tagline ── */}
+        {/* ── Tagline — the whole line at once; no typewriter (design.md:
+            "reads as slow, hides length"). ── */}
         <Animated.View
           entering={isWeb ? undefined : FadeInDown.delay(400).duration(800)}
           style={styles.taglineWrap}
         >
           <Text style={styles.eyebrow}>future self</Text>
-          <Text style={styles.title}>
-            {tagline}
-            <Text style={styles.cursor}>|</Text>
-          </Text>
+          <Text style={styles.title}>{TAGLINE_FULL}</Text>
         </Animated.View>
 
         {/* ── Single CTA ── */}
@@ -229,16 +188,16 @@ export function AuthScreen() {
             ]}
           >
             {isSubmitting ? (
-              <ActivityIndicator color="#101320" />
+              <ActivityIndicator color={COLORS.ink} />
             ) : (
               <View style={styles.ctaInner}>
-                <Ionicons name="play" size={18} color="#101320" />
+                <Ionicons name="play" size={18} color={COLORS.ink} />
                 <Text style={styles.primaryText}>Begin</Text>
               </View>
             )}
           </Pressable>
           <Text style={styles.ctaSubtext}>
-            No sign-up — about a minute to your first transmission
+            No sign-up — a few questions, and the first letter arrives
           </Text>
         </Animated.View>
 
@@ -252,7 +211,7 @@ export function AuthScreen() {
           style={styles.accountToggle}
         >
           <Text style={styles.accountToggleText}>Have an account?</Text>
-          <Ionicons name="chevron-up" size={14} color="#8F96B4" />
+          <Ionicons name="chevron-up" size={14} color={COLORS.subtle} />
         </Pressable>
       </View>
 
@@ -291,14 +250,14 @@ export function AuthScreen() {
               keyboardType="email-address"
               onChangeText={setEmail}
               placeholder="email"
-              placeholderTextColor="#767B96"
+              placeholderTextColor={COLORS.subtle}
               style={styles.input}
               value={email}
             />
             <TextInput
               onChangeText={setPassword}
               placeholder="password"
-              placeholderTextColor="#767B96"
+              placeholderTextColor={COLORS.subtle}
               secureTextEntry
               style={styles.input}
               value={password}
@@ -438,7 +397,7 @@ const styles = StyleSheet.create({
     width: 120,
     height: 120,
     borderRadius: 60,
-    backgroundColor: "rgba(247,211,139,0.05)",
+    backgroundColor: COLORS.goldTint,
   },
   orb: {
     width: 56,
@@ -447,38 +406,34 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,
-    borderColor: "rgba(247,211,139,0.3)",
+    borderColor: COLORS.goldBorder,
   },
   taglineWrap: {
     alignItems: "center",
     gap: 8,
   },
   eyebrow: {
-    color: "#F7D38B",
-    fontSize: 11,
-    fontWeight: "900",
-    letterSpacing: 3,
+    color: COLORS.gold,
+    fontSize: FONT_SIZE.eyebrow,
+    fontWeight: "700",
+    letterSpacing: LETTER_SPACING.eyebrow,
     textTransform: "uppercase",
     textAlign: "center",
   },
   title: {
-    color: "#F7F0DF",
-    fontSize: 30,
-    fontWeight: "900",
-    letterSpacing: -1.2,
-    lineHeight: 36,
+    fontFamily: TYPE.serif,
+    color: COLORS.cream,
+    fontSize: TYPE.statement.fontSize,
+    lineHeight: TYPE.statement.lineHeight,
+    letterSpacing: LETTER_SPACING.display,
     textAlign: "center",
-  },
-  cursor: {
-    color: "#F7D38B",
-    fontWeight: "300",
   },
   primaryButton: {
     minHeight: 56,
     width: 220,
     borderRadius: 28,
     borderCurve: "continuous",
-    backgroundColor: "#F7D38B",
+    backgroundColor: COLORS.gold,
     alignItems: "center",
     justifyContent: "center",
     marginTop: 4,
@@ -490,12 +445,12 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   primaryText: {
-    color: "#101320",
+    color: COLORS.ink,
     fontSize: 17,
-    fontWeight: "900",
+    fontWeight: "700",
   },
   ctaSubtext: {
-    color: "#767B96",
+    color: COLORS.subtle,
     fontSize: 12,
     fontWeight: "600",
     textAlign: "center",
@@ -510,7 +465,7 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   accountToggleText: {
-    color: "#8F96B4",
+    color: COLORS.subtle,
     fontSize: 13,
     fontWeight: "700",
   },
@@ -528,7 +483,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: "rgba(0,0,0,0.5)",
+    backgroundColor: COLORS.scrim,
   },
   sheetCard: {
     backgroundColor: "#11162B",
@@ -539,20 +494,20 @@ const styles = StyleSheet.create({
     paddingBottom: 40,
     gap: 14,
     borderWidth: 1,
-    borderColor: "rgba(247,211,139,0.14)",
+    borderColor: COLORS.goldBorder,
   },
   sheetHandle: {
     width: 40,
     height: 4,
     borderRadius: 2,
-    backgroundColor: "rgba(255,255,255,0.15)",
+    backgroundColor: COLORS.mistLine,
     alignSelf: "center",
     marginBottom: 4,
   },
   sheetTitle: {
-    color: "#F8F0DE",
+    color: COLORS.cream,
     fontSize: 18,
-    fontWeight: "900",
+    fontWeight: "700",
     letterSpacing: -0.3,
     textAlign: "center",
   },
@@ -566,27 +521,27 @@ const styles = StyleSheet.create({
     borderCurve: "continuous",
     paddingVertical: 11,
     alignItems: "center",
-    backgroundColor: "rgba(255,255,255,0.05)",
+    backgroundColor: COLORS.mistSoft,
   },
   modeActive: {
-    backgroundColor: "rgba(247,211,139,0.16)",
+    backgroundColor: COLORS.goldTint,
   },
   modeText: {
-    color: "#9CA4C3",
+    color: COLORS.muted,
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   modeTextActive: {
-    color: "#F7D38B",
+    color: COLORS.gold,
   },
   input: {
     minHeight: 50,
     borderRadius: 18,
     borderCurve: "continuous",
-    backgroundColor: "rgba(255,255,255,0.07)",
+    backgroundColor: COLORS.mist,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.11)",
-    color: "#F7F0DF",
+    borderColor: COLORS.mistLine,
+    color: COLORS.cream,
     paddingHorizontal: 16,
     fontSize: 16,
   },
@@ -594,14 +549,14 @@ const styles = StyleSheet.create({
     minHeight: 50,
     borderRadius: 18,
     borderCurve: "continuous",
-    backgroundColor: "#F7D38B",
+    backgroundColor: COLORS.gold,
     alignItems: "center",
     justifyContent: "center",
   },
   accountButtonText: {
-    color: "#101320",
+    color: COLORS.ink,
     fontSize: 15,
-    fontWeight: "900",
+    fontWeight: "700",
   },
   googleButton: {
     minHeight: 46,
@@ -611,24 +566,23 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     flexDirection: "row",
     gap: 8,
-    backgroundColor: "rgba(255,255,255,0.07)",
+    backgroundColor: COLORS.mist,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.1)",
+    borderColor: COLORS.mistLine,
   },
   googleText: {
-    color: "#F7F0DF",
-    fontWeight: "800",
+    color: COLORS.cream,
+    fontWeight: "700",
     fontSize: 14,
   },
   error: {
-    color: "#FF9A9A",
+    color: COLORS.error,
     fontSize: 13,
     lineHeight: 18,
     textAlign: "center",
     paddingHorizontal: 4,
   },
   pressed: {
-    opacity: 0.78,
-    transform: [{ scale: 0.99 }],
+    transform: [{ scale: PRESS_SCALE }],
   },
 });

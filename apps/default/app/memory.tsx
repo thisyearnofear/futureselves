@@ -9,7 +9,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { api } from "@/convex/_generated/api";
 import { formatCastMember, getLocalDateKey } from "@/lib/futureself";
 import { BottomNav } from "@/components/bottom-nav";
-import { TYPE } from "@/lib/design-tokens";
+import { COLORS, HAIRLINE, TYPE } from "@/lib/design-tokens";
 
 /**
  * memory.tsx — "what the line remembers".
@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
     paddingVertical: 26,
     paddingHorizontal: 20,
     borderRadius: 20,
-    backgroundColor: "rgba(255,255,255,0.03)",
+    backgroundColor: COLORS.mistSoft,
     marginBottom: 10,
   },
   emptyText: {
@@ -248,7 +248,7 @@ const styles = StyleSheet.create({
   sectionRule: {
     flex: 1,
     height: 1,
-    backgroundColor: "rgba(255,255,255,0.08)",
+    backgroundColor: HAIRLINE,
   },
   sectionCount: {
     color: "rgba(140,147,174,0.7)",
@@ -308,7 +308,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingVertical: 9,
     borderBottomWidth: 1,
-    borderBottomColor: "rgba(255,255,255,0.05)",
+    borderBottomColor: HAIRLINE,
   },
   voiceName: {
     color: "#E8E1D3",
@@ -320,7 +320,7 @@ const styles = StyleSheet.create({
   },
   footerRule: {
     height: 1,
-    backgroundColor: "rgba(255,255,255,0.07)",
+    backgroundColor: HAIRLINE,
     marginTop: 6,
     marginBottom: 12,
   },

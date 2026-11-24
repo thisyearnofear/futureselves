@@ -9,7 +9,7 @@ import {
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import Animated, { FadeIn, FadeInUp, FadeOut, ZoomIn, SlideInDown, useSharedValue, useAnimatedStyle, withTiming, runOnJS, Easing, withRepeat, withSequence } from "react-native-reanimated";
+import Animated, { FadeIn, FadeInUp, FadeOut, SlideInDown, useSharedValue, useAnimatedStyle, withTiming, runOnJS, Easing, withRepeat, withSequence } from "react-native-reanimated";
 import * as Haptics from "expo-haptics";
 import type { Id } from "@/convex/_generated/dataModel";
 import type {
@@ -30,6 +30,7 @@ import { ConstellationMap } from "@/components/constellation-map";
 import { DivergenceGauge } from "@/components/divergence-gauge";
 import { TransmissionPlayer } from "@/components/transmission-player";
 import { styles } from "@/components/futureself-home.styles";
+import { COLORS, DIVERGENCE_BAND_COLORS } from "@/lib/design-tokens";
 import { LetterBody, LetterTitle } from "@/components/letter";
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -76,7 +77,7 @@ export function HoldToCommitButton({
       top: 0,
       bottom: 0,
       width: `${progress.value * 100}%`,
-      backgroundColor: "rgba(255,255,255,0.25)",
+      backgroundColor: COLORS.mistStrong,
     };
   });
 
@@ -189,7 +190,7 @@ export function SessionArc({ hasCheckIn, hasTransmission, hasChoice }: SessionAr
                   ]}
                 >
                   {isDone ? (
-                    <Animated.View entering={ZoomIn.duration(300).springify().damping(12)}>
+                    <Animated.View entering={FadeIn.duration(300)}>
                       <Ionicons name="checkmark" size={14} color="#101320" />
                     </Animated.View>
                   ) : isNext ? (
@@ -235,11 +236,9 @@ interface NextUnlock {
 interface HeroSectionProps {
   // No `hasTransmissionToday`: the hero states the product, never the day's
   // state. The arc below it is the only state reporter (pass 10).
-  shouldShowSystemDepth: boolean;
   persona: PersonaState | null;
   isDebugMode: boolean;
   forcedCastMember: CastMember | null;
-  divergenceLabel: string;
   /** 0-6 divergence score; drives the hero's line-state tint. */
   divergenceScore: number;
   onDebugTap: () => void;
@@ -253,8 +252,9 @@ interface HeroSectionProps {
   showVoicemail?: boolean;
 }
 
-/** Divergence band colors — steady gold → drift amber → flicker bronze → shadow violet. */
-const HERO_BAND_COLORS = ["#F7D38B", "#F7D38B", "#E8C87A", "#B8860B", "#B8860B", "#7850A0", "#5A3A7A"];
+// The band ramp lives in design-tokens (DIVERGENCE_BAND_COLORS) — the one
+// copy every surface reads from.
+const HERO_BAND_COLORS = DIVERGENCE_BAND_COLORS;
 
 export function getDivergenceBand(score: number): number {
   if (score >= 5) return 3;
@@ -264,11 +264,9 @@ export function getDivergenceBand(score: number): number {
 }
 
 export function HeroSection({
-  shouldShowSystemDepth,
   persona,
   isDebugMode,
   forcedCastMember,
-  divergenceLabel,
   divergenceScore,
   onDebugTap,
   onOpenSettings,
@@ -364,20 +362,6 @@ export function HeroSection({
         </View>
       ) : null}
 
-      {shouldShowSystemDepth && persona ? (
-        <View style={styles.heroStatsGrid}>
-          <HeroStat
-            icon="flame-outline"
-            label="streak"
-            value={`${persona.streak} day${persona.streak === 1 ? "" : "s"}`}
-          />
-          <HeroStat
-            icon="git-branch-outline"
-            label="divergence"
-            value={divergenceLabel}
-          />
-        </View>
-      ) : null}
     </Animated.View>
   );
 }
@@ -431,7 +415,7 @@ export function TransmissionSection({
         </Animated.View>
       ) : null}
       <Animated.View
-        entering={ZoomIn.duration(400).springify().damping(15)}
+        entering={FadeIn.duration(400)}
         style={styles.transmissionShell}
       >
         <TransmissionPlayer
@@ -931,7 +915,7 @@ export function ChoiceSection({
 
       {/* Choice outcome */}
       {choiceOutcome ? (
-        <Animated.View entering={ZoomIn.duration(300).springify().damping(14)} style={styles.choiceOutcomeCard}>
+        <Animated.View entering={FadeIn.duration(300)} style={styles.choiceOutcomeCard}>
           <View style={styles.choiceOutcomeHeader}>
             <Ionicons name="sparkles" size={16} color="#F7D38B" />
             <Text style={styles.choiceOutcomeTitle}>{choiceOutcome.summary}</Text>
@@ -1214,18 +1198,11 @@ function VisualChoiceCard({
   }, [isHovered, glowValue]);
   const glowStyle = useAnimatedStyle(() => ({ opacity: glowValue.value }));
 
-  // Celebratory spring bounce when the hero card is selected
-  const bounceValue = useSharedValue(0);
-  useEffect(() => {
-    if (isSelected) {
-      bounceValue.value = withSequence(withTiming(1.04, { duration: 120 }), withTiming(1, { duration: 180 }));
-    }
-  }, [isSelected, bounceValue]);
-  const bounceStyle = useAnimatedStyle(() => ({ transform: [{ scale: bounceValue.value || 1 }] }));
-
+  // Selection is a state, not a celebration — border and fill carry it.
+  // "Nothing bounces" (docs/design.md): the old 1.04 overshoot is gone.
   if (isHero) {
     return (
-      <Animated.View style={bounceStyle}>
+      <Animated.View>
         <Pressable
           onPressIn={() => onHover(choice)}
           onPressOut={() => onHover(null)}
@@ -1475,7 +1452,7 @@ export function ProgressionSection({
 
       {/* Constellation star map */}
       {shouldShowSystemDepth ? (
-        <Animated.View entering={ZoomIn.duration(600).springify().damping(14)} style={styles.constellationWrap}>
+        <Animated.View entering={FadeIn.duration(600)} style={styles.constellationWrap}>
           <ConstellationMap
             stars={constellation}
             divergenceScore={divergenceScore ?? 0}
@@ -1655,14 +1632,13 @@ export function MilestoneOverlay({
     >
       <Pressable style={styles.milestoneBackdrop} onPress={onDismiss} />
       <Animated.View
-        entering={ZoomIn.duration(400).springify().damping(14)}
+        entering={FadeIn.duration(400)}
         style={styles.milestoneCard}
       >
-        <Text style={styles.milestoneEmoji}>🔮</Text>
-        <Text style={styles.milestoneTitle}>{currentStreak}-day streak</Text>
+        <Text style={styles.milestoneTitle}>{currentStreak} days on the line</Text>
         <Text style={styles.milestoneCopy}>
-          You&apos;ve kept this ritual going for {currentStreak} days straight. The
-          timeline remembers.
+          {currentStreak} letters, {currentStreak} days of showing up. The line
+          remembers all of it.
         </Text>
         <View style={styles.milestoneActions}>
           <Pressable
@@ -1670,7 +1646,7 @@ export function MilestoneOverlay({
             style={({ pressed }) => [styles.milestoneShareButton, pressed && styles.pressed]}
           >
             <Ionicons name="share-outline" size={16} color="#101320" />
-            <Text style={styles.milestoneShareText}>Share achievement</Text>
+            <Text style={styles.milestoneShareText}>Share the day</Text>
           </Pressable>
           <Pressable
             onPress={onDismiss}
@@ -1701,7 +1677,7 @@ export function VoiceUnlockOverlay({ voice, onDismiss, onShare }: VoiceUnlockOve
     >
       <Pressable style={styles.milestoneBackdrop} onPress={onDismiss} />
       <Animated.View
-        entering={ZoomIn.duration(500).springify().damping(12)}
+        entering={FadeIn.duration(500)}
         style={styles.milestoneCard}
       >
         <Animated.View entering={FadeInUp.delay(200).duration(300)}>
@@ -1753,24 +1729,6 @@ export function FlareOverlay({ visible, flareColor }: FlareOverlayProps) {
     >
       <View style={[styles.flareGlow, { borderColor: flareColor }]} />
     </Animated.View>
-  );
-}
-
-interface HeroStatProps {
-  icon: IconName;
-  label: string;
-  value: string;
-}
-
-function HeroStat({ icon, label, value }: HeroStatProps) {
-  return (
-    <View style={styles.heroStatCard}>
-      <View style={styles.heroStatLabelRow}>
-        <Ionicons name={icon} size={14} color="#F7D38B" />
-        <Text style={styles.heroStatLabel}>{label}</Text>
-      </View>
-      <Text style={styles.heroStatValue}>{value}</Text>
-    </View>
   );
 }
 

@@ -4,7 +4,6 @@ import {
   Text,
   TextInput,
   Pressable,
-  ActivityIndicator,
   ScrollView,
   Share,
   StyleSheet,
@@ -16,13 +15,15 @@ import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
 import { Image } from "expo-image";
-import Animated, { FadeIn, SlideInDown, ZoomIn, FadeInUp } from "react-native-reanimated";
+import Animated, { FadeIn, FadeInUp } from "react-native-reanimated";
 import * as Haptics from "expo-haptics";
 import { useLocalVoicemail } from "@/hooks/use-local-voicemail";
 import { AvatarReveal } from "@/components/avatar-reveal";
 import { BottomNav } from "@/components/bottom-nav";
+import { PrimaryButton } from "@/components/ui/primary-button";
 import { presentAwakenedPaywall } from "@/lib/revenuecat";
 import { buildSignalLink } from "@/lib/futureself";
+import { COLORS } from "@/lib/design-tokens";
 import { styles } from "./voicemail-experience.styles";
 
 export function VoicemailExperience() {
@@ -31,7 +32,9 @@ export function VoicemailExperience() {
   if (!status) {
     return (
       <LinearGradient colors={["#080A17", "#11162B", "#21172D"]} style={styles.gradientBg}>
-        <ActivityIndicator size="large" color="#F7D38B" />
+        <View style={[styles.centerStack, { flex: 1, justifyContent: "center" }]}>
+          <Text style={styles.stateLine}>checking the line</Text>
+        </View>
       </LinearGradient>
     );
   }
@@ -56,7 +59,6 @@ function LockedState({
   streak: number;
   nextMilestone: number | null;
 }) {
-  const progress = nextMilestone ? (streak / nextMilestone) * 100 : 0;
   const [isPresentingPaywall, setIsPresentingPaywall] = useState(false);
   const syncEntitlement = useMutation(api.revenuecat.syncEntitlementFromClient);
 
@@ -77,90 +79,62 @@ function LockedState({
 
   return (
     <LinearGradient colors={["#080A17", "#11162B", "#21172D"]} style={styles.gradientBg}>
-      <ScrollView contentContainerStyle={styles.lockedScroll}>
-        <Animated.View entering={FadeIn.duration(800)}>
-          <View style={styles.lockedIconWrap}>
-            <Ionicons name="lock-closed" size={48} color="rgba(247,211,139,0.3)" />
-          </View>
-          <Text style={styles.lockedTitle}>The Last Voicemail</Text>
-          <Text style={styles.lockedSubtitle}>
-            A cinematic voicemail from your future self, built from your emotional journey.
+      <ScrollView contentContainerStyle={styles.scroll}>
+        <Animated.View entering={FadeIn.duration(800)} style={styles.centerStack}>
+          <Text style={styles.eyebrow}>the last voicemail</Text>
+          <Text style={styles.title}>A voice from the far end</Text>
+          <Text style={styles.subtitle}>
+            A voicemail from your future self, built from your own words on the line.
           </Text>
 
-          <View style={styles.milestoneCard}>
-            <View style={styles.milestoneHeader}>
-              <Ionicons name="time-outline" size={16} color="#F7D38B" />
-              <Text style={styles.milestoneLabel}>
+          {/* Where the line stands — a state, not a countdown. */}
+          <View style={styles.measure}>
+            <View style={styles.hairline} />
+            <View style={styles.quietRow}>
+              <View style={styles.rowMark} />
+              <Text style={styles.stateLine}>
                 {nextMilestone
-                  ? `${nextMilestone - streak} days to unlock`
-                  : "Keep going"}
+                  ? `day ${streak} — opens at day ${nextMilestone}`
+                  : "the line keeps count"}
               </Text>
             </View>
-            <View style={styles.progressTrack}>
-              <Animated.View
-                style={[styles.progressFill, { width: `${Math.min(progress, 100)}%` }]}
-              />
-            </View>
-            <Text style={styles.milestoneHint}>
-              {nextMilestone === 7
-                ? "Your first voicemail unlocks at Day 7"
-                : nextMilestone === 30
-                  ? "Premium cinematic voicemails unlock at Day 30"
-                  : "Voicemail archive unlocks at Day 90"}
-            </Text>
+            <View style={styles.hairline} />
           </View>
 
-          <Pressable
-            style={({ pressed }) => [
-              styles.unlockNowButton,
-              pressed && styles.pressed,
-              isPresentingPaywall && styles.buttonDisabled,
-            ]}
-            onPress={handleUnlockNow}
-            disabled={isPresentingPaywall}
-          >
-            <LinearGradient colors={["#B388FF", "#7C4DFF"]} style={styles.gradient}>
-              {isPresentingPaywall ? (
-                <ActivityIndicator size="small" color="#fff" />
-              ) : (
-                <Ionicons name="sparkles" size={16} color="#fff" />
-              )}
-              <Text style={[styles.buttonText, { color: "#fff" }]}>
-                Or wake this voice now
-              </Text>
-            </LinearGradient>
-          </Pressable>
-
-          <Text style={styles.awakenedSubtext}>
+          {/* The one monetization act gets the one special material. */}
+          <View style={styles.ctaWrap}>
+            <PrimaryButton
+              label="Wake this voice now"
+              onPress={handleUnlockNow}
+              loading={isPresentingPaywall}
+            />
+          </View>
+          <Text style={styles.subtext}>
             Awakened voices don't wait for a milestone — they're always on the line.
           </Text>
 
-          <View style={styles.previewList}>
-            <Text style={styles.previewTitle}>What you'll experience</Text>
-            <View style={styles.previewItem}>
-              <View style={styles.previewIconWrap}>
-                <Ionicons name="mic-outline" size={18} color="#F7D38B" />
-              </View>
-              <Text style={styles.previewText}>
+          <View style={styles.section}>
+            <Text style={styles.sectionLabel}>what waits on the line</Text>
+            <View style={styles.hairline} />
+            <View style={styles.quietRow}>
+              <View style={styles.rowMark} />
+              <Text style={styles.lineText}>
                 A voicemail from your future self, voiced on-device
               </Text>
             </View>
-            <View style={styles.previewItem}>
-              <View style={styles.previewIconWrap}>
-                <Ionicons name="heart-outline" size={18} color="#F7D38B" />
-              </View>
-              <Text style={styles.previewText}>
+            <View style={styles.quietRow}>
+              <View style={styles.rowMark} />
+              <Text style={styles.lineText}>
                 Built from your check-ins, choices, and emotional arc
               </Text>
             </View>
-            <View style={styles.previewItem}>
-              <View style={styles.previewIconWrap}>
-                <Ionicons name="sparkles" size={18} color="#F7D38B" />
-              </View>
-              <Text style={styles.previewText}>
-                Multi-agent critique loop for emotional authenticity
+            <View style={styles.quietRow}>
+              <View style={styles.rowMark} />
+              <Text style={styles.lineText}>
+                Written, critiqued, and rewritten before it reaches you
               </Text>
             </View>
+            <View style={styles.hairline} />
           </View>
         </Animated.View>
       </ScrollView>
@@ -168,6 +142,17 @@ function LockedState({
     </LinearGradient>
   );
 }
+
+// The pipeline reports real stages; the wait names the one it's on. No staged
+// ticks, no checkmarks, no percentage — design.md § Wait states.
+const WAIT_STAGES = [
+  "Reading your journey",
+  "Finding the core feeling",
+  "Writing the unspoken words",
+  "Reading it back, critically",
+  "Giving it a voice, on-device",
+  "Putting it together",
+] as const;
 
 function UnlockedExperience({
   credits,
@@ -184,15 +169,6 @@ function UnlockedExperience({
 
   const isPremium = tier === "premium";
 
-  const steps = [
-    { icon: "reader-outline", label: "Reading your journey..." },
-    { icon: "search-outline", label: "Finding the core feeling..." },
-    { icon: "create-outline", label: "Writing the unspoken words..." },
-    { icon: "cut-outline", label: "Critique agent refining..." },
-    { icon: "mic-outline", label: "Synthesizing voice on-device..." },
-    { icon: "film-outline", label: "Assembling the voicemail..." },
-  ];
-
   const handleGenerate = async () => {
     if (Platform.OS !== "web") await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     await generate();
@@ -204,79 +180,57 @@ function UnlockedExperience({
 
   return (
     <LinearGradient colors={["#080A17", "#11162B", "#21172D"]} style={styles.gradientBg}>
-      <ScrollView contentContainerStyle={styles.unlockedScroll} showsVerticalScrollIndicator={false}>
-        <Animated.View entering={FadeInUp.duration(400)}>
-          <View style={styles.unlockedHeader}>
-            <View style={styles.unlockedIconWrap}>
-              <Ionicons name="mail-open-outline" size={24} color="#F7D38B" />
-            </View>
-            <Text style={styles.unlockedTitle}>The Last Voicemail</Text>
-            <Text style={styles.unlockedSubtitle}>
-              {isPremium
-                ? "Full cinematic experience. Audio, visuals, and multi-agent refinement."
-                : "Your future self has a message, built from your emotional journey."}
-            </Text>
-          </View>
-
-          <View style={styles.creditsRow}>
-            <Ionicons name="mail-outline" size={16} color="#F7D38B" />
-            <Text style={styles.creditsText}>
-              {isPremium
-                ? "Fully awakened — voicemails whenever you need one"
-                : `${credits} voicemail${credits !== 1 ? "s" : ""} available`}
-            </Text>
-            {isPremium && (
-              <View style={styles.premiumBadge}>
-                <Text style={styles.premiumBadgeText}>AWAKENED</Text>
-              </View>
-            )}
-          </View>
+      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        <Animated.View entering={FadeInUp.duration(400)} style={styles.centerStack}>
+          <Text style={styles.eyebrow}>the last voicemail</Text>
+          <Text style={styles.title}>A voice from the far end</Text>
+          <Text style={styles.subtitle}>
+            {isPremium
+              ? "The awakened line — written through, voiced, and read back critically."
+              : "Your future self has a message, built from your own words on the line."}
+          </Text>
+          {/* Entitlement is a state of the line, said in small caps — never a
+              badge and never a credits counter. */}
+          <Text style={[styles.stateLine, isPremium && { color: COLORS.gold }]}>
+            {isPremium
+              ? "awakened"
+              : `${credits} voicemail${credits !== 1 ? "s" : ""} held on this line`}
+          </Text>
         </Animated.View>
 
         {!isGenerating ? (
-          <Animated.View entering={SlideInDown.duration(400)} style={styles.inputContainer}>
+          <Animated.View entering={FadeIn.duration(400)} style={styles.measure}>
             {isPremium && (
-              <View style={styles.modeToggle}>
+              <View style={styles.section}>
+                <Text style={styles.sectionLabel}>where it begins</Text>
+                <View style={styles.hairline} />
                 <Pressable
-                  style={[
-                    styles.modeButton,
-                    mode === "context" && styles.modeButtonActive,
-                  ]}
+                  style={({ pressed }) => [styles.quietRow, pressed && styles.pressed]}
                   onPress={() => setMode("context")}
                 >
-                  <Ionicons
-                    name="book-outline"
-                    size={14}
-                    color={mode === "context" ? "#F7D38B" : "#8F96B4"}
-                  />
-                  <Text style={[styles.modeButtonText, mode === "context" && styles.modeButtonTextActive]}>
-                    From My Journey
+                  <View style={[styles.rowMark, mode === "context" && styles.rowMarkActive]} />
+                  <Text style={[styles.optionLabel, mode === "context" && styles.optionLabelActive]}>
+                    From my journey
                   </Text>
                 </Pressable>
                 <Pressable
-                  style={[
-                    styles.modeButton,
-                    mode === "manual" && styles.modeButtonActive,
-                  ]}
+                  style={({ pressed }) => [styles.quietRow, pressed && styles.pressed]}
                   onPress={() => setMode("manual")}
                 >
-                  <Ionicons
-                    name="create-outline"
-                    size={14}
-                    color={mode === "manual" ? "#F7D38B" : "#8F96B4"}
-                  />
-                  <Text style={[styles.modeButtonText, mode === "manual" && styles.modeButtonTextActive]}>
-                    Custom Situation
+                  <View style={[styles.rowMark, mode === "manual" && styles.rowMarkActive]} />
+                  <Text style={[styles.optionLabel, mode === "manual" && styles.optionLabelActive]}>
+                    A situation you name
                   </Text>
                 </Pressable>
+                <View style={styles.hairline} />
               </View>
             )}
 
             {isPremium && mode === "manual" && (
               <TextInput
                 style={styles.input}
-                placeholder="Describe the situation in one sentence..."
-                placeholderTextColor="#6F7591"
+                placeholder="Describe the situation in one sentence"
+                placeholderTextColor={COLORS.subtle}
                 value={situation}
                 onChangeText={setSituation}
                 multiline
@@ -284,119 +238,50 @@ function UnlockedExperience({
             )}
 
             {mode === "context" && (
-              <View style={styles.contextSummary}>
-                <View style={styles.contextHeader}>
-                  <Ionicons name="information-circle-outline" size={16} color="#F7D38B" />
-                  <Text style={styles.contextTitle}>Your voicemail will be built from:</Text>
-                </View>
-                <View style={styles.contextItem}>
-                  <Ionicons name="checkmark-circle-outline" size={14} color="#F7D38B" />
-                  <Text style={styles.contextItemText}>
+              <View style={styles.section}>
+                <Text style={styles.sectionLabel}>built from</Text>
+                <View style={styles.hairline} />
+                <View style={styles.quietRow}>
+                  <View style={styles.rowMark} />
+                  <Text style={styles.lineText}>
                     Your last {Math.min(streak, 14)} days of check-ins
                   </Text>
                 </View>
-                <View style={styles.contextItem}>
-                  <Ionicons name="checkmark-circle-outline" size={14} color="#F7D38B" />
-                  <Text style={styles.contextItemText}>Your recent choices and emotional arc</Text>
+                <View style={styles.quietRow}>
+                  <View style={styles.rowMark} />
+                  <Text style={styles.lineText}>Your recent choices and emotional arc</Text>
                 </View>
-                <View style={styles.contextItem}>
-                  <Ionicons name="checkmark-circle-outline" size={14} color="#F7D38B" />
-                  <Text style={styles.contextItemText}>Delivered by your Future Self, on-device</Text>
+                <View style={styles.quietRow}>
+                  <View style={styles.rowMark} />
+                  <Text style={styles.lineText}>Delivered by your future self, on-device</Text>
                 </View>
+                <View style={styles.hairline} />
               </View>
             )}
 
-            <Pressable
-              style={({ pressed }) => [
-                styles.generateButton,
-                isPremium && mode === "manual" && !situation.trim() && styles.buttonDisabled,
-                pressed && styles.pressed,
-              ]}
-              onPress={handleGenerate}
-              disabled={isPremium && mode === "manual" && !situation.trim()}
-            >
-              <LinearGradient
-                colors={isPremium ? ["#B388FF", "#7C4DFF"] : ["#F7D38B", "#D4A017"]}
-                style={styles.gradient}
-              >
-                <Ionicons name="mic" size={18} color={isPremium ? "#fff" : "#101320"} />
-                <Text style={[styles.buttonText, isPremium && { color: "#fff" }]}>
-                  {isPremium ? "Generate Cinematic Voicemail" : "Generate Voicemail"}
-                </Text>
-              </LinearGradient>
-            </Pressable>
+            <View style={styles.ctaWrap}>
+              <PrimaryButton
+                label="Write the voicemail"
+                onPress={handleGenerate}
+                disabled={isPremium && mode === "manual" && !situation.trim()}
+              />
+            </View>
           </Animated.View>
         ) : (
-          <AgentPipeline currentStep={step} steps={steps} />
+          <Animated.View entering={FadeIn.duration(400)} style={styles.waitWrap}>
+            <Text style={styles.eyebrow}>writing</Text>
+            <View style={styles.hairline} />
+            <Text style={styles.waitStage}>
+              {WAIT_STAGES[Math.min(step, WAIT_STAGES.length - 1)]}
+            </Text>
+            <Text style={styles.waitHonest}>This can take a minute.</Text>
+          </Animated.View>
         )}
 
         {error && <Text style={styles.errorText}>{error}</Text>}
       </ScrollView>
       <BottomNav />
     </LinearGradient>
-  );
-}
-
-// ─── Multi-Agent Pipeline Visualization ──────────────────────────────────────
-
-interface AgentPipelineProps {
-  currentStep: number;
-  steps: Array<{ icon: string; label: string }>;
-}
-
-function AgentPipeline({ currentStep, steps }: AgentPipelineProps) {
-  return (
-    <Animated.View entering={FadeIn.duration(400)} style={styles.pipelineContainer}>
-      <View style={styles.pipelineHeader}>
-        <ActivityIndicator size="small" color="#F7D38B" />
-        <Text style={styles.pipelineTitle}>Agents at work</Text>
-      </View>
-      <View style={styles.pipelineSteps}>
-        {steps.map((step, i) => {
-          const isComplete = i < currentStep;
-          const isActive = i === currentStep;
-          const isPending = i > currentStep;
-          return (
-            <Animated.View
-              key={i}
-              entering={FadeIn.delay(i * 100).duration(300)}
-              style={[
-                styles.pipelineStep,
-                isActive && styles.pipelineStepActive,
-                isComplete && styles.pipelineStepComplete,
-              ]}
-            >
-              <View style={[
-                styles.pipelineIconWrap,
-                isActive && styles.pipelineIconWrapActive,
-                isComplete && styles.pipelineIconWrapComplete,
-              ]}>
-                <Ionicons
-                  name={isComplete ? "checkmark" : step.icon as any}
-                  size={14}
-                  color={isActive ? "#F7D38B" : isComplete ? "#A9F7B5" : "#6F7591"}
-                />
-              </View>
-              <Text style={[
-                styles.pipelineLabel,
-                isActive && styles.pipelineLabelActive,
-                isComplete && styles.pipelineLabelComplete,
-              ]}>
-                {step.label}
-              </Text>
-            </Animated.View>
-          );
-        })}
-      </View>
-      <View style={styles.pipelineProgressTrack}>
-        <Animated.View
-          style={[
-            styles.pipelineProgressFill,
-            { width: `${((currentStep + 1) / steps.length) * 100}%` },
-          ]}
-        />
-      </View>
-    </Animated.View>
   );
 }
 
@@ -441,13 +326,12 @@ function VoicemailResult({ result, onReset, isPremium }: { result: LocalVoicemai
 
   return (
     <LinearGradient colors={["#080A17", "#11162B", "#21172D"]} style={styles.gradientBg}>
-      <ScrollView contentContainerStyle={styles.resultScroll} showsVerticalScrollIndicator={false}>
-        <Animated.View entering={ZoomIn.duration(600).springify().damping(14)} style={styles.resultCard}>
-          {/* Avatar */}
+      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        <Animated.View entering={FadeIn.duration(600)} style={styles.resultCard}>
           <AvatarReveal castMember="future_self" size={80} />
 
           <Text style={styles.emotionalCore}>{result.emotionalCore}</Text>
-          <View style={styles.divider} />
+          <View style={styles.hairline} />
 
           {isPremium && result.imageUrl ? (
             <View style={styles.mediaPlaceholder}>
@@ -461,7 +345,7 @@ function VoicemailResult({ result, onReset, isPremium }: { result: LocalVoicemai
                 <Ionicons
                   name={status.playbackState === "playing" ? "pause-circle" : "play-circle"}
                   size={80}
-                  color="#F7D38B"
+                  color={COLORS.gold}
                 />
               </Pressable>
             </View>
@@ -474,15 +358,15 @@ function VoicemailResult({ result, onReset, isPremium }: { result: LocalVoicemai
                 <Ionicons
                   name={status.playbackState === "playing" ? "pause" : "play"}
                   size={28}
-                  color="#101320"
+                  color={COLORS.ink}
                 />
               </View>
               <View style={styles.audioPlayerInfo}>
                 <Text style={styles.audioLabel}>
-                  {status.playbackState === "playing" ? "Playing..." : "Tap to listen"}
+                  {status.playbackState === "playing" ? "Playing" : "Tap to listen"}
                 </Text>
                 <Text style={styles.audioSubtext}>
-                  {result.audioUrl ? "On-device voice synthesis" : "Voice unavailable"}
+                  {result.audioUrl ? "Voiced on-device" : "Voice unavailable"}
                 </Text>
               </View>
             </Pressable>
@@ -490,50 +374,33 @@ function VoicemailResult({ result, onReset, isPremium }: { result: LocalVoicemai
 
           <Text style={styles.transcript}>"{result.transcript}"</Text>
 
-          {/* Behind the scenes: multi-agent critique */}
           {result.critique ? (
-            <View style={styles.critiqueBox}>
-              <View style={styles.critiqueHeader}>
-                <Ionicons name="film-outline" size={14} color="#F7D38B" />
-                <Text style={styles.critiqueTitle}>Director's notes</Text>
-              </View>
+            <View style={styles.critiqueSection}>
+              <Text style={styles.sectionLabel}>how it was read back</Text>
+              <View style={styles.hairline} />
               <Text style={styles.critiqueText}>{result.critique}</Text>
             </View>
           ) : null}
 
-          {/* Tier badge */}
+          {/* Which line produced this is a state, said once in small caps. */}
           {result.generationTier ? (
-            <View style={styles.tierBadgeWrap}>
-              <View style={[styles.tierBadge, result.generationTier === "premium" && styles.tierBadgePremium]}>
-                <Ionicons
-                  name={result.generationTier === "premium" ? "star" : "star-outline"}
-                  size={10}
-                  color={result.generationTier === "premium" ? "#B388FF" : "#8F96B4"}
-                />
-                <Text style={[
-                  styles.tierBadgeText,
-                  result.generationTier === "premium" && styles.tierBadgeTextPremium,
-                ]}>
-                  {result.generationTier === "premium" ? "Awakened" : "Free line"}
-                </Text>
-              </View>
-            </View>
+            <Text style={[styles.stateLine, result.generationTier === "premium" && { color: COLORS.gold }]}>
+              {result.generationTier === "premium" ? "awakened line" : "free line"}
+            </Text>
           ) : null}
 
           <Pressable
-            style={({ pressed }) => [styles.shareButton, pressed && styles.pressed]}
+            style={({ pressed }) => [styles.shareRow, pressed && styles.pressed]}
             onPress={handleShare}
           >
-            <Ionicons name="share-outline" size={16} color="#101320" />
-            <Text style={styles.shareButtonText}>Share the unspoken</Text>
+            <Text style={styles.shareText}>Share the unspoken</Text>
           </Pressable>
 
           <Pressable
-            style={({ pressed }) => [styles.resetButton, pressed && styles.pressed]}
+            style={({ pressed }) => [styles.resetRow, pressed && styles.pressed]}
             onPress={onReset}
           >
-            <Ionicons name="refresh-outline" size={14} color="#8F96B4" />
-            <Text style={styles.resetButtonText}>Generate another</Text>
+            <Text style={styles.resetText}>Write another</Text>
           </Pressable>
         </Animated.View>
       </ScrollView>

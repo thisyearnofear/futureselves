@@ -24,7 +24,6 @@ import AnimatedReanimated, {
   Easing,
   FadeInUp,
   FadeIn,
-  ZoomIn,
   SlideInDown,
 } from "react-native-reanimated";
 import type { CastMember, TransmissionState } from "@/lib/futureself";
@@ -39,7 +38,7 @@ import {
   LetterTitle,
 } from "@/components/letter";
 import { WaveformScrubber } from "@/components/waveform";
-import { TYPE } from "@/lib/design-tokens";
+import { COLORS, TYPE } from "@/lib/design-tokens";
 import { isFirebaseMode, isLocalMode } from "@/lib/ai";
 import {
   openInferencePanel,
@@ -257,20 +256,16 @@ export function TransmissionPlayer({
     }
   }, []);
 
-  const driftY = useSharedValue(0);
-  useEffect(() => {
-    driftY.value = withRepeat(
-      withTiming(-3, { duration: 2800, easing: Easing.inOut(Easing.sin) }),
-      -1,
-      true,
-    );
-  }, []);
-  const cliffhangerDrift = useAnimatedStyle(() => ({
-    transform: [{ translateY: driftY.value }],
-  }));
-
+  // A settled letter is the stillest screen in the product: no drifting
+  // postscript, no breathing aura, no pulsing status light. Motion here used
+  // to run forever after arrival — removed, not tuned (docs/design.md motion
+  // budget; docs/convergence-plan.md Phase 4).
   const dotPulse = useSharedValue(1);
   useEffect(() => {
+    if (!isInArrival) {
+      dotPulse.value = 1;
+      return;
+    }
     dotPulse.value = withRepeat(
       withSequence(
         withTiming(0.35, { duration: 1200, easing: Easing.inOut(Easing.quad) }),
@@ -279,18 +274,8 @@ export function TransmissionPlayer({
       -1,
       false,
     );
-  }, []);
+  }, [isInArrival]);
   const dotStyle = useAnimatedStyle(() => ({ opacity: dotPulse.value }));
-
-  const breatheOpacity = useSharedValue(0);
-  useEffect(() => {
-    breatheOpacity.value = withRepeat(
-      withTiming(0.8, { duration: 5000, easing: Easing.inOut(Easing.sin) }),
-      -1,
-      true,
-    );
-  }, []);
-  const breatheStyle = useAnimatedStyle(() => ({ opacity: breatheOpacity.value }));
 
   return (
     <LinearGradient
@@ -299,10 +284,6 @@ export function TransmissionPlayer({
       end={{ x: 0.5, y: 1 }}
       style={styles.card}
     >
-      <AnimatedReanimated.View 
-        style={[StyleSheet.absoluteFill, breatheStyle, { backgroundColor: AURA_COLORS[transmission.castMember] ?? DEFAULT_AURA, borderRadius: 24 }]} 
-        pointerEvents="none" 
-      />
       <AnimatedReanimated.View entering={FadeInUp.duration(260)} style={styles.headerWrap}>
         <AvatarReveal castMember={transmission.castMember} size={180} />
         <View style={styles.headerCopy}>
@@ -318,10 +299,15 @@ export function TransmissionPlayer({
             </Text>
           )}
         </View>
-        <View style={styles.livePill}>
-          <AnimatedReanimated.View style={[styles.liveDot, dotStyle]} />
-          <Text style={styles.liveText}>{statusLabel}</Text>
-        </View>
+        {/* The status pill reports while work is in flight. A settled letter
+            drops it: the byline already says when it arrived, and three
+            reporters around one letter is two too many. */}
+        {isInArrival ? (
+          <View style={styles.livePill}>
+            <AnimatedReanimated.View style={[styles.liveDot, dotStyle]} />
+            <Text style={styles.liveText}>{statusLabel}</Text>
+          </View>
+        ) : null}
         {/* The pill reports the lane that served this transmission. Tapping it
             opens the session's inference log — the same claim, per request,
             instead of once. This is the demo's proof beat, so it is a
@@ -365,7 +351,7 @@ export function TransmissionPlayer({
       ) : (
         <>
           {hasVoice ? (
-            <AnimatedReanimated.View entering={ZoomIn.duration(500).springify().damping(14)}>
+            <AnimatedReanimated.View entering={FadeIn.duration(500)}>
               {/* The voice is an object here, not a decoration on top of the
                   text: it gets a name, the waveform is its shape, and the
                   letter below is labelled as what it is — the transcript.
@@ -435,7 +421,7 @@ export function TransmissionPlayer({
                   notification; a postscript is correspondence. */}
               <AnimatedReanimated.View
                 entering={FadeInUp.delay(800).duration(1000)}
-                style={[styles.postscript, cliffhangerDrift]}
+                style={styles.postscript}
               >
                 <View style={styles.postscriptRule} />
                 <View style={styles.postscriptRow}>
@@ -1537,7 +1523,7 @@ const styles = StyleSheet.create({
   cast: {
     color: "#F7D38B",
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
     letterSpacing: 1.3,
     textTransform: "uppercase",
     textAlign: "center",
@@ -1560,7 +1546,7 @@ const styles = StyleSheet.create({
   liveText: {
     color: "#F7D38B",
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
     textTransform: "uppercase",
     letterSpacing: 0.8,
   },
@@ -1650,9 +1636,9 @@ const styles = StyleSheet.create({
     marginBottom: 18,
   },
   revealTitle: {
-    color: "#F8F0DE",
+    fontFamily: TYPE.serif,
+    color: COLORS.cream,
     fontSize: 20,
-    fontWeight: "900",
     textAlign: "center",
     letterSpacing: -0.4,
   },
@@ -1700,7 +1686,7 @@ const styles = StyleSheet.create({
     borderCurve: "continuous",
     backgroundColor: "rgba(9,11,24,0.62)",
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
+    borderColor: COLORS.mist,
   },
   playerControls: {
     flex: 1,
@@ -1713,7 +1699,7 @@ const styles = StyleSheet.create({
   playerStatusText: {
     color: "#F8F0DE",
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
     textAlign: "center",
   },
   timeText: {
@@ -1751,7 +1737,7 @@ const styles = StyleSheet.create({
     borderCurve: "continuous",
     backgroundColor: "rgba(9,11,24,0.62)",
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
+    borderColor: COLORS.mist,
   },
   playButton: {
     width: 64,
@@ -1783,7 +1769,7 @@ const styles = StyleSheet.create({
   },
   pendingTitle: {
     color: "#F8F0DE",
-    fontWeight: "800",
+    fontWeight: "700",
     textAlign: "center",
   },
   pendingText: {
@@ -1860,7 +1846,7 @@ const styles = StyleSheet.create({
   rewardBadgeText: {
     color: "#C8A84B",
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
     letterSpacing: 0.4,
   },
   memoryBanner: {
@@ -1901,9 +1887,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   responseTitle: {
-    color: "#F8F0DE",
+    fontFamily: TYPE.serif,
+    color: COLORS.cream,
     fontSize: 16,
-    fontWeight: "900",
     textAlign: "center",
   },
   responseCopy: {
@@ -1927,9 +1913,9 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    backgroundColor: "rgba(255,255,255,0.06)",
+    backgroundColor: COLORS.mistSoft,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
+    borderColor: COLORS.mist,
   },
   reactionButtonActive: {
     backgroundColor: "#F7D38B",
@@ -1938,7 +1924,7 @@ const styles = StyleSheet.create({
   reactionText: {
     color: "#F7D38B",
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   reactionTextActive: {
     color: "#101320",
@@ -1952,7 +1938,7 @@ const styles = StyleSheet.create({
   replyToggleText: {
     color: "#F7D38B",
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   replyComposer: {
     width: "100%",
@@ -1964,7 +1950,7 @@ const styles = StyleSheet.create({
     minHeight: 96,
     borderRadius: 20,
     borderCurve: "continuous",
-    backgroundColor: "rgba(255,255,255,0.06)",
+    backgroundColor: COLORS.mistSoft,
     color: "#F8F0DE",
     padding: 15,
     fontSize: 15,
@@ -1987,7 +1973,7 @@ const styles = StyleSheet.create({
   replySubmitText: {
     color: "#101320",
     fontSize: 13,
-    fontWeight: "900",
+    fontWeight: "700",
   },
   arrivalToast: {
     flexDirection: "row",
@@ -2043,7 +2029,7 @@ const styles = StyleSheet.create({
   partRule: {
     flex: 1,
     height: 1,
-    backgroundColor: "rgba(255,255,255,0.08)",
+    backgroundColor: COLORS.mist,
   },
   // ─── Preparing state ───
   preparingShell: {
@@ -2056,7 +2042,7 @@ const styles = StyleSheet.create({
     borderCurve: "continuous",
     backgroundColor: "rgba(9,11,24,0.62)",
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
+    borderColor: COLORS.mist,
   },
   preparingOrb: {
     width: 56,
@@ -2076,7 +2062,7 @@ const styles = StyleSheet.create({
   preparingTitle: {
     color: "#F8F0DE",
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   preparingHint: {
     color: "#8F96B4",
@@ -2110,6 +2096,6 @@ const styles = StyleSheet.create({
   retryButtonText: {
     color: "#101320",
     fontSize: 12,
-    fontWeight: "900",
+    fontWeight: "700",
   },
 });

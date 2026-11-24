@@ -24,7 +24,7 @@
 
 import { Modal, Pressable, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { TYPE } from "@/lib/design-tokens";
+import { COLORS, HAIRLINE, TYPE } from "@/lib/design-tokens";
 import type { PersonaState } from "@/lib/futureself";
 import {
   inferVoicePresetFromSelectedVoice,
@@ -91,7 +91,7 @@ export function YouSheet({
                 accessibilityLabel="Ritual sound cues"
                 onValueChange={sound.setEnabled}
                 thumbColor={sound.enabled ? "#F7D38B" : "#F8F0DE"}
-                trackColor={{ false: "rgba(255,255,255,0.18)", true: "rgba(247,211,139,0.45)" }}
+                trackColor={{ false: COLORS.mistLine, true: "rgba(247,211,139,0.45)" }}
                 value={sound.enabled}
               />
             </View>
@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 26,
     borderCurve: "continuous",
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
+    borderColor: COLORS.mist,
   },
   content: {
     padding: 24,
@@ -201,7 +201,7 @@ const styles = StyleSheet.create({
     gap: 16,
     paddingTop: 16,
     borderTopWidth: 1,
-    borderTopColor: "rgba(255,255,255,0.06)",
+    borderTopColor: HAIRLINE,
   },
   rowButton: {
     paddingBottom: 2,
@@ -229,14 +229,14 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 22,
     borderRadius: 999,
-    backgroundColor: "rgba(255,255,255,0.07)",
+    backgroundColor: COLORS.mist,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
+    borderColor: COLORS.mist,
   },
   closeText: {
     color: "#F8F0DE",
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   pressed: {
     opacity: 0.78,

@@ -10,6 +10,7 @@
 import { useEffect, useState } from "react";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { COLORS, DIVERGENCE_BAND_COLORS, HAIRLINE } from "@/lib/design-tokens";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -25,15 +26,7 @@ interface DivergenceGaugeProps {
 
 const SEGMENTS = 6;
 
-const SEGMENT_COLORS = [
-  "#F7D38B", // 0 - steady
-  "#F7D38B", // 1 - steady
-  "#E8C87A", // 2 - slight drift
-  "#D4A017", // 3 - flickering
-  "#B8860B", // 4 - flickering
-  "#7850A0", // 5 - shadow close
-  "#5A3A7A", // 6 - shadow
-];
+const SEGMENT_COLORS = DIVERGENCE_BAND_COLORS;
 
 function getExplanation(score: number): string {
   if (score >= 5) return "The line has drifted far. The Shadow is close enough to speak.";
@@ -86,7 +79,7 @@ export function DivergenceGauge({ score, label }: DivergenceGaugeProps) {
                 style={[
                   styles.arcSegment,
                   {
-                    backgroundColor: isActive ? color : "rgba(255,255,255,0.06)",
+                    backgroundColor: isActive ? color : HAIRLINE,
                     borderColor: isActive ? color : "transparent",
                   },
                 ]}
@@ -204,7 +197,7 @@ const styles = StyleSheet.create({
     position: "absolute",
     bottom: 0,
     fontSize: 12,
-    fontWeight: "900",
+    fontWeight: "700",
     letterSpacing: 0.5,
     textTransform: "uppercase",
   },

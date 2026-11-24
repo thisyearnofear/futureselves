@@ -415,6 +415,56 @@ the pattern panel and the close both read declared data.
 - `CI=1 npx expo export --platform web`: passes.
 - `node scripts/verify-submission-readiness.mjs`: 8/8.
 
+## Pass 14 — convergence: the register, enforced
+
+**Surface:** repo-wide (guard) + auth, onboarding, the voicemail line, Today,
+the settled letter, the archive hero, the shared share-copy. Context and
+ordering: `docs/convergence-plan.md`; the critique that prompted it: a static
+review that named the repo "two apps wearing one name."
+
+**What changed, by phase:**
+
+- **The guard (phase 0).** `scripts/verify-design-register.mjs` lints the
+  lintable parts of `docs/design.md` — weight ≥800, raw white/black `rgba`
+  literals, accent gradients, emoji, cold-register alerts (warn-only). The
+  pre-commit hook blocks a staged file that carries them; the census prints
+  what remains. Baseline at creation: 420 blocking violations. After this
+  pass: 195, none on a judge-path file.
+- **The first five minutes (phase 1).** Auth lost the typewriter tagline and
+  the breathing orb aura (both named anti-patterns) and promises honestly.
+  Onboarding shipped ux-direction pass 9: a scripted letter interleaved after
+  name + city, remaining questions framed as answering it, the `1/7` counter
+  and gold-pill CTAs replaced by a hairline progress and quiet "Continue",
+  suggestions as italic-serif whisper lines, a privacy line where the most
+  intimate question is asked, and audio armed on first gesture on web.
+- **The paywall transplant (phase 2).** The "Agents at work" staged pipeline
+  is deleted outright — the spec forbids staged ticks in bold. Credits
+  counters, the AWAKENED badge, the milestone progress bar, and the second
+  purple gradient are gone; entitlement is a state in small caps on a
+  hairline, and the wait names the pipeline's real stage in one line.
+- **The close stays closed (phase 3).** Nudges moved above `DayClose` so a
+  finished day's last line is the voice's; the streak/divergence mini-stats
+  are off Today's hero (they repeat the Voices tab — § One act per screen).
+- **Craft sweep (phase 4).** A settled letter runs zero ambient loops
+  (drifting postscript, breathing aura, pulsing status pill — removed, not
+  tuned). Choice cards no longer spring-bounce on select. Share copy dropped
+  🔮/✨ and the streak-brag frame. User-facing save errors render in-register
+  (`setError`) instead of `Alert.alert`; `PRESS_SCALE` is the spec's 0.98.
+- **Scoped burn-down (phase 5).** Every file a judge touches is clean under
+  the ratchet: `futureself-home.styles.ts` (the ~114-violation whale),
+  `signal.tsx`, `bottom-nav`, `memory`, `you-sheet`, `archive` (stat tiles →
+  totals in small print). The 7-stop divergence band ramp now has one copy in
+  `design-tokens.ts` (`DIVERGENCE_BAND_COLORS`), shared by the hero tint and
+  the gauge.
+
+**Verification.**
+
+- `tsc --noEmit` in `apps/default`: 0 errors.
+- `verify-design-register --staged` on every touched file: 0 blocking.
+- Repo census: 195 blocking violations remaining, all off the judge path
+  (football, drills, challenge, landing, constellation, settings sheets) —
+  visible in `npm run verify:design`, burning down under the ratchet.
+
 ## Queued — next pass, in priority order
 
 The arrival-format set is complete: **whisper**, **voice-first**, **question**,

@@ -73,16 +73,13 @@ export default function ArchiveScreen() {
             <Text style={styles.archiveBody}>
               Pinned transmissions stay near the surface. Every saved line remains easy to reopen.
             </Text>
-            <View style={styles.archiveStatsRow}>
-              <View style={styles.archiveStatCard}>
-                <Text style={styles.archiveStatValue}>{transmissions.length}</Text>
-                <Text style={styles.archiveStatLabel}>saved</Text>
-              </View>
-              <View style={styles.archiveStatCard}>
-                <Text style={styles.archiveStatValue}>{pinnedCount}</Text>
-                <Text style={styles.archiveStatLabel}>pinned</Text>
-              </View>
-            </View>
+            {/* Totals are small print under the title — the letters below are
+                the content, stat tiles over them are the thing § Memory
+                forbids by name. */}
+            <Text style={styles.archiveBody}>
+              {transmissions.length} letter{transmissions.length === 1 ? "" : "s"} kept
+              {pinnedCount > 0 ? ` · ${pinnedCount} pinned` : ""}
+            </Text>
           </View>
 
           <Pressable

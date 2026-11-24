@@ -82,7 +82,7 @@ letters. It should arrive like one, on its day.
 Ordered by expected effect per unit of risk. Each is 1–2 changes on one surface,
 per `docs/design.md`.
 
-### Pass 9 — The letter before the questions (onboarding)
+### Pass 9 — The letter before the questions (onboarding)  ·  **shipped**
 1. **Interleave the product into the form.** After step 2 (name + city), render
    a real letter — generated, or a warm scripted one — addressed to that name in
    that city, from one voice. It is *short* and it asks one question.

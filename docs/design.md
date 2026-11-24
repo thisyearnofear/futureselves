@@ -292,6 +292,14 @@ A ritual that never ends is a feed. The day has to stop, on purpose
 easing, type scale. New styles must import from it; no new `rgba(255,255,255,…)`
 literals in components.
 
+**Enforced, not aspirational.** `scripts/verify-design-register.mjs`
+(`npm run verify:design`) lints the parts of this file a script can check —
+UI weight ≥800, raw `rgba(255,255,255|0,0,0,…)` literals, accent gradients,
+emoji in UI source — and `.githooks/pre-commit` blocks a staged file that
+carries them. The ratchet shape is deliberate: a file you touch must be clean
+to commit; the repo-wide census stays visible and non-blocking. A rule that
+only lives in this doc regresses; a rule in the ratchet converges.
+
 ## Iteration protocol (from MengTo/Skills)
 
 1. Name the treatment (e.g. "eyebrow sections", "specular primary").

@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
   tabLabel: {
     color: "#6F7591",
     fontSize: 10,
-    fontWeight: "900",
+    fontWeight: "700",
     letterSpacing: 0.5,
   },
   tabLabelActive: {

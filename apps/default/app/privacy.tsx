@@ -39,7 +39,7 @@ export default function PrivacyScreen() {
     <View style={styles.root}>
       <StatusBar style="light" />
       <LinearGradient
-        colors={["#080A17", "#0C1024", "#080A17"]}
+        colors={["#080A17", "#11162B", "#21172D"]}
         style={StyleSheet.absoluteFill}
       />
       <SafeAreaView style={styles.safe} edges={["top", "bottom"]}>
@@ -266,7 +266,7 @@ const styles = StyleSheet.create({
   headerWord: {
     color: COLORS.cream,
     fontSize: FONT_SIZE.eyebrow,
-    fontWeight: "800",
+    fontWeight: "700",
     letterSpacing: LETTER_SPACING.eyebrow,
     textTransform: "uppercase",
   },
@@ -281,7 +281,7 @@ const styles = StyleSheet.create({
   eyebrow: {
     color: COLORS.gold,
     fontSize: FONT_SIZE.eyebrow,
-    fontWeight: "800",
+    fontWeight: "700",
     letterSpacing: LETTER_SPACING.eyebrow,
     textTransform: "uppercase",
     marginBottom: SPACE.xs,
@@ -315,7 +315,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     color: COLORS.gold,
     fontSize: FONT_SIZE.eyebrow,
-    fontWeight: "800",
+    fontWeight: "700",
     letterSpacing: LETTER_SPACING.eyebrow,
     textTransform: "uppercase",
     marginBottom: SPACE.sm,

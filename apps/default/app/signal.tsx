@@ -46,6 +46,7 @@ import { AvatarReveal } from "@/components/avatar-reveal";
 import { formatCastMember } from "@/lib/futureself";
 import type { CastMember } from "@/lib/futureself";
 import { castMemberValues } from "../../../packages/domain/src";
+import { COLORS, PRESS_SCALE, TYPE } from "@/lib/design-tokens";
 
 type SignalType = "transmission" | "milestone" | "unlock";
 
@@ -84,7 +85,7 @@ export default function SignalScreen() {
       const link = "futureself.app";
       const message =
         signalType === "milestone"
-          ? `${fromName} is on a ${streak}-day streak talking to their future self. I want in. ${link}`
+          ? `${fromName} has been on the line for ${streak} days — letters from a self who made it. ${link}`
           : signalType === "unlock"
             ? `${fromName} just unlocked ${formatCastMember(castMember)} on Future Selves. I want to hear mine. ${link}`
             : `A voice from ${fromName}'s future self:\n\n"${quote ?? ""}"\n\nI want to hear from mine. ${link}`;
@@ -109,7 +110,7 @@ export default function SignalScreen() {
               <Ionicons name="radio" size={14} color="#F7D38B" />
               <Text style={styles.badgeText}>
                 {signalType === "milestone"
-                  ? "STREAK SIGNAL"
+                  ? "DAYS ON THE LINE"
                   : signalType === "unlock"
                     ? "VOICE UNLOCKED"
                     : "TRANSMISSION RECEIVED"}
@@ -141,10 +142,10 @@ export default function SignalScreen() {
               </>
             ) : (
               <>
-                <Text style={styles.title}>{streak}-day streak</Text>
+                <Text style={styles.title}>{streak} days on the line</Text>
                 <Text style={styles.subhead}>
-                  {fromName} has kept this ritual going for {streak} days straight. The
-                  timeline remembers.
+                  {fromName} has written back to the line for {streak} days. The
+                  line remembers all of it.
                 </Text>
               </>
             )}
@@ -211,20 +212,21 @@ const styles = StyleSheet.create({
   badgeText: {
     color: "#F7D38B",
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
     letterSpacing: 1.5,
   },
   eyebrow: {
     color: "#8F96B4",
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
     letterSpacing: 0.5,
     textTransform: "uppercase",
   },
   title: {
-    color: "#F8F0DE",
-    fontSize: 24,
-    fontWeight: "900",
+    fontFamily: TYPE.serif,
+    color: COLORS.cream,
+    fontSize: TYPE.statement.fontSize,
+    lineHeight: TYPE.statement.lineHeight,
     textAlign: "center",
     letterSpacing: -0.4,
   },
@@ -238,22 +240,22 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   openQuote: {
+    fontFamily: TYPE.serif,
     color: "#F7D38B",
     fontSize: 32,
-    fontWeight: "900",
     lineHeight: 32,
     marginBottom: -6,
   },
   quoteText: {
-    color: "#E8E1D3",
+    fontFamily: TYPE.serifItalic,
+    color: COLORS.cream,
     fontSize: 17,
     lineHeight: 25,
-    fontWeight: "700",
   },
   closeQuote: {
+    fontFamily: TYPE.serif,
     color: "#F7D38B",
     fontSize: 32,
-    fontWeight: "900",
     lineHeight: 32,
     textAlign: "right",
     marginTop: -4,
@@ -278,7 +280,7 @@ const styles = StyleSheet.create({
   ctaButtonText: {
     color: "#080A17",
     fontSize: 16,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   secondaryButton: {
     flexDirection: "row",
@@ -292,7 +294,7 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   pressed: {
-    transform: [{ scale: 0.97 }],
+    transform: [{ scale: PRESS_SCALE }],
     opacity: 0.9,
   },
 });
