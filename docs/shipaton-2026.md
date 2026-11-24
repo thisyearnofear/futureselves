@@ -76,6 +76,18 @@ These require a RevenueCat account and App Store Connect / Google Play Console a
 6. **Create an offering** named `default` containing those products.
 7. **Configure the paywall** in the RevenueCat dashboard (or use a default template — `RevenueCatUI.Paywall` renders whatever's configured there).
 8. **Set the webhook.** RevenueCat dashboard → Integrations → Webhooks → URL = `<your Convex site URL>/revenuecat/webhook`, set a custom `Authorization` header value, and put that same value in Convex as `REVENUECAT_WEBHOOK_SECRET` (`npx convex env set REVENUECAT_WEBHOOK_SECRET <value>`).
+
+   > **Status, 2026-11-24: the code is deployed, the secret is not set.** Prod
+   > (`useful-fly-881`) has the full webhook handler and all ten other env vars,
+   > but no `REVENUECAT_WEBHOOK_SECRET`, so the route cannot authenticate. The
+   > consequence is specific and worth stating plainly: entitlements can only
+   > arrive through the client-side `syncEntitlementFromClient`. A purchase made
+   > on a *different* device, a renewal, an expiration, a refund, or a
+   > `TEMPORARY_ENTITLEMENT_GRANT` during a store outage — none of those reach the
+   > backend until the secret is set. Set it before anyone pays.
+   >
+   > Cross-check: `docs/deploying.md` § Environment variables lists everything
+   > else that is (and is not) configured on prod.
 9. **Copy the platform API keys** into `.env`/EAS secrets as `EXPO_PUBLIC_REVENUECAT_APPLE_API_KEY` / `EXPO_PUBLIC_REVENUECAT_GOOGLE_API_KEY`.
 10. **App Store Connect / Play Console in-app purchase products** must exist and be approved before RevenueCat can sell them — this has its own review lag, start early.
 

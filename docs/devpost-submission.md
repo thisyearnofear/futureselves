@@ -129,6 +129,26 @@ fully-on-device build.
    waveform scrubber, and the rule set in `docs/design.md` they were held to.
    `docs/craft-pass.md` is the record, including the measurement.
 
+9. The second half of the craft work, held to the same protocol (one surface,
+   one or two changes, rule written before code): the day now **closes** in the
+   letter's voice with one line kept for the morning, which the next letter
+   answers as its epigraph (`DayClose`); three ritual cues synthesised from a
+   data spec rather than shipped as binaries (`lib/sound-cues.ts`, with a test
+   that measures the mix); the weekly synthesis rebuilt as a **Sunday letter** in
+   the letter's own type; one quiet mark for "me" opening the four facts about
+   you (`you-sheet.tsx`); and **Today reduced to one act** — word, letter, move,
+   close — with the constellation, the pattern, the threads and the week moved to
+   the tabs that already owned them. `docs/design.md` gained four rules
+   (§ The close, § Register, § One act per screen, § Sound and weight) and
+   `docs/craft-pass.md` passes 9–13 are the record.
+10. The deploy repair, which the demo depended on: prod (`useful-fly-881`) was
+   several passes behind the Vercel-deployed client, so the live app was calling
+   functions that did not exist there and reading state fields the deployed
+   validator never returned. Caught up with `main` and verified by diffing the
+   deployment's function spec before and after — additive only, no schema or data
+   migration. `docs/deploying.md` now records how this ships and what a deploy key
+   cannot verify.
+
 Commits are in the repo history; `git log --since=2026-11-11` is the receipt.
 
 ## Challenges
@@ -176,6 +196,13 @@ Commits are in the repo history; `git log --since=2026-11-11` is the receipt.
 ## Video: shot list (≤3 min, 16:9, English, public on YouTube)
 
 Record with the model **pre-downloaded** and a clean Chrome profile. Two takes.
+
+**Before you hit record:** confirm prod's backend is at least commit `afce3d1`.
+Until that deploy, the live app called `memory.getMemoryLedger` on a backend that
+did not have it, and the letters carried no epigraph — both are on screen in this
+shot list (the epigraph at 0:20–0:35, the ledger if you show the archive). Either
+one failing on camera reads as a broken product rather than a stale deployment.
+Recipe and the human check: `docs/deploying.md`.
 
 | Time | Shot | Say |
 |---|---|---|

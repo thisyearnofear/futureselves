@@ -65,6 +65,40 @@ anyone pays for "Awakened".
 Optional, absent by design: `VENICE_API_KEY` (third fallback), `MELIUS_API_KEY`
 (the Last Voicemail pipeline; the route already degrades).
 
+## What a deploy key cannot do
+
+A deploy key is narrower than a login, and the difference bites exactly when you
+want to check your work:
+
+- **`npx convex insights` refuses it** — *"Insights require user-level
+  authentication. Deploy keys and project keys cannot access team usage data."*
+  So post-deploy error telemetry (function failures, OCC retries, slow queries)
+  needs `npx convex login` as the project owner, or the dashboard. A deploy key
+  can push code and read `function-spec` / `env list` / `data`; it cannot read
+  health.
+- **Deployed queries cannot be smoke-tested from the CLI.** Every read on this
+  backend is an `authQuery`; `npx convex run game:getState` has no identity and
+  fails for the right reason. Proving the *behaviour* of a deploy is a human
+  step, not a shell step (below).
+
+So the deploy-verification chain has a firm part and a soft part. Firm:
+`function-spec` before/after (did the code arrive?), `env list` (is the config
+there?). Soft: the five-minute human check.
+
+## Post-deploy check (human, five minutes)
+
+Run these against the live web app after any backend deploy. Each one names a
+specific function or field, so a failure points at the deploy rather than at
+"the app".
+
+| Check | What it proves | Fails if |
+|---|---|---|
+| Archive → **What the line remembers** | `memory.getMemoryLedger` exists and reads the ledger | the ledger query is missing (this is exactly what was broken on 2026-11-24) |
+| Open a letter on a day *after* you wrote back | `continuity.epigraphQuote`/`epigraphLabel` are being computed and returned | the client shows a letter with no epigraph ever — validator rejected the field |
+| Answer the move, reload the page | `todayChoice` is in the state return; the close stays closed | the page asks you to answer again |
+| Leave a line at the close, reload, then answer the reaction | `saveTransmissionResponse` writes only the fields it is handed | the note or the reaction vanishes when the other is saved |
+| Profit/paywall path if you touched entitlements | `revenuecat.syncEntitlementFromClient` and the webhook route exist | see the missing-secret note in `docs/shipaton-2026.md` §8 |
+
 ## Deploy record
 
 **2026-11-24 — prod caught up with `main`.** Prod was several craft passes behind
