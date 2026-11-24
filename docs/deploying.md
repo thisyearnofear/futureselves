@@ -4,22 +4,35 @@ Two deployment systems, and they are not interchangeable:
 
 | What | Where | How it ships |
 |---|---|---|
-| **Web client** | Vercel (`vercel.json`: `turbo run build --filter=@futureselves/mobile`, output `apps/default/dist`) | Auto-deploy on push to `main` |
-| **Backend** | Convex **prod** `useful-fly-881` (`https://useful-fly-881.convex.cloud`) | **Manual** `npx convex deploy` — no CI does it |
+| **Web client** | Vercel (`vercel.json`: `turbo run build --filter=@futureselves/mobile`, output `apps/default/dist`), live at `futureselves.vercel.app` | Auto-deploy on push to `main` |
+| **Backend** | Convex **prod** `kindly-corgi-249`, region **EU (Ireland)**, `https://kindly-corgi-249.eu-west-1.convex.cloud` / site `https://kindly-corgi-249.eu-west-1.convex.site` | **Manual** `npx convex deploy` — no CI does it |
 
 The client reads its backend address from `apps/default/.env` →
-`EXPO_PUBLIC_CONVEX_URL=https://useful-fly-881.convex.cloud`. That is prod. There
-is no staging.
+`EXPO_PUBLIC_CONVEX_URL=https://kindly-corgi-249.eu-west-1.convex.cloud`. That is
+prod. There is no staging.
 
-## The trap that makes a deploy silently do nothing
+> **2026-11-24 — prod was migrated.** The previous production deployment
+> (`useful-fly-881`) belonged to a Convex project **not owned by the account used
+> day to day**, and the owning account's plan lapsed, which **paused** it. A paused
+> deployment rejects every function call with *"Cannot run functions while this
+> deployment is paused"*. Production was rebuilt as `kindly-corgi-249` on the
+> current account: schema deployed, 370 rows imported, all 11 env vars copied, the
+> RevenueCat webhook repointed. See **Deploy record** at the end.
 
-`packages/backend/.env.local` selects `CONVEX_DEPLOYMENT=dev:hidden-fox-800`. On
-this machine that deployment is **not reachable** (`npx convex env list` →
-*"You don't have access to the selected project"*), so plain CLI commands look
-like they work and change nothing you can observe.
+## Which deployment am I actually pointed at?
 
-The key that actually reaches prod lives in the **root** `.env`:
-`CONVEX_DEPLOY_KEY=prod:useful-fly-881|…`. Export it and the CLI targets prod:
+Three places can disagree, so establish this before changing anything:
+
+| Source | Command |
+|---|---|
+| What the CLI targets | `npx convex env list` (fails or shows the wrong project if the key/local config is stale) |
+| What the client bundle targets | `grep EXPO_PUBLIC_CONVEX_URL apps/default/.env` (Expo reads the **app** dir, not the repo root) |
+| What the *hosted* client targets | its own Vercel env var — neither of the above; verified only by the live site |
+
+`packages/backend/.env.local` selects `CONVEX_DEPLOYMENT=dev:hidden-fox-800`,
+which is not reachable on this machine (*"You don't have access to the selected
+project"*). So plain CLI commands look like they work and change nothing you can
+observe. The key that actually reaches prod lives in the **root** `.env`:
 
 ```bash
 cd packages/backend
@@ -28,7 +41,7 @@ import pathlib
 for line in pathlib.Path('../../.env').read_text().splitlines():
     if line.startswith('CONVEX_DEPLOY_KEY='):
         print(line.split('=',1)[1].strip())")"
-npx convex deploy
+npx convex env list
 ```
 
 **Do not use `npm run deploy`.** That script is
@@ -37,33 +50,139 @@ the *deployment's* environment — which for this repo means client-side
 `EXPO_PUBLIC_*` values and local URLs landing in prod's env. Deploy the code
 separately from the environment, always.
 
+## The trap: a paused, orphaned deployment still accepts a push
+
+This is the most expensive lesson in this document. A deploy key can be **valid
+for a deployment that the dashboard 404s**, because ownership is per-account and
+the key is per-deployment. When that happened here:
+
+- `npx convex deploy` printed success and **changed nothing observable** — the
+  deployment was paused, and a paused deployment still accepts a push and still
+  answers `function-spec`. My "verified" deploy was a **false green**: the spec
+  diff I used as proof came from the same paused deployment, so it agreed with
+  itself.
+- The live error surfaced through a *third* system instead: RevenueCat's webhook
+  test delivery returned **500 "Cannot run functions while this deployment is
+  paused"**.
+- The dashboard confirmed it: `dashboard.convex.dev/d/useful-fly-881` → 404, no
+  search result, team Production slot empty, while `npx convex env list` /
+  `function-spec` / `data` all worked fine on the same deployment name.
+
+So: `function-spec` proves *code arrived somewhere*, never that the thing serving
+traffic is healthy. The only cheap proof of health is a request that crosses a
+process boundary — the webhook matrix in §6, or the live site.
+
 ## Verify a deploy landed (do not trust the command's own success message)
 
 ```bash
 npx convex function-spec > /tmp/after.json     # with the deploy key exported
 ```
 
-Then diff against the spec you captured *before*. This is how the 2026-11-24
-deploy was checked: function count and identifiers, plus a probe for fields the
-new code adds (`todayChoice`, `recentChoices`, `epigraphQuote`, `getMemoryLedger`).
-A deploy that "seemed to do nothing" means a different deployment changed —
-diff the spec, do not re-run the deploy.
+Then diff against the spec you captured *before*, and confirm the target printed by
+the deploy itself (`✔ Deployed Convex functions to https://…`) matches the
+deployment the client is pointed at. Diffing a spec against the same paused
+deployment is how the false green above happened; the diff is only evidence when
+the host in the URL is the host users hit.
 
-## Environment variables (prod, as of 2026-11-24)
+## Environment variables (prod, 11 as of 2026-11-24)
 
-Set: `ANTHROPIC_API_KEY`, `ELEVENLABS_API_KEY`, `FEATHERLESS_API_KEY`,
-`REPLICATE_API_TOKEN`, `BLOOM_PROJECT_ENV`, `BLOOM_PROXY_AUTH_TOKEN`,
-`BLOOM_TRUSTED_ORIGINS`, `JWT_PRIVATE_KEY`, `JWKS`, `SITE_URL`.
-
-**Missing, and it matters:** `REVENUECAT_WEBHOOK_SECRET`. Without it the
-RevenueCat webhook (`packages/backend/convex/http.ts`) cannot authenticate, so
-entitlements only ever arrive through the client-side
-`syncEntitlementFromClient` path — i.e. a purchase made on another device, or a
-lapse/refund processed by RevenueCat, never reaches the backend. Set it before
-anyone pays for "Awakened".
+`ANTHROPIC_API_KEY`, `BLOOM_PROJECT_ENV`, `BLOOM_PROXY_AUTH_TOKEN`,
+`BLOOM_TRUSTED_ORIGINS`, `ELEVENLABS_API_KEY`, `FEATHERLESS_API_KEY`, `JWKS`,
+`JWT_PRIVATE_KEY`, `REPLICATE_API_TOKEN`, `REVENUECAT_WEBHOOK_SECRET`,
+`SITE_URL`.
 
 Optional, absent by design: `VENICE_API_KEY` (third fallback), `MELIUS_API_KEY`
 (the Last Voicemail pipeline; the route already degrades).
+
+`BLOOM_*` belongs to the hackathon tooling path, not the product loop — leave it
+set or remove it deliberately, but don't be surprised by it in `env list`.
+
+### Copying env vars between deployments
+
+`npx convex env get NAME` / `set NAME VALUE` with a different `CONVEX_DEPLOY_KEY`
+per side is enough for single-line values:
+
+```bash
+OLD=$(…root .env, pre-migration…)  NEW=$(…new deployment key…)
+for NAME in $(CONVEX_DEPLOY_KEY=$OLD npx convex env list | cut -d= -f1); do
+  V=$(CONVEX_DEPLOY_KEY=$OLD npx convex env get "$NAME") || continue
+  CONVEX_DEPLOY_KEY=$NEW npx convex env set "$NAME" "$V"
+done
+```
+
+Three values need care:
+
+- **`JWT_PRIVATE_KEY` is multi-line.** `env set NAME "$VALUE"` fails with
+  `error: unknown option '<the PEM header line>'` because the argument begins with
+  `-`, so the CLI parses the key as a flag; and splicing a PEM through shell
+  quoting is exactly how newlines get lost. Use a file:
+  `npx convex env set JWT_PRIVATE_KEY --from-file key.pem`.
+- **Keep the same JWT key pair when importing a snapshot.** Imported
+  `authSessions` / `authRefreshTokens` only verify against the original signing key,
+  so regenerating it logs every existing user out.
+- **`SITE_URL` follows the deployment.** It is the base `convex/auth.ts` builds
+  OAuth redirects from, so it must name the deployment that is actually serving
+  auth.
+
+`env get` prints single-line values faithfully, so a PEM that comes back as one
+line with spaces has been *stored* that way, not merely rendered that way. It is
+still recoverable, and recoverable **provably**: base64 contains no spaces, so
+strip the `BEGIN`/`END` markers, delete all whitespace, re-wrap at 64 columns, and
+then check the private key against the deployment's own `JWKS`:
+
+```python
+key = serialization.load_pem_private_key(pem.encode(), password=None)
+nums = key.public_key().public_numbers()   # compare b64url(n), b64url(e) to JWKS
+```
+
+If the derived public key equals `JWKS`, the reconstruction is exact — that is
+what was done here (RSA-2048, matched on both `n` and `e`), and the same check
+after `--from-file`'d the key proved the new deployment holds a usable pair.
+
+## Moving data to a new deployment
+
+```bash
+# from the old deployment
+npx convex export --path /tmp/prod-backup.zip
+# into the new one (--replace: only the imported tables; use --replace-all to also clear the rest)
+CONVEX_DEPLOY_KEY=$NEW npx convex import --replace -y /tmp/prod-backup.zip
+```
+
+Then **re-export and diff the counts per table** rather than trusting
+`✔ Added N documents`. The migration here matched 20 tables / 370 documents
+exactly, which is the only reason to believe it. `_tables` and `_components` count
+too — including them catches a half-installed component tree.
+
+## RevenueCat webhook (prod)
+
+The webhook is the source of truth for entitlements; the client-side
+`syncEntitlementFromClient` is only a latency patch. Its auth is a static header,
+so the verification matrix is four curls — and it is the fastest health check this
+backend has, because it needs no auth identity:
+
+| Request | Expect | Means |
+|---|---|---|
+| no header | **401** `Unauthorized` | route deployed, secret present, rejecting |
+| `Authorization: Bearer <secret>` | **401** | the scheme is bare, **not** `Bearer` |
+| `Authorization: <secret>`, `{}` body | **400** `Malformed event` | passed auth, rejected the payload — handler live |
+| RevenueCat dashboard → *Send test event* | **200** in the dashboard's delivery log | end to end |
+
+Dashboard: project **Imperfect Breath** → Integrations → Webhooks → *Future Selves
+- Convex prod (awakened)*. URL is
+`https://kindly-corgi-249.eu-west-1.convex.site/revenuecat/webhook`; the
+authorization value is the same string as `REVENUECAT_WEBHOOK_SECRET` and the
+dashboard masks it after saving, so it can be confirmed present but never read
+back.
+
+## OAuth redirects follow the deployment
+
+`@convex-dev/auth` sends providers through
+`https://<deployment>.convex.site/api/auth/callback/<provider>`. When prod moves,
+the **Google / GitHub / Apple console entries must be updated to the new
+deployment's callback URLs** — otherwise sign-in fails at the provider with
+`redirect_uri_mismatch` while everything else looks healthy. This is a console
+step no CLI can do, and it is easy to forget because the old deployment keeps
+answering long enough to hide it.
 
 ## What a deploy key cannot do
 
@@ -72,41 +191,58 @@ want to check your work:
 
 - **`npx convex insights` refuses it** — *"Insights require user-level
   authentication. Deploy keys and project keys cannot access team usage data."*
-  So post-deploy error telemetry (function failures, OCC retries, slow queries)
-  needs `npx convex login` as the project owner, or the dashboard. A deploy key
-  can push code and read `function-spec` / `env list` / `data`; it cannot read
-  health.
+  Post-deploy error telemetry needs `npx convex login` as the project owner, or the
+  dashboard.
 - **Deployed queries cannot be smoke-tested from the CLI.** Every read on this
   backend is an `authQuery`; `npx convex run game:getState` has no identity and
-  fails for the right reason. Proving the *behaviour* of a deploy is a human
-  step, not a shell step (below).
-
-So the deploy-verification chain has a firm part and a soft part. Firm:
-`function-spec` before/after (did the code arrive?), `env list` (is the config
-there?). Soft: the five-minute human check.
+  fails for the right reason. Proving the *behaviour* of a deploy is a human step.
+- **A deploy key cannot prove ownership.** Whose project a deployment belongs to is
+  a dashboard/account fact (see the trap above).
 
 ## Post-deploy check (human, five minutes)
 
 Run these against the live web app after any backend deploy. Each one names a
-specific function or field, so a failure points at the deploy rather than at
-"the app".
+specific function or field, so a failure points at the deploy rather than at "the
+app".
 
 | Check | What it proves | Fails if |
 |---|---|---|
-| Archive → **What the line remembers** | `memory.getMemoryLedger` exists and reads the ledger | the ledger query is missing (this is exactly what was broken on 2026-11-24) |
-| Open a letter on a day *after* you wrote back | `continuity.epigraphQuote`/`epigraphLabel` are being computed and returned | the client shows a letter with no epigraph ever — validator rejected the field |
+| Archive → **What the line remembers** | `memory.getMemoryLedger` exists and reads the ledger | the ledger query is missing (exactly what was broken on 2026-11-24) |
+| Open a letter on a day *after* you wrote back | `continuity.epigraphQuote`/`epigraphLabel` are computed and returned | the client shows a letter with no epigraph ever — validator rejected the field |
 | Answer the move, reload the page | `todayChoice` is in the state return; the close stays closed | the page asks you to answer again |
 | Leave a line at the close, reload, then answer the reaction | `saveTransmissionResponse` writes only the fields it is handed | the note or the reaction vanishes when the other is saved |
-| Profit/paywall path if you touched entitlements | `revenuecat.syncEntitlementFromClient` and the webhook route exist | see the missing-secret note in `docs/shipaton-2026.md` §8 |
+| Sign in with Google | the provider's registered callback names **this** deployment | `redirect_uri_mismatch` (§ above) |
+| RevenueCat webhook matrix (§6) | route, secret and entitlement sync path are live | 500 = paused deployment; 401 with the right secret = scheme/secret mismatch |
 
 ## Deploy record
 
-**2026-11-24 — prod caught up with `main`.** Prod was several craft passes behind
-while Vercel had already shipped the new client, which meant live code was calling
-functions that did not exist there (`memory.getMemoryLedger`) and reading state
-fields the deployed validator never returned. Additive only — no schema change, no
-index change, no data migration (`Schema validation complete`, `No indexes are
-deleted by this push`).
+**2026-11-24 (later) — prod rebuilt as `kindly-corgi-249`.** Old prod
+`useful-fly-881` was paused and orphaned (not owned by this account, owning plan
+lapsed). Rebuild:
+
+1. created `kindly-corgi-249` (EU Ireland) on the current account;
+2. `npx convex deploy` with the new key — schema, indexes and 12 components
+   installed;
+3. `npx convex import --replace` of the 74K snapshot → 370 documents, verified
+   table-by-table by re-export;
+4. copied all 11 env vars, reconstruct-then-prove for `JWT_PRIVATE_KEY` so imported
+   auth sessions stay valid; `SITE_URL` repointed to the new site host;
+5. RevenueCat webhook URL repointed; test delivery **200** (was 500 while paused);
+6. client repointed in the repo: root `.env` (`CONVEX_DEPLOYMENT`,
+   `CONVEX_DEPLOY_KEY`, `EXPO_PUBLIC_CONVEX_URL`, `*_SITE_URL`, `SITE_URL`) and
+   `apps/default/.env`, which had been clobbered into a two-line `PWD=`/`OLDPWD=`
+   stub and now holds the `EXPO_PUBLIC_*` set again.
+
+Still manual after this: the **Vercel** `EXPO_PUBLIC_CONVEX_URL` env var (Vercel
+needs interactive 2FA; no CLI is installed) and the **OAuth console** callback
+URLs.
+
+**2026-11-24 (earlier) — prod caught up with `main`.** Prod was several craft
+passes behind while Vercel had already shipped the new client, which meant live
+code was calling functions that did not exist there
+(`memory.getMemoryLedger`) and reading state fields the deployed validator never
+returned. Additive only — no schema change, no index change, no data migration
+(`Schema validation complete`, `No indexes are deleted by this push`).
 
 Now live that was not: `epigraphQuote`/`epigraphLabel` continuity (a letter can
 quote the note you sent back), the `question` letter shape (days 4, 8, 12…),

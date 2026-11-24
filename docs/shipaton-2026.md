@@ -77,17 +77,20 @@ These require a RevenueCat account and App Store Connect / Google Play Console a
 7. **Configure the paywall** in the RevenueCat dashboard (or use a default template — `RevenueCatUI.Paywall` renders whatever's configured there).
 8. **Set the webhook.** RevenueCat dashboard → Integrations → Webhooks → URL = `<your Convex site URL>/revenuecat/webhook`, set a custom `Authorization` header value, and put that same value in Convex as `REVENUECAT_WEBHOOK_SECRET` (`npx convex env set REVENUECAT_WEBHOOK_SECRET <value>`).
 
-   > **Status, 2026-11-24: the code is deployed, the secret is not set.** Prod
-   > (`useful-fly-881`) has the full webhook handler and all ten other env vars,
-   > but no `REVENUECAT_WEBHOOK_SECRET`, so the route cannot authenticate. The
-   > consequence is specific and worth stating plainly: entitlements can only
-   > arrive through the client-side `syncEntitlementFromClient`. A purchase made
-   > on a *different* device, a renewal, an expiration, a refund, or a
-   > `TEMPORARY_ENTITLEMENT_GRANT` during a store outage — none of those reach the
-   > backend until the secret is set. Set it before anyone pays.
+   > **Status, 2026-11-24 (end of day): done and proven end to end.** Webhook
+   > *Future Selves - Convex prod (awakened)* exists in the *Imperfect Breath*
+   > project, is Active for both Production and Sandbox, all apps, all events, and
+   > posts to `https://kindly-corgi-249.eu-west-1.convex.site/revenuecat/webhook`.
+   > `REVENUECAT_WEBHOOK_SECRET` is set on that deployment, and RevenueCat's own
+   > *Send test event* returned **200** — the same test returned **500** while the
+   > previous deployment was paused, which is how the outage was found.
    >
-   > Cross-check: `docs/deploying.md` § Environment variables lists everything
-   > else that is (and is not) configured on prod.
+   > Two details that silently break this: the header scheme is **bare**
+   > `Authorization: <secret>` (a `Bearer ` prefix is rejected with 401), and the
+   > dashboard **masks the header after saving**, so it can be confirmed present
+   > but never read back — keep the value somewhere you can reach.
+   > `docs/deploying.md` § RevenueCat webhook has the four-curl verification matrix;
+   > § Environment variables lists the other ten vars on prod.
 9. **Copy the platform API keys** into `.env`/EAS secrets as `EXPO_PUBLIC_REVENUECAT_APPLE_API_KEY` / `EXPO_PUBLIC_REVENUECAT_GOOGLE_API_KEY`.
 10. **App Store Connect / Play Console in-app purchase products** must exist and be approved before RevenueCat can sell them — this has its own review lag, start early.
 

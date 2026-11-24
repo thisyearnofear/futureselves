@@ -141,13 +141,23 @@ fully-on-device build.
    the tabs that already owned them. `docs/design.md` gained four rules
    (§ The close, § Register, § One act per screen, § Sound and weight) and
    `docs/craft-pass.md` passes 9–13 are the record.
-10. The deploy repair, which the demo depended on: prod (`useful-fly-881`) was
-   several passes behind the Vercel-deployed client, so the live app was calling
-   functions that did not exist there and reading state fields the deployed
-   validator never returned. Caught up with `main` and verified by diffing the
-   deployment's function spec before and after — additive only, no schema or data
-   migration. `docs/deploying.md` now records how this ships and what a deploy key
-   cannot verify.
+10. The deploy repair, which the demo depended on, and then a second one nobody
+   planned for. First: prod was several passes behind the Vercel-deployed client,
+   so the live app was calling functions that did not exist there and reading
+   state fields the deployed validator never returned — caught up with `main` and
+   verified by diffing the deployment's function spec before and after, additive
+   only. Then the deeper fault: that deployment turned out to be **paused and
+   owned by a different account**, and a paused deployment still accepts a push —
+   so the "verified" deploy above was a false green, and the outage only surfaced
+   when RevenueCat's webhook test returned 500 *"Cannot run functions while this
+   deployment is paused"*. Production was rebuilt end to end on the current
+   account: schema + 12 components deployed, 370 rows across 20 tables imported
+   and verified table-by-table by re-export, all 11 env vars copied (including
+   reconstructing a PEM private key and *proving* it against the deployment's own
+   `JWKS`, so imported auth sessions stay valid), the client repointed, and the
+   RevenueCat webhook moved and re-tested to 200. `docs/deploying.md` is the
+   record of how this ships, what a deploy key cannot verify, and the
+   false-green trap.
 
 Commits are in the repo history; `git log --since=2026-11-11` is the receipt.
 

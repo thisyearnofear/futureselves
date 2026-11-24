@@ -18,9 +18,9 @@ The intent of the **QVAC submission build** (`EXPO_PUBLIC_AI_PROVIDER=local`, EA
 | **Anthropic Claude** | Cloud LLM (transmission text) | `convex/ai.ts:103` | **Disabled.** Client guards `getAIProvider() === "local"` short-circuit before any Convex AI action fires. Also, `ANTHROPIC_API_KEY` is unset in `.env.production`. |
 | **Featherless AI** | Cloud LLM fallback | `convex/ai.ts:211,219` | **Disabled.** Same gate as Anthropic; key unset. |
 | **Venice AI** | Cloud LLM fallback | `convex/ai.ts:231` | **Disabled.** Same gate as Anthropic; key unset. |
-| **ElevenLabs** | Cloud TTS | `convex/game.transmission.ts:235`, `convex/voicemail.native.ts:153`, `convex/generate_sample.ts:19` | **Disabled.** TTS in local mode is on-device via QVAC `chatterbox`. Client guards prevent `voicemail.native.generateNativeVoicemail` from firing. `ELEVENLABS_API_KEY` unset. |
+| **ElevenLabs** | Cloud TTS | `convex/game.transmission.ts:235`, `convex/voicemailNative.ts:153`, `convex/generate_sample.ts:19` | **Disabled.** TTS in local mode is on-device via QVAC `chatterbox`. Client guards prevent `voicemailNative.generateNativeVoicemail` from firing. `ELEVENLABS_API_KEY` unset. |
 | **Replicate** | Avatar image generation | `convex/face.ts:375,423,471` | **Disabled.** `face.generateAvatar` is gated by `!localMode` in `futureself-home.tsx`. Unlock UI still renders; the image call is skipped. `REPLICATE_API_TOKEN` unset. |
-| **Melius MCP** | Agentic orchestration ("Last Voicemail" premium tier) | `convex/melius.ts:27` → `convex/voicemail.ts` | **Disabled.** Premium voicemail is intentionally cloud-only. The free-tier voicemail (`voicemail.native.ts`) is gated off in local mode. `MELIUS_API_KEY` unset. |
+| **Melius MCP** | Agentic orchestration ("Last Voicemail" premium tier) | `convex/melius.ts:27` → `convex/voicemail.ts` | **Disabled.** Premium voicemail is intentionally cloud-only. The free-tier voicemail (`voicemailNative.ts`) is gated off in local mode. `MELIUS_API_KEY` unset. |
 | **Convex** (`*.convex.cloud`, `*.convex.site`) | Auth + cross-device sync | All `useQuery` / `useMutation` / `useAction` hooks | **Enabled** — required for auth heartbeat and game-state persistence. **Carries zero AI input/output.** Onboarding text fields, check-in words/notes, and transmission output are stored in Convex as game state (encrypted at rest by Convex's storage layer); the *inference path* never leaves the device. |
 | **RevenueCat** | Billing / entitlement sync (Shipaton 2026) | `apps/default/lib/revenuecat.ts` (client SDK); `packages/backend/convex/revenuecat.ts` (webhook + sync mutation) | **Enabled, always.** Not gated by `isLocalMode()` — billing is infrastructure, not AI inference, so it's out of scope for the QVAC local-only posture. Carries no AI input/output: only subscription/entitlement state (`app_user_id`, `entitlement_ids`, purchase timestamps). |
 | **Google / GitHub / Apple OAuth** | Optional sign-in providers | `convex/auth.ts:1-9` | **Optional.** Anonymous + Password providers are also wired; the demo persona uses Anonymous, so no third-party identity provider is contacted. Only fires if the user explicitly chooses a social login. |
@@ -54,7 +54,7 @@ The intent of the **QVAC submission build** (`EXPO_PUBLIC_AI_PROVIDER=local`, EA
 - **Endpoint:** `https://api.elevenlabs.io/v1/text-to-speech/{voiceId}`
 - **Call sites:**
   - `convex/game.transmission.ts:235` — synthesises transmission audio in cloud mode
-  - `convex/voicemail.native.ts:153` — synthesises free-tier voicemail audio
+  - `convex/voicemailNative.ts:153` — synthesises free-tier voicemail audio
   - `convex/generate_sample.ts:19` — pre-generates the web demo's sample transmissions
 - **Env var:** `ELEVENLABS_API_KEY` (unset in submission build)
 - **When called (local mode):** never. TTS uses QVAC `chatterbox` (ONNX) on-device via `apps/default/lib/qvac.ts:useLocalTTS`. The voicemail action is also gated client-side in `futureself-home.tsx` so it doesn't fire even if the key were present.

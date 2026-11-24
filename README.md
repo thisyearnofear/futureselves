@@ -242,7 +242,7 @@ graph TB
   - `EXPO_PUBLIC_QVAC_DEFAULT_TTS=chatterbox`
   - `EXPO_PUBLIC_QVAC_DEFAULT_STT=WHISPER_EN_BASE_Q8_0`
   - `EXPO_PUBLIC_AUDIT_LOG=1` → writes the structured JSONL audit artifact on every launch (see `docs/audit-log.md`)
-  - `EXPO_PUBLIC_CONVEX_URL=https://useful-fly-881.convex.cloud` → real deployed backend
+  - `EXPO_PUBLIC_CONVEX_URL=https://kindly-corgi-249.eu-west-1.convex.cloud` → real deployed backend
 
 ### Building from source
 
@@ -305,7 +305,7 @@ Voicemails are **earned through progression**, not freely available:
 
 ### Technical architecture
 
-- **Free path**: `voicemail.native.ts` → `ai.ts` (direct AI calls) → ElevenLabs
+- **Free path**: `voicemailNative.ts` → `ai.ts` (direct AI calls) → ElevenLabs
 - **Premium path**: `voicemail.ts` → `melius.ts` (Melius MCP) → ElevenLabs + image + video
 
 ## Notes

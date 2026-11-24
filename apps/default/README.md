@@ -79,7 +79,7 @@ The app runs transmissions, TTS, STT, and embeddings locally via the [QVAC SDK](
 
 `isLocalMode()` from `lib/ai.ts` is honoured everywhere a Convex action would otherwise reach a third-party API. Three fire-and-forget actions are guarded inside `components/futureself-home.tsx`:
 
-- `voicemail.native.generateNativeVoicemail` (would call Anthropic + ElevenLabs) — Day-1 welcome trigger skips entirely in local mode.
+- `voicemailNative.generateNativeVoicemail` (would call Anthropic + ElevenLabs) — Day-1 welcome trigger skips entirely in local mode.
 - `face.generateAvatar` (would call Replicate) — voice-unlock avatar generation no-ops in local mode; the unlock UI still renders.
 - `synthesis.generateWeeklySynthesis` (would call Anthropic) — weekly synthesis handler early-returns with an Alert explaining the local-only build isn't shipping the 7-day log.
 

@@ -12,8 +12,8 @@
         "EXPO_PUBLIC_QVAC_DEFAULT_TTS": "chatterbox",
         "EXPO_PUBLIC_QVAC_DEFAULT_STT": "WHISPER_EN_BASE_Q8_0",
         "EXPO_PUBLIC_AUDIT_LOG": "1",
-        "EXPO_PUBLIC_CONVEX_URL": "https://useful-fly-881.convex.cloud",
-        "EXPO_PUBLIC_CONVEX_SITE_URL": "https://useful-fly-881.convex.site"
+        "EXPO_PUBLIC_CONVEX_URL": "https://kindly-corgi-249.eu-west-1.convex.cloud",
+        "EXPO_PUBLIC_CONVEX_SITE_URL": "https://kindly-corgi-249.eu-west-1.convex.site"
       },
       "android": {
         "buildType": "apk"
@@ -25,8 +25,8 @@
       "env": {
         "EXPO_PUBLIC_AI_PROVIDER": "local",
         "EXPO_PUBLIC_AUDIT_LOG": "1",
-        "EXPO_PUBLIC_CONVEX_URL": "https://useful-fly-881.convex.cloud",
-        "EXPO_PUBLIC_CONVEX_SITE_URL": "https://useful-fly-881.convex.site"
+        "EXPO_PUBLIC_CONVEX_URL": "https://kindly-corgi-249.eu-west-1.convex.cloud",
+        "EXPO_PUBLIC_CONVEX_SITE_URL": "https://kindly-corgi-249.eu-west-1.convex.site"
       },
       "ios": {
         "simulator": true
@@ -41,8 +41,8 @@
         "EXPO_PUBLIC_FIREBASE_PROJECT_ID": "futureselves-hybrid-ai",
         "EXPO_PUBLIC_FIREBASE_APP_ID": "1:351378596053:web:021d4f4b80fb01c1db025c",
         "EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID": "351378596053",
-        "EXPO_PUBLIC_CONVEX_URL": "https://useful-fly-881.convex.cloud",
-        "EXPO_PUBLIC_CONVEX_SITE_URL": "https://useful-fly-881.convex.site"
+        "EXPO_PUBLIC_CONVEX_URL": "https://kindly-corgi-249.eu-west-1.convex.cloud",
+        "EXPO_PUBLIC_CONVEX_SITE_URL": "https://kindly-corgi-249.eu-west-1.convex.site"
       },
       "android": {
         "buildType": "apk"
@@ -56,8 +56,8 @@
         "EXPO_PUBLIC_QVAC_DEFAULT_TTS": "chatterbox",
         "EXPO_PUBLIC_QVAC_DEFAULT_STT": "WHISPER_EN_BASE_Q8_0",
         "EXPO_PUBLIC_AUDIT_LOG": "1",
-        "EXPO_PUBLIC_CONVEX_URL": "https://useful-fly-881.convex.cloud",
-        "EXPO_PUBLIC_CONVEX_SITE_URL": "https://useful-fly-881.convex.site"
+        "EXPO_PUBLIC_CONVEX_URL": "https://kindly-corgi-249.eu-west-1.convex.cloud",
+        "EXPO_PUBLIC_CONVEX_SITE_URL": "https://kindly-corgi-249.eu-west-1.convex.site"
       },
       "android": {
         "buildType": "apk"

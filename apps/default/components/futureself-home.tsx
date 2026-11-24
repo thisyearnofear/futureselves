@@ -141,11 +141,12 @@ export function FutureselfHome({
   const convexClient = useConvex();
   const generateAvatarUploadUrl = useMutation(api.face.generateAvatarUploadUrl);
   const saveClientAvatar = useMutation(api.face.saveClientAvatar);
-  // The module is `convex/voicemail.native.ts`, so Convex namespaces it under
-  // "voicemail.native". `api.voicemail_native` never resolved — this call was
-  // dead on arrival, and the restored typing is what surfaced it.
+  // `convex/voicemailNative.ts`. It was `voicemailNative.ts` before, and Convex
+  // skips `*.native.ts` (React Native platform suffix) — so the module was never
+  // bundled, never deployed, and this call could only ever throw. Renamed rather
+  // than deleted because the Day-1 welcome path was the intent.
   const generateWelcomeVoicemail = useAction(
-    api["voicemail.native"].generateNativeVoicemail,
+    api.voicemailNative.generateNativeVoicemail,
   );
 
   // Debug mutations
@@ -333,7 +334,7 @@ export function FutureselfHome({
   }, [isMilestone, hasTransmissionToday]);
 
   // Day 1 Welcome Voicemail: auto-trigger a free voicemail after the very first transmission.
-  // Guarded by !localMode because the underlying Convex action (voicemail.native.generateNativeVoicemail)
+  // Guarded by !localMode because the underlying Convex action (voicemailNative.generateNativeVoicemail)
   // calls Anthropic + ElevenLabs server-side and would break the submission's "zero bytes leave the
   // device" thesis. On-device voicemail synthesis is tracked separately; for now, local mode is
   // strictly cloud-free.

@@ -155,7 +155,7 @@ Things you only catch after the integration is "done":
 
 - **Freeze + setState-in-render bug.** `app/_layout.tsx` was calling the parent `setPrewarmState` during render via `QVACPrewarmUpdater`. Object literal → fresh reference every tick → infinite re-render loop → page froze + React emitted "Cannot update a component while rendering a different component." Moved the publish into a `useEffect` keyed on primitive status strings.
 - **Three cloud-call leaks in local mode.** The transmission flow was clean, but three fire-and-forget Convex actions in `futureself-home.tsx` still hit cloud APIs regardless of provider:
-  - `voicemail.native.generateNativeVoicemail` → Anthropic + ElevenLabs (Day-1 welcome)
+  - `voicemailNative.generateNativeVoicemail` → Anthropic + ElevenLabs (Day-1 welcome)
   - `face.generateAvatar` → Replicate (voice-unlock avatars)
   - `synthesis.generateWeeklySynthesis` → Anthropic (weekly synthesis)
 

@@ -30,6 +30,7 @@ import type * as users from "../users.js";
 import type * as validators from "../validators.js";
 import type * as voice from "../voice.js";
 import type * as voicemail from "../voicemail.js";
+import type * as voicemailNative from "../voicemailNative.js";
 
 import type {
   ApiFromModules,
@@ -60,6 +61,7 @@ declare const fullApi: ApiFromModules<{
   validators: typeof validators;
   voice: typeof voice;
   voicemail: typeof voicemail;
+  voicemailNative: typeof voicemailNative;
 }>;
 
 /**

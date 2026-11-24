@@ -70,7 +70,7 @@ None of these could be seen while the types were collapsed. All are fixed:
 |---|---|
 | `stateReturnValidator` had no `currentSynthesis` | `getState` returned a field the validator didn't declare. The weekly synthesis could never survive return validation — the panel existed and could never populate. |
 | `toPersonaReturn` dropped `tier`, `premiumSource`, `voicemailCredits` | The client's persona never carried the entitlement, and the premium voicemail gate compared `undefined` to `"premium"` — it could never pass. The gate now reads those fields through `voicemail.getPremiumVoicemailContext`. |
-| `api.voicemail_native.generateNativeVoicemail` | The module is `voicemail.native.ts`, so the generated key is `api["voicemail.native"]`. The free-tier voicemail call could only ever throw. |
+| `api.voicemail_native.generateNativeVoicemail` | The module was `voicemail.native.ts`, and **Convex skips `*.native.ts`** (React Native's platform-suffix convention), so the module was never bundled or deployed on any deployment. `api.voicemail_native` did not exist; naming the key `api["voicemail.native"]` only moved the failure into a hand-patched `_generated/api.d.ts`. Fixed at the cause: renamed `voicemailNative.ts`. |
 | `football.ts` used `.filter((s) => s.completedAt …)` | Convex's filter predicate receives a `FilterBuilder`, not the document. The predicate never filtered; progress calculations silently included unfinished sessions. |
 | `primary-button.tsx` used `<Animated.View>` without importing `Animated` | Would crash for any consumer of the shared button. |
 | `expo-file-system` was not installed at all | Three modules imported it (`audio-cache`, `audit-log`, `local-voicemail`), and SDK 54+ moved the mutable API to `expo-file-system/legacy`. Native audio caching was dead on arrival. |
@@ -93,8 +93,13 @@ None of these could be seen while the types were collapsed. All are fixed:
 - `packages/backend/tsconfig.json` maps `@/lib/*` to `apps/default/lib/*` to
   match `vitest.config.ts`, so the backend tests that exercise pure client
   helpers also typecheck.
-- `_generated/` is normally produced by `npx convex codegen`, which needs
-  project access. When it can't run, patch `_generated/api.d.ts` by hand
-  exactly as codegen would (one import + one key per module — including
-  `"voicemail.native"`) and note it in the commit. The next successful deploy
-  will regenerate the same content.
+- `_generated/` is produced by `npx convex codegen`. It needs project access, so
+  on this machine it only runs with `CONVEX_DEPLOY_KEY` exported (the locally
+  selected dev deployment is unreachable and codegen refuses without it).
+  **Never hand-patch `_generated/api.d.ts`.** If codegen does not list a module
+  you expect, the module is invisible to Convex, not mis-named: Convex skips
+  `*.native.ts` (`voicemail.native.ts` was silently dead for months) and test
+  files. Rename the file so the bundler sees it. A hand-patched key makes the
+  call site typecheck against an API that does not exist, and the next real
+  codegen deletes it — which is how the `voicemail.native` error resurfaced on
+  2026-11-24 after being "fixed" in this file's earlier revision.
