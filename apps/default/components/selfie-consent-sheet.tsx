@@ -13,6 +13,7 @@ import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { useAction } from "convex/react";
 import { api } from "@/convex/_generated/api";
+import { CONVEX_CLOUD_URL } from "@/lib/convex-endpoint";
 import type { CastMember } from "@/lib/futureself";
 import { formatCastMember } from "@/lib/futureself";
 import { isFirebaseMode } from "@/lib/ai";
@@ -92,10 +93,7 @@ export function SelfieConsentSheet({
         name: "selfie.jpg",
       } as any);
 
-      const uploadUrl = process.env.EXPO_PUBLIC_CONVEX_URL!.replace(
-        "/api",
-        "/api/storage",
-      );
+      const uploadUrl = `${CONVEX_CLOUD_URL}/api/storage`;
       const uploadResponse = await fetch(uploadUrl, {
         method: "POST",
         body: formData,

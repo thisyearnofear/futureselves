@@ -12,8 +12,9 @@ import { OnDeviceReadinessProvider, type OnDeviceReadinessState } from "@/lib/on
 import { InferenceLanePanel } from "@/components/inference-lane-panel";
 import { configureRevenueCat, identifyRevenueCatUser, useCustomerInfo } from "@/lib/revenuecat";
 import { api } from "@/convex/_generated/api";
+import { CONVEX_CLOUD_URL } from "@/lib/convex-endpoint";
 
-const convex = new ConvexReactClient(process.env.EXPO_PUBLIC_CONVEX_URL!, {
+const convex = new ConvexReactClient(CONVEX_CLOUD_URL, {
     unsavedChangesWarning: false,
 });
 
