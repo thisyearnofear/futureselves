@@ -229,28 +229,55 @@ value.
 - **Delete the old key in the same sitting.** Creating the replacement is not
   rotation until the previous key is gone.
 
-## Vercel needs a human, twice
+## Vercel: what it needs, and what it must never decide
 
-The web client's backend address lives in **Vercel's own** environment variables
-(Project → Settings → Environment Variables, `EXPO_PUBLIC_CONVEX_URL` +
-`EXPO_PUBLIC_CONVEX_SITE_URL`, "Production and Preview"), which the repo's `.env`
-files do not touch. There is no Vercel CLI installed here, so this is a dashboard
-step — and Vercel asks for a 6-digit authenticator code **twice**: once to log in,
-and again as a step-up challenge to reveal or edit an environment variable. It is
-worth doing the login and the edit in one sitting rather than discovering the
-second prompt mid-task.
+**The backend address is no longer a Vercel setting.** It is
+`apps/default/lib/convex-endpoint.ts`, a committed constant. The project's
+`EXPO_PUBLIC_CONVEX_URL` variable still exists in the dashboard and is now
+vestigial — the client does not read it. That is deliberate: the dashboard value
+was wrong for hours during this migration, and could not be fixed without an
+interactive 2FA step (see below), so it had the power to keep the live site
+pointed at a paused deployment with no code change to review.
 
-Verify from the outside afterwards:
+If the backend ever moves again, edit that file. Nothing else.
+
+What Vercel still owns is the **build**, and it asks for a 6-digit authenticator
+code **twice**: once to log in, and again as a step-up challenge before revealing
+or editing any environment variable. Budget for both prompts. A cached CLI token
+at `~/Library/Application Support/com.vercel.cli/auth.json` does not help — it
+expires, and an expired one answers `403 invalidToken` with no refresh path from
+outside the CLI.
+
+Verify a deploy from the outside, without the dashboard:
 
 ```bash
 curl -s https://futureselves.vercel.app/ | grep -o 'entry-[a-z0-9]*\.js'
 curl -s https://futureselves.vercel.app/_expo/static/js/web/<that-file> \
-  | grep -c kindly-corgi-249      # must be ≥1
+  | grep -c kindly-corgi-249      # must be 1; 0 means the bundle is stale
 ```
 
-A live bundle that still contains the *old* deployment name is the signature of a
-stale Vercel env var — and note that `dist/` is baked at build time, so a rebuild
-is required; changing the variable alone does nothing to the deployed bundle.
+## The build must be reproducible: the lockfile is committed
+
+Vercel's install command is `npm install --force`. With `package-lock.json`
+gitignored (as it was until 2026-11-24), every deploy resolved dependencies
+fresh and could land an internally inconsistent set. It did:
+
+```
+Unable to resolve module expo/internal/bundle-origin
+  from node_modules/expo-asset/build/AssetSources.js
+```
+
+`expo-asset` had resolved newer than `expo`; the newer one imports a module only
+newer `expo` ships. The build errored, production kept serving the previous
+bundle, and the deploy log blamed nothing more specific than
+`turbo run build --filter=@futureselves/mobile exited with 1`.
+
+So: `package-lock.json` is committed, and it is the single source of truth for
+dependency versions. `npm install --force` at the repo root honours it. A
+lockfile that is *newer* than `node_modules` is itself a trap — this machine built
+fine while CI failed for exactly that reason — so after pulling, run
+`npm install --force` and confirm `node -e "require('./node_modules/expo/package.json').version"`
+matches the lockfile before concluding a build failure is mysterious.
 
 ## Post-deploy check (human, five minutes)
 
@@ -292,9 +319,26 @@ lapsed). Rebuild:
    `apps/default/.env`, which had been clobbered into a two-line `PWD=`/`OLDPWD=`
    stub and now holds the `EXPO_PUBLIC_*` set again.
 
-Still manual after this: the **Vercel** `EXPO_PUBLIC_CONVEX_URL` env var (Vercel
-needs interactive 2FA; no CLI is installed). OAuth consoles need nothing — see
-§ OAuth redirects.
+Two follow-ups came out of the live verification, both now closed:
+
+- **The live bundle was stale for hours.** `package-lock.json` had been gitignored,
+  so Vercel's fresh resolve produced a mismatched `expo`/`expo-asset` pair and
+  every build after `17008be` errored. Committed the lockfile (see § The build must
+  be reproducible).
+- **The live bundle pointed at the paused deployment** even after a successful
+  rebuild, because the address came from a Vercel env var that never updated —
+  editing it needs an interactive 2FA step-up, and the variable's own history
+  confirms it was never changed. Replaced with a committed constant
+  (`apps/default/lib/convex-endpoint.ts`); see § Vercel: what it needs, and what it
+  must never decide.
+
+Verified against the live site afterwards, in a browser: `futureselves.vercel.app`
+loads, **Begin** signs in anonymously on the new backend, onboarding renders
+(1/7 → 2/7 after a mutation), and a re-export shows `users +1`, `authAccounts +1`,
+`authSessions +1` — i.e. the write reached the database, not just the UI. That
+anonymous test user is still in prod with no persona attached.
+
+OAuth consoles need nothing — see § OAuth redirects.
 
 **2026-11-24 (earlier) — prod caught up with `main`.** Prod was several craft
 passes behind while Vercel had already shipped the new client, which meant live
