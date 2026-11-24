@@ -211,7 +211,14 @@ Closed:
 
 Open — blocking:
 
-- [ ] **Serve the deployed build in firebase mode**: `EXPO_PUBLIC_AI_PROVIDER=firebase` + the five Firebase identifiers + the App Check debug token in the Vercel env; verify on a cold visit that the pill reads "On your device"
+- [x] **Serve the deployed build in firebase mode** — done 2026-11-24, but *in code*: the five identifiers moved to `apps/default/lib/firebase-config.ts` and `getAIProvider()` now treats a web build carrying that config as the hybrid build, so no dashboard value can silently flip it back. Verified in the deployed bundle (`futureselves-hybrid-ai` present) after it had been absent for the site's entire life
+- [ ] **Make the AI backend reachable from the deployed origin.** Sending a real transmission on `futureselves.vercel.app` saved a *scripted* fallback: the `transmissions` record carried no `inferenceSource` and no `model`, which only happens when the AI Logic call threw. Probing from the live origin with the committed key returns
+  `403 PERMISSION_DENIED / ACCESS_DENIED (googleapis.com)` from
+  `generativelanguage.googleapis.com`, so this is not App Check — the API or the key
+  itself refuses the call. Fix in the Firebase/Cloud console: enable the Generative
+  Language / Firebase AI Logic API for `futureselves-hybrid-ai`, and check the browser
+  key's **API restrictions** (must allow that API) and **HTTP referrer** restrictions
+  (must include `https://futureselves.vercel.app/*` and `http://localhost:8081/*`)
 - [ ] **Chrome Prompt API origin trial registered + token served** on the hosted origin (`Origin-Trial` header or meta tag). Without this, on-device cannot fire for any external judge
 - [ ] **Chrome Prompt API smoke test**: Chrome 139+, `inferenceSource === "on_device"` observed for a free-tier transmission
 - [ ] **Web on-device readiness**: probe `LanguageModel.availability()`, surface download progress through `ColdStartProgress` (today web is hardcoded "ready", so a multi-minute model download looks like a hang)

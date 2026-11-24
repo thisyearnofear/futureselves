@@ -279,6 +279,32 @@ fine while CI failed for exactly that reason — so after pulling, run
 `npm install --force` and confirm `node -e "require('./node_modules/expo/package.json').version"`
 matches the lockfile before concluding a build failure is mysterious.
 
+## The build's *mode* is part of the deploy
+
+Two settings decided, in a hosting dashboard, whether the deployed app ran the
+pipeline it is submitted on: `EXPO_PUBLIC_AI_PROVIDER` and the five Firebase
+identifiers. Neither was present on the Vercel project, `turbo.json` declared no
+`env` (so Turbo's strict mode stripped undeclared variables anyway), and the
+consequence was invisible from the repo: the live bundle contained no
+`futureselves-hybrid-ai` string, `getAIProvider()` returned `"cloud"` on web, and
+every visitor got the legacy pipeline while local builds were perfect.
+
+Both are now facts in source: `apps/default/lib/firebase-config.ts` holds the
+public web config (identifiers, not credentials — App Check and rules are the
+access control), `getAIProvider()` reads it, and `turbo.json` declares `globalEnv`
+so nothing is stripped silently. The App Check debug token stays in the
+environment because that one *is* a credential.
+
+Verify a deployed build's mode the same way as its backend URL — probe the bundle:
+
+```bash
+curl -s https://futureselves.vercel.app/ | grep -o 'entry-[a-z0-9]*\.js'
+curl -s https://futureselves.vercel.app/_expo/static/js/web/<that-file> \
+  | grep -c futureselves-hybrid-ai    # must be ≥1 in a hybrid build
+```
+
+A bundle without that string is not a hybrid build, whatever the dashboard says.
+
 ## Post-deploy check (human, five minutes)
 
 Run these against the live web app after any backend deploy. Each one names a
