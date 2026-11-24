@@ -103,7 +103,7 @@ The AI path for the #BuildHybridAI submission build (`EXPO_PUBLIC_AI_PROVIDER=fi
 - **Client:** `apps/default/lib/firebase.ts` (app init, `GoogleAIBackend`, App Check) and `lib/firebase-ai.ts` (one `getGenerativeModel` call site, `InferenceMode.PREFER_ON_DEVICE` for free / `PREFER_IN_CLOUD` for Awakened).
 - **What crosses the wire:** prompt text when the request is served in the cloud; nothing when it is served on-device. `response.inferenceSource` (`"on_device"` / `"in_cloud"`) is persisted on `transmissions.inferenceSource` and shown to the user as a pill.
 - **Modalities:** text + structured JSON (transmissions, weekly synthesis), TTS (`gemini-3.8-flash-tts`), image (`gemini-3.1-flash-image`, billing required), and the Gemini Live API (`gemini-3.1-flash-live-preview`, Awakened, web).
-- **App Check:** mandatory — debug token path implemented for the submission; reCAPTCHA v3 site key is the post-submission upgrade.
+- **App Check:** mandatory, and **live** — the web app is registered under *Fraud Defense (reCAPTCHA Enterprise)*; the key id is committed in `lib/firebase-config.ts` and the SDK uses `ReCaptchaEnterpriseProvider`. Classic reCAPTCHA v3 can no longer be registered for a new web app (the console disables the field). Debug-token path still exists for dev/native. Free tier, no billing account.
 - **Not AI Logic:** the `expo-ai` native on-device lane (`lib/firebase-ai.ts:generateOnDeviceText`) calls the same ML Kit / Apple Foundation Models runtimes outside the SDK surface. Out of scope for the Web submission — see `docs/firebase-hybrid-ai.md` § Platform scope.
 
 ### 9. OAuth providers (Google / GitHub / Apple)

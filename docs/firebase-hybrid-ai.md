@@ -107,6 +107,64 @@ Observability gaps worth closing before recording:
   403s on addFirebase — use SA impersonation for future REST setup.
 - **Quota form:** Sprint deadlines Nov 18 / Nov 25 for billing-required
   models (Imagen, TTS billing tiers). File by Nov 18 if needed.
+- **Billing:** still Spark / $0 — no billing account is attached to the
+  project, and nothing provisioned so far required one.
+
+### App Check — registered under Fraud Defense (2026-11-24)
+
+Registration was the last gate between the deployed site and the hybrid lane,
+and the obvious route was a dead end:
+
+1. A classic reCAPTCHA v3 key was minted at `google.com/recaptcha/admin`
+   (score-based, domains `futureselves.vercel.app` + `localhost`).
+2. The Firebase App Check panel **refuses it**: choosing *reCAPTCHA* renders
+   the secret-key field `disabled` with *"reCAPTCHA Classic is deprecated,
+   please use Google Cloud Fraud Defense instead"*, and Save stays greyed out.
+   Classic keys can no longer be registered for a new web app at all.
+3. So the provider is **Fraud Defense (reCAPTCHA Enterprise)**:
+
+```bash
+gcloud services enable recaptchaenterprise.googleapis.com \
+  --project futureselves-hybrid-ai
+# score-based website key, no billing account required
+curl -X POST \
+  "https://recaptchaenterprise.googleapis.com/v1/projects/futureselves-hybrid-ai/keys" \
+  -H "Authorization: Bearer $(gcloud auth print-access-token)" \
+  -H "Content-Type: application/json" \
+  -d '{"displayName":"Future Selves web","webSettings":{"integrationType":"SCORE",
+       "allowAllDomains":false,
+       "allowedDomains":["futureselves.vercel.app","localhost"]}}'
+```
+
+The returned key id (a `6L…` string) is the site key. It was entered on
+App Check → Apps → *Future Selves Web* → **Fraud Defense**, which then reads
+`Fraud Defense — ✅ Registered`. The key is committed as
+`FIREBASE_APPCHECK_SITE_KEY` in `lib/firebase-config.ts`, and the SDK uses
+`ReCaptchaEnterpriseProvider` — the provider class must match what was
+registered, so `ReCaptchaV3Provider` sends tokens the console will not honour.
+
+Cost: reCAPTCHA Enterprise's first **10,000 assessments/month are free** and
+key creation attached no billing account. The Android app is deliberately still
+unregistered — it needs Play Integrity (or a debug token) and is out of scope
+for a Web-only submission.
+
+**Verified end-to-end on production (2026-11-24), not inferred:** a fresh
+anonymous visitor completed onboarding and received a transmission whose
+persisted record carries `inferenceSource: "in_cloud"` (the previous scripted
+fallback record carries no `inferenceSource` at all — that is the only honest
+proof the lane fired, the pill alone is not):
+
+```
+{'dateKey': '2026-11-24', 'title': 'the weight of the first word',
+ 'inferenceSource': 'in_cloud',  'status': 'text_ready'}      # Firebase lane
+{'dateKey': '2026-11-24', 'title': 'We are still here',
+ 'inferenceSource': None,        'status': 'text_ready'}      # scripted fallback
+```
+
+The text itself was grounded in the onboarding answers, e.g. *"…you are
+standing at the absolute edge of building something people love, but you are
+trying to force a sprint out of a soul that desperately needs to learn how to
+walk steadily instead of fast."* — the built-in fallback cannot produce that.
 
 ## Architecture
 
@@ -150,10 +208,12 @@ QVAC path; the client call site moved from `internal.game.*` to
 
 `EXPO_PUBLIC_FIREBASE_API_KEY / _AUTH_DOMAIN / _PROJECT_ID / _APP_ID /
 _MESSAGING_SENDER_ID` — client-safe identifiers, protected by App Check.
-`EXPO_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN` (dev) /
-`EXPO_PUBLIC_FIREBASE_APPCHECK_SITE_KEY` (prod reCAPTCHA v3, not yet
-provisioned). `EXPO_PUBLIC_FIREBASE_CLOUD_MODEL_FREE / _PREMIUM` —
-optional model overrides.
+`EXPO_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN` (dev). The production App Check
+key is **committed**, not an env var: `FIREBASE_APPCHECK_SITE_KEY` in
+`lib/firebase-config.ts` (a reCAPTCHA **Enterprise** key id, provisioned
+2026-11-24 — see *App Check* above). Both `EXPO_PUBLIC_*` names still work as
+overrides. `EXPO_PUBLIC_FIREBASE_CLOUD_MODEL_FREE / _PREMIUM` — optional model
+overrides.
 
 ## Inference audit (all-AI-through-AI-Logic)
 
@@ -229,7 +289,8 @@ Open — blocking:
 Open — non-blocking:
 
 - [x] **Per-request inference panel** — `lib/inference-telemetry.ts` + `components/inference-lane-panel.tsx`, opened by tapping the transmission pill. Shows the lane that actually served each request (asked vs. served), model, latency, and the environment facts that silently decide whether on-device can fire at all: provider mode, App Check credential, Prompt API presence, Nano availability, Origin-Trial meta. In-memory only — no persistence, no content recorded
-- [ ] reCAPTCHA v3 site key for production App Check (debug token is accepted by the rules; this is for the app, not the submission)
+- [x] **Production App Check** — registered under Fraud Defense with a reCAPTCHA Enterprise key; live transmission verified `inferenceSource: "in_cloud"` (2026-11-24). Classic reCAPTCHA v3 is no longer registrable for new web apps. See *App Check* section above
+- [ ] Android App Check (Play Integrity) — out of scope for a Web-only submission; the Android app still reads "Not registered"
 - [ ] Google quota form for billing-required image models (`gemini-3.1-flash-image`, `gemini-nano-banana-2.1`) — sprint deadlines were Nov 18 / **Nov 25**. If not granted, keep avatar generation out of the demo path
 - [ ] Server prompt templates (protects prompt IP, centralises model-name churn)
 - [ ] Repo health: 153 `tsc` errors (139 a pre-existing Convex `IndexRange.eq` / generated-type mismatch, 1 in `face.saveClientAvatar`) and 136 lint errors. The firebase lane itself is type-clean

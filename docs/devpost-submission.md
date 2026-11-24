@@ -64,8 +64,9 @@ Everything generative goes through AI Logic. Nothing else is called.
   can *speak back* to their future self, with the cast's voice and live
   transcription. This is the feature the paywall actually sells.
 - **`apps/default/lib/firebase-image.ts`** — cast portraits via Nano Banana.
-- **`apps/default/lib/firebase.ts`** — app init + **App Check** (debug token in
-  the submission build, reCAPTCHA v3 path wired for production).
+- **`apps/default/lib/firebase.ts`** — app init + **App Check**. Production web
+  is registered on reCAPTCHA Enterprise (Fraud Defense) and the app verifiably
+  reaches the cloud lane on the public URL, not just the debug token path.
 
 Design decisions worth calling out:
 
