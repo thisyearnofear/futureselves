@@ -26,9 +26,22 @@ export const FIREBASE_WEB_CONFIG = {
 } as const;
 
 /**
- * reCAPTCHA v3 site key used by App Check in production. Public. Empty until the
- * key is registered for the `futureselves.vercel.app` origin in the Firebase
- * console; while it is empty and no debug token is present, `lib/firebase.ts`
- * warns that AI calls will fail auth.
+ * App Check site key for the web app, public. This is a **reCAPTCHA Enterprise
+ * (Fraud Defense)** key, not the classic v3 key: Firebase disables the classic
+ * provider for new App Check registrations (the secret-key field renders
+ * disabled with "reCAPTCHA Classic is deprecated, please use Google Cloud Fraud
+ * Defense instead"). Classic keys still minted at
+ * `google.com/recaptcha/admin` therefore cannot be registered at all.
+ *
+ * Provisioned 2026-11-24 against `projects/futureselves-hybrid-ai`:
+ *   gcloud services enable recaptchaenterprise.googleapis.com
+ *   POST recaptchaenterprise.googleapis.com/v1/projects/.../keys
+ *     { webSettings: { integrationType: SCORE,
+ *                      allowedDomains: [futureselves.vercel.app, localhost] } }
+ *
+ * The returned key id is this string; it was then registered on the Firebase
+ * App Check > Apps page under "Fraud Defense" for `Future Selves Web`, which is
+ * what actually authorises AI Logic calls. Free tier: 10,000 assessments/month,
+ * no billing account attached (project is still on Spark).
  */
-export const FIREBASE_APPCHECK_SITE_KEY = "";
+export const FIREBASE_APPCHECK_SITE_KEY = "6LcbMTAuAAAAAM8iArIQNhRp4LDKRfufxlgQ5KeT";

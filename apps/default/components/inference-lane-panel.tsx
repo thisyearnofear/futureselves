@@ -185,7 +185,7 @@ export function InferenceLanePanel() {
                   env?.appCheck === "debug-token"
                     ? "debug token"
                     : env?.appCheck === "recaptcha"
-                      ? "reCAPTCHA v3"
+                      ? "reCAPTCHA Enterprise"
                       : "not configured"
                 }
                 tone={

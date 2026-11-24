@@ -10,8 +10,9 @@
  *   Registered server-side per-app; one token works on every platform
  *   because the JS SDK always authenticates against the web appId.
  *   Accepted by the #BuildHybridAI submission rules.
- * - `EXPO_PUBLIC_FIREBASE_APPCHECK_SITE_KEY` set → reCAPTCHA v3 provider
- *   (production web path; not yet provisioned).
+ * - A reCAPTCHA Enterprise site key (committed in `firebase-config.ts`) →
+ *   `ReCaptchaEnterpriseProvider`, the production web path. Firebase no longer
+ *   accepts classic reCAPTCHA v3 for new App Check web registrations.
  * If neither is set, App Check is skipped and AI calls will fail auth —
  * surfaced as a normal generation error, not a crash.
  *
@@ -38,7 +39,7 @@ import {
 import { getAI, GoogleAIBackend, type AI } from "firebase/ai";
 import {
   initializeAppCheck,
-  ReCaptchaV3Provider,
+  ReCaptchaEnterpriseProvider,
   type AppCheck,
 } from "firebase/app-check";
 
@@ -59,6 +60,10 @@ let _ai: AI | null = null;
 
 function initAppCheck(app: FirebaseApp): AppCheck | null {
   const debugToken = process.env.EXPO_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN;
+  // reCAPTCHA Enterprise key id (Fraud Defense), not a classic v3 site key:
+  // Firebase no longer allows classic reCAPTCHA for new App Check web
+  // registrations, so the registered provider on the console is Fraud Defense
+  // and the SDK must use the matching provider class.
   const siteKey =
     FIREBASE_APPCHECK_SITE_KEY ||
     process.env.EXPO_PUBLIC_FIREBASE_APPCHECK_SITE_KEY;
@@ -80,9 +85,9 @@ function initAppCheck(app: FirebaseApp): AppCheck | null {
 
   try {
     return initializeAppCheck(app, {
-      // reCAPTCHA key is unused while a debug token is present, so the
-      // debug path is uniform across web and native.
-      provider: new ReCaptchaV3Provider(siteKey ?? "unused-debug-mode"),
+      // The key is unused while a debug token is present, so the debug path is
+      // uniform across web and native.
+      provider: new ReCaptchaEnterpriseProvider(siteKey ?? "unused-debug-mode"),
       isTokenAutoRefreshEnabled: true,
     });
   } catch (e) {

@@ -20,6 +20,7 @@
 import { useSyncExternalStore } from "react";
 import { Platform } from "react-native";
 import { getAIProvider } from "@/lib/ai";
+import { FIREBASE_APPCHECK_SITE_KEY } from "@/lib/firebase-config";
 
 /** Which feature made the call. */
 export type InferenceSurface = "transmission" | "synthesis" | "tts" | "image";
@@ -165,8 +166,12 @@ export async function readLaneEnvironment(): Promise<LaneEnvironment> {
   const hasDebugToken = Boolean(
     process.env.EXPO_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN,
   );
+  // The production key is committed (see `firebase-config.ts`) precisely
+  // because a key that only lives in a hosting dashboard silently disappears
+  // from deployed builds; an env override still wins.
   const hasSiteKey = Boolean(
-    process.env.EXPO_PUBLIC_FIREBASE_APPCHECK_SITE_KEY,
+    FIREBASE_APPCHECK_SITE_KEY ||
+      process.env.EXPO_PUBLIC_FIREBASE_APPCHECK_SITE_KEY,
   );
 
   let promptAPI: LaneEnvironment["promptAPI"] = "absent";
