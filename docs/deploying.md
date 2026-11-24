@@ -177,12 +177,23 @@ back.
 ## OAuth redirects follow the deployment
 
 `@convex-dev/auth` sends providers through
-`https://<deployment>.convex.site/api/auth/callback/<provider>`. When prod moves,
-the **Google / GitHub / Apple console entries must be updated to the new
-deployment's callback URLs** — otherwise sign-in fails at the provider with
-`redirect_uri_mismatch` while everything else looks healthy. This is a console
-step no CLI can do, and it is easy to forget because the old deployment keeps
-answering long enough to hide it.
+`https://<deployment>.convex.site/api/auth/callback/<provider>`, so a deployment
+move changes the URL a console must allow.
+
+**Nothing to do today, and that is a fact rather than a guess:** the client only
+ever calls `signIn("anonymous")` and `signIn("password")`
+(`apps/default/components/auth-screen.tsx`), and neither deployment carries
+`AUTH_GOOGLE_ID` / `AUTH_GITHUB_ID` / `AUTH_APPLE_*`. The Google/GitHub/Apple
+providers are listed in `convex/auth.ts` but have no credentials and no UI entry
+point, so they cannot break. Verified on the new host:
+`/api/auth/callback/google` answers **302**, `/api/auth/signin/google` answers
+**500** (no client id) — routes present, provider unconfigured.
+
+If OAuth is ever enabled (the Shipaton release would like Google sign-in), the
+callback to register is
+`https://kindly-corgi-249.eu-west-1.convex.site/api/auth/callback/google`, the
+secrets go in as `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET`, and the UI needs a
+button before any of it is reachable.
 
 ## What a deploy key cannot do
 
@@ -198,6 +209,48 @@ want to check your work:
   fails for the right reason. Proving the *behaviour* of a deploy is a human step.
 - **A deploy key cannot prove ownership.** Whose project a deployment belongs to is
   a dashboard/account fact (see the trap above).
+
+## Handling the deploy key itself
+
+Dashboard → project → **Settings → Deploy Keys**. As of 2026-11-24 there is
+exactly one live key, `vibe CLI 2`; the root `.env` `CONVEX_DEPLOY_KEY` holds its
+value.
+
+- **The value is shown once**, in the dialog that creates it, and never again (the
+  list only shows the name). Capture it into a file with `chmod 600`, and treat the
+  dialog as the only opportunity.
+- **`npx convex env list` prints values, not just names.** Redirect it through
+  `cut -d= -f1` (or Python) whenever the output could end up in a log, screenshot
+  or transcript. That is how a key leaked during this migration.
+- **Rotate, then prove both directions**: a brand-new key must answer
+  `env list` **and** a real `npx convex deploy`; the retired key must fail with
+  `401 AuthenticationFailed`. Rotating without checking the second half leaves a
+  compromised key alive.
+- **Delete the old key in the same sitting.** Creating the replacement is not
+  rotation until the previous key is gone.
+
+## Vercel needs a human, twice
+
+The web client's backend address lives in **Vercel's own** environment variables
+(Project → Settings → Environment Variables, `EXPO_PUBLIC_CONVEX_URL` +
+`EXPO_PUBLIC_CONVEX_SITE_URL`, "Production and Preview"), which the repo's `.env`
+files do not touch. There is no Vercel CLI installed here, so this is a dashboard
+step — and Vercel asks for a 6-digit authenticator code **twice**: once to log in,
+and again as a step-up challenge to reveal or edit an environment variable. It is
+worth doing the login and the edit in one sitting rather than discovering the
+second prompt mid-task.
+
+Verify from the outside afterwards:
+
+```bash
+curl -s https://futureselves.vercel.app/ | grep -o 'entry-[a-z0-9]*\.js'
+curl -s https://futureselves.vercel.app/_expo/static/js/web/<that-file> \
+  | grep -c kindly-corgi-249      # must be ≥1
+```
+
+A live bundle that still contains the *old* deployment name is the signature of a
+stale Vercel env var — and note that `dist/` is baked at build time, so a rebuild
+is required; changing the variable alone does nothing to the deployed bundle.
 
 ## Post-deploy check (human, five minutes)
 
@@ -228,14 +281,20 @@ lapsed). Rebuild:
 4. copied all 11 env vars, reconstruct-then-prove for `JWT_PRIVATE_KEY` so imported
    auth sessions stay valid; `SITE_URL` repointed to the new site host;
 5. RevenueCat webhook URL repointed; test delivery **200** (was 500 while paused);
-6. client repointed in the repo: root `.env` (`CONVEX_DEPLOYMENT`,
+   auth HTTP routes confirmed present on the new host (`/api/auth/callback/google`
+   302, `/api/auth/signin/google` 500 for the unconfigured provider);
+6. the deploy key rotated: a fresh key created (`vibe CLI 2`), proved by
+   `env list` **and** a real `npx convex deploy`, installed into root `.env`, and
+   both exposed keys (the original `macOS CLI - futureselves prod` and an
+   intermediate) deleted — the retired key now returns `401 AuthenticationFailed`;
+7. client repointed in the repo: root `.env` (`CONVEX_DEPLOYMENT`,
    `CONVEX_DEPLOY_KEY`, `EXPO_PUBLIC_CONVEX_URL`, `*_SITE_URL`, `SITE_URL`) and
    `apps/default/.env`, which had been clobbered into a two-line `PWD=`/`OLDPWD=`
    stub and now holds the `EXPO_PUBLIC_*` set again.
 
 Still manual after this: the **Vercel** `EXPO_PUBLIC_CONVEX_URL` env var (Vercel
-needs interactive 2FA; no CLI is installed) and the **OAuth console** callback
-URLs.
+needs interactive 2FA; no CLI is installed). OAuth consoles need nothing — see
+§ OAuth redirects.
 
 **2026-11-24 (earlier) — prod caught up with `main`.** Prod was several craft
 passes behind while Vercel had already shipped the new client, which meant live
