@@ -289,7 +289,7 @@ const styles = StyleSheet.create({
   eyebrow: {
     color: COLORS.gold,
     fontSize: FONT_SIZE.eyebrow,
-    fontWeight: "800",
+    fontWeight: "700",
     letterSpacing: LETTER_SPACING.eyebrow,
     textTransform: "uppercase",
   },
@@ -302,7 +302,7 @@ const styles = StyleSheet.create({
   closeButton: {
     padding: 6,
     borderRadius: RADIUS.chip,
-    backgroundColor: "rgba(255,255,255,0.06)",
+    backgroundColor: COLORS.mist,
   },
   body: {
     paddingHorizontal: SPACE.md,
@@ -314,7 +314,7 @@ const styles = StyleSheet.create({
     paddingVertical: SPACE.xs,
     borderTopWidth: 1,
     borderBottomWidth: 1,
-    borderColor: "rgba(255,255,255,0.06)",
+    borderColor: COLORS.mist,
   },
   envRow: {
     flexDirection: "row",
@@ -352,7 +352,7 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.cardSmall,
     backgroundColor: COLORS.cardBgSubtle,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.05)",
+    borderColor: COLORS.mistSoft,
     gap: 4,
   },
   requestTop: {
@@ -375,7 +375,7 @@ const styles = StyleSheet.create({
   },
   lanePillText: {
     fontSize: FONT_SIZE.eyebrow,
-    fontWeight: "800",
+    fontWeight: "700",
     letterSpacing: 0.4,
   },
   requestMeta: {

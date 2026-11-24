@@ -548,6 +548,7 @@ export function FutureselfHome({
     reminderHour: number;
   }) {
     if (!persona) return;
+    setError(null);
 
     try {
       setIsSavingSettings(true);
@@ -603,6 +604,7 @@ export function FutureselfHome({
     distinguishing?: string;
   }) {
     if (!persona) return;
+    setError(null);
 
     try {
       setIsSavingProfile(true);
@@ -1149,8 +1151,12 @@ export function FutureselfHome({
         visible={showYouSheet}
       />
       <FutureselfSettingsSheet
+        error={error}
         isSaving={isSavingSettings}
-        onClose={() => setShowSettings(false)}
+        onClose={() => {
+          setShowSettings(false);
+          setError(null);
+        }}
         onSave={handleSaveSettings}
         onSignOut={handleSignOutFromSettings}
         persona={persona}
@@ -1161,10 +1167,12 @@ export function FutureselfHome({
         visible={showSettings}
       />
       <FutureselfProfileSheet
+        error={error}
         isSaving={isSavingProfile}
         onClose={() => {
           setShowProfileSheet(false);
           setProfilePromptDismissed(true);
+          setError(null);
         }}
         onSave={handleSaveProfile}
         persona={persona}

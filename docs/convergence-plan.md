@@ -1,9 +1,11 @@
 # Convergence plan — the app the spec describes
 
-> **Status: phases 0–5 shipped** (craft-pass 14, `docs/craft-pass.md`). Census
-> went 420 → 195 blocking violations; every judge-path file is clean under
-> the ratchet. Remaining work is the deferred list below plus the repo-wide
-> burn-down, which the ratchet now forces to be small.
+> **Status: phases 0–5 shipped** (craft pass 14) **plus the follow-up pass**
+> (craft pass 15, 2026-11-24): the sheet-error regression fixed and every
+> surface a judge can reach in one tap swept. Census went 420 → 195 → **106**
+> blocking violations; the remainder is the deferred list below (football,
+> drills, challenge, landing, share-card, the architecture diagram), burning
+> down under the ratchet.
 
 > Response to the external design review received 2026-11-24 (static audit of
 > auth, onboarding, Today, the letter object, archive, voices, memory, player,

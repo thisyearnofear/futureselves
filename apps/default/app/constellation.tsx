@@ -14,6 +14,7 @@ import { TimelineMorphStrip } from "@/components/timeline-morph-strip";
 import { BottomNav } from "@/components/bottom-nav";
 import { RitualState } from "@/components/ritual-state";
 import { formatCastMember } from "@/lib/futureself";
+import { COLORS } from "@/lib/design-tokens";
 import type { CastMember, ConstellationStar } from "@/lib/futureself";
 import Animated, { FadeIn, FadeInUp, ZoomIn } from "react-native-reanimated";
 
@@ -235,14 +236,14 @@ const s = StyleSheet.create({
   headerEyebrow: {
     color: "#F7D38B",
     fontSize: 11,
-    fontWeight: "900",
+    fontWeight: "700",
     letterSpacing: 2,
     textTransform: "uppercase",
   },
   headerTitle: {
     color: "#F8F0DE",
     fontSize: 28,
-    fontWeight: "900",
+    fontWeight: "700",
     letterSpacing: -0.8,
   },
   headerCopy: {
@@ -276,7 +277,7 @@ const s = StyleSheet.create({
     borderRadius: 28,
     backgroundColor: "rgba(14,17,34,0.72)",
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
+    borderColor: COLORS.mist,
   },
   morphCopy: {
     color: "#AEB6D4",
@@ -293,12 +294,12 @@ const s = StyleSheet.create({
     borderRadius: 28,
     backgroundColor: "rgba(14,17,34,0.72)",
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
+    borderColor: COLORS.mist,
   },
   cardTitle: {
     color: "#F8F0DE",
     fontSize: 18,
-    fontWeight: "900",
+    fontWeight: "700",
     letterSpacing: -0.3,
     marginBottom: 4,
   },
@@ -308,7 +309,7 @@ const s = StyleSheet.create({
     borderRadius: 28,
     backgroundColor: "rgba(14,17,34,0.72)",
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
+    borderColor: COLORS.mist,
   },
   voiceGrid: {
     flexDirection: "row",
@@ -327,8 +328,8 @@ const s = StyleSheet.create({
     borderColor: "rgba(247,211,139,0.12)",
   },
   voiceCardLocked: {
-    backgroundColor: "rgba(255,255,255,0.03)",
-    borderColor: "rgba(255,255,255,0.06)",
+    backgroundColor: COLORS.mistSoft,
+    borderColor: COLORS.mist,
   },
   voiceCardDark: {
     backgroundColor: "rgba(93,63,148,0.1)",
@@ -351,7 +352,7 @@ const s = StyleSheet.create({
   darkEyebrow: {
     color: "#B08CF0",
     fontSize: 9,
-    fontWeight: "900",
+    fontWeight: "700",
     letterSpacing: 1,
     textTransform: "uppercase",
     textAlign: "center",
@@ -362,13 +363,13 @@ const s = StyleSheet.create({
   voiceName: {
     color: "#F8F0DE",
     fontSize: 13,
-    fontWeight: "900",
+    fontWeight: "700",
     textAlign: "center",
   },
   voiceNameLocked: {
     color: "#8F96B4",
     fontSize: 13,
-    fontWeight: "900",
+    fontWeight: "700",
     textAlign: "center",
   },
   voiceMood: {
@@ -395,9 +396,9 @@ const s = StyleSheet.create({
     gap: 6,
     padding: 14,
     borderRadius: 18,
-    backgroundColor: "rgba(255,255,255,0.04)",
+    backgroundColor: COLORS.mistSoft,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.06)",
+    borderColor: COLORS.mist,
   },
   threadHeader: {
     flexDirection: "row",
@@ -407,14 +408,14 @@ const s = StyleSheet.create({
   threadCast: {
     color: "#F7D38B",
     fontSize: 11,
-    fontWeight: "900",
+    fontWeight: "700",
     letterSpacing: 0.5,
     textTransform: "uppercase",
   },
   threadTitle: {
     color: "#F8F0DE",
     fontSize: 15,
-    fontWeight: "900",
+    fontWeight: "700",
   },
   threadSeed: {
     color: "#BFC6DE",

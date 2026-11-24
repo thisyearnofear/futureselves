@@ -14,6 +14,7 @@ import { Image } from "expo-image";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { CastMember } from "@/lib/futureself";
+import { COLORS } from "@/lib/design-tokens";
 import { StaticNoiseView } from "./static-noise-view";
 
 const DEGRADED_CAST_MEMBERS = new Set(["the_ghost", "the_dissolver"]);
@@ -166,13 +167,13 @@ const styles = StyleSheet.create({
   },
   silhouette: {
     position: "absolute",
-    backgroundColor: "rgba(255, 255, 255, 0.04)",
+    backgroundColor: COLORS.mistSoft,
     borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.08)",
+    borderColor: COLORS.mist,
   },
   silhouetteDegraded: {
-    backgroundColor: "rgba(255, 255, 255, 0.02)",
-    borderColor: "rgba(255, 255, 255, 0.04)",
+    backgroundColor: COLORS.mistSoft,
+    borderColor: COLORS.mistSoft,
   },
   silhouetteEmpty: {
     backgroundColor: "rgba(100, 100, 120, 0.08)",

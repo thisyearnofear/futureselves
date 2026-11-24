@@ -17,7 +17,7 @@ import {
 } from "react-native-reanimated";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
-import { COLORS, PRIMARY_GRADIENT, SPACE } from "@/lib/design-tokens";
+import { COLORS, PRESS_SCALE, PRIMARY_GRADIENT, SPACE } from "@/lib/design-tokens";
 
 interface PrimaryButtonProps {
   label: string;
@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     width: 90,
     transform: [{ translateX: -260 }, { rotate: "12deg" }],
-    backgroundColor: "rgba(255,255,255,0.10)",
+    backgroundColor: COLORS.mist,
   },
   label: {
     color: COLORS.gold,
@@ -129,7 +129,6 @@ const styles = StyleSheet.create({
     opacity: 0.45,
   },
   pressed: {
-    transform: [{ scale: 0.98 }],
-    opacity: 0.92,
+    transform: [{ scale: PRESS_SCALE }],
   },
 });

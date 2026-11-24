@@ -209,6 +209,11 @@ reassuring *and checkable*, say that instead.
   §3.5 #6).
 - **Never fake progress.** No percentage that isn't measured, no staged ticks.
   If the duration is unknown, say "this can take a minute" and mean it.
+- **An error lands where the act happened.** A save that fails reports inside
+  the sheet it failed in, within sight of the button that failed — never only
+  on the page behind a modal (where the reader cannot see it), and never in a
+  system dialog. A reader who cannot see the error cannot retry the act, so
+  the report clears on close and on the next attempt.
 
 ## One act per screen
 

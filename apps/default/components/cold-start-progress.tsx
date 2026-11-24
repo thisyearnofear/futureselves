@@ -9,6 +9,7 @@ import AnimatedReanimated, {
 import { useEffect } from "react";
 import { isFirebaseMode, isLocalMode } from "@/lib/ai";
 import { useOnDeviceReadinessContext } from "@/lib/ondevice-readiness-context";
+import { COLORS } from "@/lib/design-tokens";
 
 const MODEL_LABELS: Record<string, string> = {
   llm: "Language model",
@@ -127,7 +128,7 @@ const styles = StyleSheet.create({
   title: {
     color: "#F8F0DE",
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
     letterSpacing: 0.3,
   },
   subtitle: {
@@ -165,14 +166,14 @@ const styles = StyleSheet.create({
   },
   status: {
     fontSize: 10,
-    fontWeight: "800",
+    fontWeight: "700",
     letterSpacing: 0.5,
     textTransform: "uppercase",
   },
   barBg: {
     height: 4,
     borderRadius: 2,
-    backgroundColor: "rgba(255,255,255,0.08)",
+    backgroundColor: COLORS.mist,
     overflow: "hidden",
   },
   barFill: {

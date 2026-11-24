@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { StyleSheet, View } from "react-native";
+import { COLORS } from "@/lib/design-tokens";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -137,7 +138,7 @@ const styles = StyleSheet.create({
     // Simulate horizontal scan lines
     borderTopWidth: 2,
     borderBottomWidth: 2,
-    borderColor: "rgba(255, 255, 255, 0.1)",
+    borderColor: COLORS.mist,
   },
   noiseLayer2: {
     position: "absolute",
@@ -149,10 +150,10 @@ const styles = StyleSheet.create({
   },
   noiseLayer3: {
     position: "absolute",
-    backgroundColor: "rgba(255, 255, 255, 0.03)",
+    backgroundColor: COLORS.mistSoft,
     // Simulate scan line effect
     borderTopWidth: 4,
     borderBottomWidth: 4,
-    borderColor: "rgba(255, 255, 255, 0.05)",
+    borderColor: COLORS.mistSoft,
   },
 });

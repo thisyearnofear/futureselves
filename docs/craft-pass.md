@@ -465,6 +465,54 @@ review that named the repo "two apps wearing one name."
   (football, drills, challenge, landing, constellation, settings sheets) —
   visible in `npm run verify:design`, burning down under the ratchet.
 
+## Pass 15 — the error lands where the act happened; the last reachable files
+
+Surface: the two sheets (settings + profile), Today's wiring, and the twelve
+files a judge reaches in one tap that pass 14's scoped burn-down deferred.
+Prompted by a review of pass 14 that found one regression and one
+under-scoped definition of "judge-path."
+
+**Change 1 — a failed save reports inside the sheet it failed in.**
+Pass 14 replaced `Alert.alert` with `setError` for sheet saves — correct
+register, wrong placement: the error line lives at the bottom of Today's
+scroll, behind the modal that is still open. A reader whose settings save
+failed saw nothing until they closed the sheet and scrolled past the close.
+Both sheets now take an `error` prop and set it between the form and the
+footer, visible without scrolling; Today clears it on close and on the next
+attempt. Rule ratified in `docs/design.md` § Wait states ("an error lands
+where the act happened").
+
+**Change 2 — "judge-path" widened to every surface a judge can reach.**
+Pass 14's phase-5 list was the linear demo path; a judge also taps the Voices
+tab, opens the settings sheet from the you-sheet, and watches the inference
+panel — the demo's proof beat — all of which were still on the old register.
+Swept, weights capped at 700 and white/black rgba resolved through tokens:
+`constellation.tsx`, `constellation-map.tsx`, `ritual-state.tsx`,
+`inference-lane-panel.tsx`, `timeline-morph-strip.tsx`, `morphing-avatar.tsx`,
+`avatar-reveal.tsx`, `waveform.tsx`, `cold-start-progress.tsx`,
+`static-noise-view.tsx`, `selfie-consent-sheet.tsx`, `ui/primary-button.tsx`,
+plus both sheets in change 1. Pressed styles that faded opacity now compress
+to `PRESS_SCALE` only ("a fading button reads as disabled"). And the second
+accent family died in its last hiding place: the settings sheet's purple
+"Become Awakened" CTA is now the gold primary material, matching the
+voicemail surface's treatment.
+
+**Verification.**
+
+- `npm run typecheck` (forced, uncached): 3/3 packages, 0 errors.
+- `npx vitest run` **from `packages/backend`** — the `@/lib/*` aliases only
+  resolve under `packages/backend/vitest.config.ts`, so a root-level run
+  fails to load five test files; earlier passes recorded "81/81" without
+  recording the cwd. From the right directory: 81/81.
+- `CI=1 npx expo export --platform web`: passes.
+- `npm run verify:submission`: 8/9 — the WARN is the census, now **106**
+  blocking violations (195 before this pass), all in deliberately deferred
+  surfaces: football, drills, challenge, landing, share-card, the architecture
+  diagram.
+- `eslint` on the fifteen touched files: pre-existing only (unused imports,
+  `require()` asset loads, two `any`s), each verified present at HEAD.
+- Census of the swept files: zero hits under every rule.
+
 ## Queued — next pass, in priority order
 
 The arrival-format set is complete: **whisper**, **voice-first**, **question**,

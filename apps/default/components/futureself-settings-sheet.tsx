@@ -38,6 +38,7 @@ import {
 } from "@/lib/futureself";
 import { SelfieConsentSheet } from "@/components/selfie-consent-sheet";
 import { presentAwakenedPaywall, restorePurchases as restoreRevenueCatPurchases } from "@/lib/revenuecat";
+import { COLORS, PRESS_SCALE } from "@/lib/design-tokens";
 
 interface SettingsPreferences {
   timeline: Timeline;
@@ -62,6 +63,12 @@ interface FutureselfSettingsSheetProps {
   soundEnabled: boolean;
   soundArmed: boolean;
   onToggleSound: (next: boolean) => void;
+  /**
+   * A save failure is reported here, inside the sheet that failed — never only
+   * on the page behind the modal, where the reader cannot see it
+   * (docs/design.md § Wait states: an error lands where the act happened).
+   */
+  error?: string | null;
   onClose: () => void;
   onSignOut: () => void;
   onSave: (preferences: SettingsPreferences) => Promise<void>;
@@ -75,6 +82,7 @@ export function FutureselfSettingsSheet({
   soundEnabled,
   soundArmed,
   onToggleSound,
+  error,
   onClose,
   onSignOut,
   onSave,
@@ -312,7 +320,7 @@ export function FutureselfSettingsSheet({
                   onValueChange={onToggleSound}
                   thumbColor={soundEnabled ? "#F7D38B" : "#F8F0DE"}
                   trackColor={{
-                    false: "rgba(255,255,255,0.18)",
+                    false: COLORS.mistStrong,
                     true: "rgba(247,211,139,0.45)",
                   }}
                   value={soundEnabled}
@@ -335,7 +343,7 @@ export function FutureselfSettingsSheet({
                   onValueChange={setReminderEnabled}
                   thumbColor={reminderEnabled ? "#F7D38B" : "#F8F0DE"}
                   trackColor={{
-                    false: "rgba(255,255,255,0.18)",
+                    false: COLORS.mistStrong,
                     true: "rgba(247,211,139,0.45)",
                   }}
                   value={reminderEnabled}
@@ -394,7 +402,7 @@ export function FutureselfSettingsSheet({
                   onValueChange={setFutureChildOptIn}
                   thumbColor={futureChildOptIn ? "#F7D38B" : "#F8F0DE"}
                   trackColor={{
-                    false: "rgba(255,255,255,0.18)",
+                    false: COLORS.mistStrong,
                     true: "rgba(247,211,139,0.45)",
                   }}
                   value={futureChildOptIn}
@@ -476,10 +484,10 @@ export function FutureselfSettingsSheet({
                       ]}
                     >
                       {isPresentingPaywall ? (
-                        <ActivityIndicator color="#fff" />
+                        <ActivityIndicator color={COLORS.ink} />
                       ) : (
                         <>
-                          <Ionicons name="sparkles" size={16} color="#fff" />
+                          <Ionicons name="sparkles" size={16} color={COLORS.ink} />
                           <Text style={styles.awakenedButtonText}>Become Awakened</Text>
                         </>
                       )}
@@ -552,6 +560,10 @@ export function FutureselfSettingsSheet({
               </Pressable>
             </Section>
           </ScrollView>
+
+          {/* The error sits between the form and the footer — visible without
+              scrolling, in the sheet the save happened in. */}
+          {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
           <View style={styles.footer}>
             <Pressable
@@ -681,7 +693,7 @@ const styles = StyleSheet.create({
   eyebrow: {
     color: "#F7D38B",
     fontSize: 11,
-    fontWeight: "900",
+    fontWeight: "700",
     letterSpacing: 1,
     textTransform: "uppercase",
   },
@@ -689,7 +701,7 @@ const styles = StyleSheet.create({
     color: "#F8F0DE",
     fontSize: 24,
     lineHeight: 28,
-    fontWeight: "900",
+    fontWeight: "700",
     letterSpacing: -0.6,
   },
   copy: {
@@ -703,7 +715,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.07)",
+    backgroundColor: COLORS.mist,
   },
   content: {
     paddingHorizontal: 20,
@@ -729,7 +741,7 @@ const styles = StyleSheet.create({
   summaryPillText: {
     color: "#F8F0DE",
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   accountModesSummary: {
     gap: 10,
@@ -738,21 +750,21 @@ const styles = StyleSheet.create({
     gap: 5,
     padding: 12,
     borderRadius: 16,
-    backgroundColor: "rgba(255,255,255,0.05)",
+    backgroundColor: COLORS.mistSoft,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
+    borderColor: COLORS.mist,
   },
   accountModeEyebrow: {
     color: "#F7D38B",
     fontSize: 10,
-    fontWeight: "900",
+    fontWeight: "700",
     letterSpacing: 0.9,
     textTransform: "uppercase",
   },
   accountModeTitle: {
     color: "#F8F0DE",
     fontSize: 14,
-    fontWeight: "900",
+    fontWeight: "700",
   },
   accountModeBody: {
     color: "#BFC6DE",
@@ -764,14 +776,14 @@ const styles = StyleSheet.create({
     gap: 8,
     padding: 16,
     borderRadius: 22,
-    backgroundColor: "rgba(255,255,255,0.05)",
+    backgroundColor: COLORS.mistSoft,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
+    borderColor: COLORS.mist,
   },
   sectionTitle: {
     color: "#F8F0DE",
     fontSize: 16,
-    fontWeight: "900",
+    fontWeight: "700",
   },
   sectionCopy: {
     color: "#AEB6D4",
@@ -784,7 +796,7 @@ const styles = StyleSheet.create({
   label: {
     color: "#D7DCEE",
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
     letterSpacing: 0.3,
   },
   chipGrid: {
@@ -796,9 +808,9 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    backgroundColor: "rgba(255,255,255,0.07)",
+    backgroundColor: COLORS.mist,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
+    borderColor: COLORS.mist,
   },
   chipSelected: {
     backgroundColor: "rgba(247,211,139,0.16)",
@@ -810,7 +822,7 @@ const styles = StyleSheet.create({
   chipText: {
     color: "#AEB6D4",
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   chipTextSelected: {
     color: "#F7D38B",
@@ -822,9 +834,9 @@ const styles = StyleSheet.create({
     gap: 6,
     padding: 14,
     borderRadius: 18,
-    backgroundColor: "rgba(255,255,255,0.05)",
+    backgroundColor: COLORS.mistSoft,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
+    borderColor: COLORS.mist,
   },
   voiceCardSelected: {
     backgroundColor: "rgba(247,211,139,0.12)",
@@ -839,7 +851,7 @@ const styles = StyleSheet.create({
   voiceName: {
     color: "#F8F0DE",
     fontSize: 15,
-    fontWeight: "900",
+    fontWeight: "700",
   },
   voiceNameSelected: {
     color: "#F7D38B",
@@ -862,7 +874,7 @@ const styles = StyleSheet.create({
   toggleTitle: {
     color: "#F8F0DE",
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   toggleBody: {
     color: "#BFC6DE",
@@ -898,9 +910,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 12,
     borderRadius: 16,
-    backgroundColor: "rgba(255,255,255,0.05)",
+    backgroundColor: COLORS.mistSoft,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
+    borderColor: COLORS.mist,
     minWidth: "47%",
   },
   castPersonalizeCardDone: {
@@ -918,7 +930,7 @@ const styles = StyleSheet.create({
   castPersonalizeLabel: {
     color: "#F8F0DE",
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
     flex: 1,
   },
   castPersonalizeStatus: {
@@ -935,12 +947,12 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingVertical: 13,
     borderRadius: 16,
-    backgroundColor: "rgba(255,255,255,0.08)",
+    backgroundColor: COLORS.mist,
   },
   signOutText: {
     color: "#F8F0DE",
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   awakenedButton: {
     flexDirection: "row",
@@ -949,12 +961,12 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingVertical: 14,
     borderRadius: 16,
-    backgroundColor: "#7C4DFF",
+    backgroundColor: COLORS.gold,
   },
   awakenedButtonText: {
-    color: "#fff",
+    color: COLORS.ink,
     fontSize: 14,
-    fontWeight: "900",
+    fontWeight: "700",
   },
   restoreButton: {
     alignItems: "center",
@@ -972,7 +984,15 @@ const styles = StyleSheet.create({
     gap: 10,
     padding: 20,
     borderTopWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
+    borderColor: COLORS.mist,
+  },
+  errorText: {
+    color: COLORS.error,
+    fontSize: 13,
+    lineHeight: 18,
+    textAlign: "center",
+    paddingHorizontal: 20,
+    paddingBottom: 8,
   },
   secondaryButton: {
     flex: 1,
@@ -980,12 +1000,12 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.07)",
+    backgroundColor: COLORS.mist,
   },
   secondaryButtonText: {
     color: "#F8F0DE",
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   primaryButton: {
     flex: 1.4,
@@ -1001,10 +1021,9 @@ const styles = StyleSheet.create({
   primaryButtonText: {
     color: "#101320",
     fontSize: 14,
-    fontWeight: "900",
+    fontWeight: "700",
   },
   pressed: {
-    opacity: 0.8,
-    transform: [{ scale: 0.99 }],
+    transform: [{ scale: PRESS_SCALE }],
   },
 });

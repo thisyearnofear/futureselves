@@ -21,6 +21,7 @@ import {
   getConsequenceChain,
   getStreakRisk,
 } from "@/lib/ritual-logic";
+import { COLORS } from "@/lib/design-tokens";
 
 interface RitualStateProps {
   persona: PersonaState;
@@ -187,7 +188,7 @@ const styles = StyleSheet.create({
   riskTitle: {
     color: "#F8F0DE",
     fontSize: 15,
-    fontWeight: "900",
+    fontWeight: "700",
   },
   riskMessage: {
     color: "#AEB6D4",
@@ -223,7 +224,7 @@ const styles = StyleSheet.create({
   chainTitle: {
     color: "#F8F0DE",
     fontSize: 14,
-    fontWeight: "900",
+    fontWeight: "700",
   },
   chainSubtitle: {
     color: "#AEB6D4",
@@ -239,9 +240,9 @@ const styles = StyleSheet.create({
     width: 22,
     height: 22,
     borderRadius: 11,
-    backgroundColor: "rgba(255,255,255,0.06)",
+    backgroundColor: COLORS.mist,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.1)",
+    borderColor: COLORS.mist,
     alignItems: "center",
     justifyContent: "center",
   },

@@ -17,6 +17,7 @@ import { CONVEX_CLOUD_URL } from "@/lib/convex-endpoint";
 import type { CastMember } from "@/lib/futureself";
 import { formatCastMember } from "@/lib/futureself";
 import { isFirebaseMode } from "@/lib/ai";
+import { COLORS } from "@/lib/design-tokens";
 
 interface SelfieConsentSheetProps {
   visible: boolean;
@@ -260,7 +261,7 @@ const styles = StyleSheet.create({
   title: {
     color: "#F8F0DE",
     fontSize: 22,
-    fontWeight: "900",
+    fontWeight: "700",
     textAlign: "center",
     letterSpacing: -0.4,
     lineHeight: 28,
@@ -316,13 +317,13 @@ const styles = StyleSheet.create({
   primaryText: {
     color: "#101320",
     fontSize: 15,
-    fontWeight: "900",
+    fontWeight: "700",
   },
   secondaryButton: {
     flex: 1,
     minHeight: 50,
     borderRadius: 999,
-    backgroundColor: "rgba(255,255,255,0.06)",
+    backgroundColor: COLORS.mist,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 20,
@@ -330,7 +331,7 @@ const styles = StyleSheet.create({
   secondaryText: {
     color: "#C8D4E8",
     fontSize: 15,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   centerState: {
     height: 200,

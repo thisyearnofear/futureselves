@@ -19,6 +19,7 @@ import {
   skinToneLabels,
   skinToneValues,
 } from "@/lib/futureself";
+import { COLORS, PRESS_SCALE } from "@/lib/design-tokens";
 
 interface ProfileRefinementValues {
   age?: string;
@@ -34,6 +35,12 @@ interface FutureselfProfileSheetProps {
   visible: boolean;
   persona: PersonaState | null;
   isSaving: boolean;
+  /**
+   * A save failure is reported here, inside the sheet that failed — never only
+   * on the page behind the modal, where the reader cannot see it
+   * (docs/design.md § Wait states: an error lands where the act happened).
+   */
+  error?: string | null;
   onClose: () => void;
   onSave: (values: ProfileRefinementValues) => Promise<void>;
 }
@@ -42,6 +49,7 @@ export function FutureselfProfileSheet({
   visible,
   persona,
   isSaving,
+  error,
   onClose,
   onSave,
 }: FutureselfProfileSheetProps) {
@@ -156,6 +164,10 @@ export function FutureselfProfileSheet({
               value={significantDate}
             />
           </ScrollView>
+
+          {/* The error sits between the form and the footer — visible without
+              scrolling, in the sheet the save happened in. */}
+          {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
           <View style={styles.footer}>
             <Pressable
@@ -275,7 +287,7 @@ const styles = StyleSheet.create({
   eyebrow: {
     color: "#F7D38B",
     fontSize: 11,
-    fontWeight: "900",
+    fontWeight: "700",
     letterSpacing: 1,
     textTransform: "uppercase",
   },
@@ -283,7 +295,7 @@ const styles = StyleSheet.create({
     color: "#F8F0DE",
     fontSize: 24,
     lineHeight: 28,
-    fontWeight: "900",
+    fontWeight: "700",
     letterSpacing: -0.6,
   },
   copy: {
@@ -297,7 +309,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.07)",
+    backgroundColor: COLORS.mist,
   },
   content: {
     paddingHorizontal: 20,
@@ -327,15 +339,15 @@ const styles = StyleSheet.create({
   label: {
     color: "#F8F0DE",
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   input: {
     minHeight: 52,
     borderRadius: 18,
     borderCurve: "continuous",
-    backgroundColor: "rgba(255,255,255,0.07)",
+    backgroundColor: COLORS.mist,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.11)",
+    borderColor: COLORS.mistLine,
     color: "#F8F0DE",
     fontSize: 16,
     paddingHorizontal: 15,
@@ -350,7 +362,15 @@ const styles = StyleSheet.create({
     gap: 10,
     padding: 20,
     borderTopWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
+    borderColor: COLORS.mist,
+  },
+  errorText: {
+    color: COLORS.error,
+    fontSize: 13,
+    lineHeight: 18,
+    textAlign: "center",
+    paddingHorizontal: 20,
+    paddingBottom: 8,
   },
   secondaryButton: {
     flex: 1,
@@ -358,12 +378,12 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.07)",
+    backgroundColor: COLORS.mist,
   },
   secondaryText: {
     color: "#F8F0DE",
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   primaryButton: {
     flex: 1.4,
@@ -379,11 +399,10 @@ const styles = StyleSheet.create({
   primaryText: {
     color: "#101320",
     fontSize: 14,
-    fontWeight: "900",
+    fontWeight: "700",
   },
   pressed: {
-    opacity: 0.8,
-    transform: [{ scale: 0.99 }],
+    transform: [{ scale: PRESS_SCALE }],
   },
   chipSection: {
     gap: 10,
@@ -402,9 +421,9 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     paddingHorizontal: 14,
     paddingVertical: 10,
-    backgroundColor: "rgba(255,255,255,0.07)",
+    backgroundColor: COLORS.mist,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
+    borderColor: COLORS.mist,
   },
   chipActive: {
     backgroundColor: "rgba(247,211,139,0.18)",
@@ -412,7 +431,7 @@ const styles = StyleSheet.create({
   },
   chipText: {
     color: "#AEB6D4",
-    fontWeight: "800",
+    fontWeight: "700",
     fontSize: 13,
   },
   chipTextActive: {

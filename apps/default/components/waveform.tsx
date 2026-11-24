@@ -20,6 +20,7 @@
 
 import { useState } from "react";
 import { Pressable, StyleSheet, View, type GestureResponderEvent } from "react-native";
+import { COLORS } from "@/lib/design-tokens";
 
 /** Deterministic contour: a slow swell with a little grit, no RNG. */
 function barHeight(index: number, total: number): number {
@@ -49,7 +50,7 @@ export function WaveformScrubber({
   bars = 40,
   onSeek,
   accentColor = "#F7D38B",
-  mutedColor = "rgba(255,255,255,0.16)",
+  mutedColor = COLORS.mistStrong,
   height = 34,
   accessibilityLabel = "Voice message",
 }: WaveformScrubberProps) {

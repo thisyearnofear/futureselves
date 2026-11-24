@@ -10,6 +10,7 @@
  */
 
 import { useEffect, useMemo, useState } from "react";
+import { PRESS_SCALE } from "@/lib/design-tokens";
 import { Platform, Pressable, StyleSheet, View, Text, LayoutChangeEvent } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import Animated, {
@@ -412,8 +413,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   starPressed: {
-    transform: [{ scale: 0.92 }],
-    opacity: 0.85,
+    transform: [{ scale: PRESS_SCALE }],
   },
   starLocked: {
     alignItems: "center",
@@ -427,7 +427,7 @@ const styles = StyleSheet.create({
     marginTop: 6,
     color: "rgba(100,104,128,0.6)",
     fontSize: 9,
-    fontWeight: "800",
+    fontWeight: "700",
     letterSpacing: 0.3,
     textAlign: "center",
   },

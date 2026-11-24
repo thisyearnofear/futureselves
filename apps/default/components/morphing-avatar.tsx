@@ -29,6 +29,7 @@ import { useQuery } from "convex/react";
 import type { SharedValue } from "react-native-reanimated";
 import { api } from "@/convex/_generated/api";
 import type { CastMember } from "@/lib/futureself";
+import { COLORS } from "@/lib/design-tokens";
 import { StaticNoiseView } from "./static-noise-view";
 
 const DEGRADED_CAST_MEMBERS = new Set(["the_ghost", "the_dissolver"]);
@@ -194,9 +195,9 @@ const styles = StyleSheet.create({
   },
   silhouette: {
     position: "absolute",
-    backgroundColor: "rgba(255, 255, 255, 0.04)",
+    backgroundColor: COLORS.mistSoft,
     borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.08)",
+    borderColor: COLORS.mist,
   },
   layer: {
     position: "absolute",

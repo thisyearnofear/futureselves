@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
   switcherLabel: {
     color: "#F7D38B",
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
     letterSpacing: 0.2,
   },
 });
