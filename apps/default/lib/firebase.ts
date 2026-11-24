@@ -24,6 +24,10 @@
  * the API key is protected by App Check, not secrecy.
  */
 
+import {
+  FIREBASE_WEB_CONFIG,
+  FIREBASE_APPCHECK_SITE_KEY,
+} from "./firebase-config";
 import { Platform } from "react-native";
 import {
   getApps,
@@ -38,13 +42,11 @@ import {
   type AppCheck,
 } from "firebase/app-check";
 
-const firebaseConfig: FirebaseOptions = {
-  apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY,
-  authDomain: process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN,
-  projectId: process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID,
-  appId: process.env.EXPO_PUBLIC_FIREBASE_APP_ID,
-  messagingSenderId: process.env.EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
-};
+// Committed, not read from the environment: the deployed build once ran with no
+// Firebase config at all (the values lived only in the hosting dashboard), which
+// silently dropped the whole app back to the legacy cloud lane. See
+// `lib/firebase-config.ts` for why these identifiers are safe in source.
+const firebaseConfig: FirebaseOptions = { ...FIREBASE_WEB_CONFIG };
 
 export function isFirebaseConfigured(): boolean {
   return Boolean(
@@ -57,7 +59,9 @@ let _ai: AI | null = null;
 
 function initAppCheck(app: FirebaseApp): AppCheck | null {
   const debugToken = process.env.EXPO_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN;
-  const siteKey = process.env.EXPO_PUBLIC_FIREBASE_APPCHECK_SITE_KEY;
+  const siteKey =
+    FIREBASE_APPCHECK_SITE_KEY ||
+    process.env.EXPO_PUBLIC_FIREBASE_APPCHECK_SITE_KEY;
 
   if (debugToken) {
     // The JS SDK reads this global at provider init; when set it takes the

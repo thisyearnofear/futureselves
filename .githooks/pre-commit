@@ -12,7 +12,16 @@ fi
 
 blocked_paths='(^|/)(\.env|\.env\.[^/]+)$|(^|/).*\.(pem|p12|p8|key|jks|mobileprovision)$'
 allowed_env_examples='(^|/)(\.env\.example|\.env\.sample|\.env\.template)$'
-secret_patterns='-----BEGIN (RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{35}|xox[baprs]-[A-Za-z0-9-]{10,}|(anthropic|elevenlabs|openai|github|slack|stripe|convex)[A-Za-z0-9_ -]{0,20}(api)?[ _-]?key[[:space:]]*[:=][[:space:]]*[A-Za-z0-9_-]{12,}|(secret|token|password)[[:space:]]*[:=][[:space:]]*[A-Za-z0-9_-]{16,}'
+# Google API keys (`AIza…`) are split out of the generic pattern because a
+# Firebase *web* config key is a public identifier, not a credential: it ships in
+# the HTML of every Firebase web app, and access is gated by App Check plus
+# security rules. `apps/default/lib/firebase-config.ts` is the reviewed home for
+# those identifiers (see its header), so the pattern is not applied to that one
+# file — and the exemption is deliberately path-scoped rather than global.
+google_key_pattern='AIza[0-9A-Za-z_-]{35}'
+public_firebase_config='(^|/)apps/default/lib/firebase-config\.ts$'
+secret_patterns_no_google='-----BEGIN (RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}|(anthropic|elevenlabs|openai|github|slack|stripe|convex)[A-Za-z0-9_ -]{0,20}(api)?[ _-]?key[[:space:]]*[:=][[:space:]]*[A-Za-z0-9_-]{12,}|(secret|token|password)[[:space:]]*[:=][[:space:]]*[A-Za-z0-9_-]{16,}'
+secret_patterns="$secret_patterns_no_google|$google_key_pattern"
 
 has_failures=0
 
@@ -26,8 +35,13 @@ while IFS= read -r path; do
     fi
   fi
 
+  patterns="$secret_patterns"
+  if printf '%s\n' "$path" | grep -Eq -- "$public_firebase_config"; then
+    patterns="$secret_patterns_no_google"
+  fi
+
   if git cat-file -e ":$path" 2>/dev/null; then
-    if git show ":$path" | grep -Eiq -- "$secret_patterns"; then
+    if git show ":$path" | grep -Eiq -- "$patterns"; then
       echo "pre-commit: potential secret detected in staged file: $path" >&2
       has_failures=1
     fi

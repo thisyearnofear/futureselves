@@ -19,6 +19,7 @@
  */
 
 import { Platform } from "react-native";
+import { FIREBASE_WEB_CONFIG } from "./firebase-config";
 
 /**
  * Which AI pipeline the running build should use.
@@ -39,9 +40,16 @@ export function getAIProvider(): AIProvider {
   // Firebase mode is explicit and cross-platform: web Chrome gets the
   // Nano hybrid, other web browsers get cloud-only through the same SDK.
   if (configured === "firebase") return "firebase";
-  if (Platform.OS === "web") return "cloud";
-  if (configured === "local") return "local";
   if (configured === "cloud") return "cloud";
+  // Web without an explicit override: a build that carries a Firebase web config
+  // *is* the hybrid build. This used to return "cloud" unconditionally, which is
+  // how the deployed site ran the legacy lane whenever the hosting dashboard
+  // lacked the config while local builds had it.
+  const hasFirebaseConfig = Boolean(
+    FIREBASE_WEB_CONFIG.apiKey && FIREBASE_WEB_CONFIG.projectId && FIREBASE_WEB_CONFIG.appId,
+  );
+  if (Platform.OS === "web") return hasFirebaseConfig ? "firebase" : "cloud";
+  if (configured === "local") return "local";
   return "stub";
 }
 
