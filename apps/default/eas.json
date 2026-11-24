@@ -65,6 +65,17 @@
       "ios": {
         "simulator": false
       }
+    },
+    "production": {
+      "distribution": "store",
+      "android": {
+        "buildType": "app-bundle"
+      },
+      "env": {
+        "EXPO_PUBLIC_AI_PROVIDER": "cloud",
+        "EXPO_PUBLIC_CONVEX_URL": "https://kindly-corgi-249.eu-west-1.convex.cloud",
+        "EXPO_PUBLIC_CONVEX_SITE_URL": "https://kindly-corgi-249.eu-west-1.convex.site"
+      }
     }
   }
 }

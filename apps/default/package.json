@@ -41,7 +41,7 @@
     "expo-notifications": "~55.0.22",
     "expo-router": "~55.0.3",
     "expo-secure-store": "~55.0.0",
-    "expo-sensors": "^56.0.6",
+    "expo-sensors": "~55.0.19",
     "expo-speech": "~55.0.18",
     "expo-speech-recognition": "^58.0.1",
     "expo-splash-screen": "~55.0.0",

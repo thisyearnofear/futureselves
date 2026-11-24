@@ -86,3 +86,8 @@ lost+found/
 .blackbox
 .vercel
 .claude/
+
+# EAS/Expo infer the package manager from lock files; a stray bun lock makes
+# cloud builds install with bun against an npm lockfile. npm is the manager here.
+bun.lock
+bun.lockb

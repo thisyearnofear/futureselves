@@ -136,7 +136,7 @@ export function SessionArc({ hasCheckIn, hasTransmission, hasChoice }: SessionAr
     ? "The line is complete"
     : hour >= 18
       ? "The line closes at midnight"
-      : "Today&apos;s line";
+      : "Today’s line";
 
   // Celebration glow when the full arc is complete — a quiet "you did the
   // thing" beat that fades in after the last beat fills.
