@@ -295,10 +295,43 @@ function StarNode({ star, x, y, nodeSize, labelWidth, isNext, onStarPress }: Sta
     opacity: glowValue.value,
   }));
 
+  // Depth drift: each star floats on its own slow ellipse, amplitude 1.5–3.5px
+  // keyed off its position so the field reads as depth, not animation. This is
+  // physical (a sky at distance), not decoration — the constellation is the one
+  // sanctioned living scene.
+  const driftX = useSharedValue(0);
+  const driftY = useSharedValue(0);
+  useEffect(() => {
+    const seed = Math.abs(Math.round(x * 7 + y * 13));
+    const ampX = 1.5 + (seed % 5) * 0.5;
+    const ampY = 1.2 + (seed % 3) * 0.6;
+    const period = 5200 + (seed % 7) * 900;
+    driftX.value = withRepeat(
+      withSequence(
+        withTiming(ampX, { duration: period, easing: Easing.inOut(Easing.sin) }),
+        withTiming(-ampX, { duration: period, easing: Easing.inOut(Easing.sin) }),
+      ),
+      -1,
+      false,
+    );
+    driftY.value = withRepeat(
+      withSequence(
+        withTiming(-ampY, { duration: period * 1.3, easing: Easing.inOut(Easing.sin) }),
+        withTiming(ampY, { duration: period * 1.3, easing: Easing.inOut(Easing.sin) }),
+      ),
+      -1,
+      false,
+    );
+  }, [x, y]);
+
+  const driftStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: driftX.value }, { translateY: driftY.value }],
+  }));
+
   const isPressable = isUnlocked && onStarPress !== undefined;
 
   return (
-    <View
+    <Animated.View
       style={[
         styles.starNode,
         {
@@ -307,6 +340,7 @@ function StarNode({ star, x, y, nodeSize, labelWidth, isNext, onStarPress }: Sta
           width: actualNodeSize,
           height: actualNodeSize,
         },
+        driftStyle,
       ]}
     >
       {/* Glow ring */}
@@ -372,7 +406,7 @@ function StarNode({ star, x, y, nodeSize, labelWidth, isNext, onStarPress }: Sta
       >
         {star.label}
       </Text>
-    </View>
+    </Animated.View>
   );
 }
 

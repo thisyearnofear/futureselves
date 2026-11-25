@@ -3,6 +3,7 @@ import React from "react";
 import {
   ActivityIndicator,
   Animated,
+  Image,
   Platform,
   Pressable,
   StyleSheet,
@@ -16,6 +17,7 @@ import { useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import AnimatedReanimated, {
+  ZoomOutRotate,
   useSharedValue,
   useAnimatedStyle,
   withRepeat,
@@ -30,6 +32,8 @@ import AnimatedReanimated, {
 import type { CastMember, TransmissionState } from "@/lib/futureself";
 import { formatCastMember, getLocalDateKey } from "@/lib/futureself";
 import { AvatarReveal } from "@/components/avatar-reveal";
+import { NightLamp } from "@/components/night-light";
+import { pickVignette } from "@/lib/vignettes";
 import {
   getLetterShape,
   letterBodyStyle,
@@ -285,6 +289,7 @@ export function TransmissionPlayer({
       end={{ x: 0.5, y: 1 }}
       style={styles.card}
     >
+      <NightLamp intensity={0.3} />
       <AnimatedReanimated.View entering={FadeInUp.duration(260)} style={styles.headerWrap}>
         <AvatarReveal castMember={transmission.castMember} size={180} />
         <View style={styles.headerCopy}>
@@ -402,6 +407,17 @@ export function TransmissionPlayer({
                   />
                 </AnimatedReanimated.View>
               ) : null}
+              <AnimatedReanimated.View
+                entering={FadeIn.delay(320).duration(900)}
+                style={styles.vignetteWrap}
+              >
+                <Image
+                  source={pickVignette({ id: transmission.id, text: transmission.text }).source}
+                  style={styles.vignetteImage}
+                  resizeMode="cover"
+                />
+                <View style={styles.vignetteEdge} />
+              </AnimatedReanimated.View>
               {hasVoice ? (
                 <View style={styles.letterMeasure}>
                   <View style={styles.partLabelRow}>
@@ -576,6 +592,36 @@ interface ArrivalSequenceProps {
   epigraphQuote?: string;
   epigraphLabel?: string;
   onRevealComplete?: () => void;
+}
+
+/**
+ * The crack of light at unsealing (design.md § The world has light, depth and
+ * weight): one gold spike, 110ms in, half a second out, then darkness again.
+ * It fires as the reveal begins — the flash is the break, the seal's twisting
+ * exit is the wax giving way.
+ */
+function SealCrackFlash({ active, reduceMotion }: { active: boolean; reduceMotion: boolean }) {
+  const flash = useSharedValue(0);
+  useEffect(() => {
+    if (!active || reduceMotion) return;
+    flash.value = withSequence(
+      withTiming(0.95, { duration: 110, easing: Easing.out(Easing.quad) }),
+      withTiming(0, { duration: 620, easing: Easing.out(Easing.cubic) }),
+    );
+  }, [active, reduceMotion]);
+  const style = useAnimatedStyle(() => ({
+    opacity: flash.value,
+    transform: [{ scale: 0.6 + flash.value * 0.9 }],
+  }));
+  return (
+    <AnimatedReanimated.View pointerEvents="none" style={[styles.sealCrack, style]}>
+      <Image
+        source={require("@/assets/images/lamp-pool.webp")}
+        style={styles.sealCrackImage}
+        resizeMode="contain"
+      />
+    </AnimatedReanimated.View>
+  );
 }
 
 function ArrivalSequence({
@@ -803,15 +849,26 @@ function ArrivalSequence({
           image allowed inside the cascade. Visible while the voice is still
           gathering, gone the moment the type lands — a letter you watch being
           unsealed is mail; a letter that fades in is a webpage. */}
-      {phase === "liminal" || phase === "gathering" ? (
-        <AnimatedReanimated.Image
-          entering={reduceMotion ? undefined : FadeIn.duration(700).delay(200)}
-          exiting={reduceMotion ? undefined : FadeOut.duration(500)}
-          source={require("@/assets/images/wax-seal.webp")}
-          style={styles.waxSeal}
-          resizeMode="contain"
-        />
+      {phase === "liminal" || phase === "gathering" || phase === "whisper" ? (
+        <>
+          <AnimatedReanimated.Image
+            entering={reduceMotion ? undefined : FadeIn.duration(700).delay(200)}
+            exiting={
+              reduceMotion
+                ? undefined
+                : ZoomOutRotate.duration(560).delay(110)
+            }
+            source={require("@/assets/images/wax-seal.webp")}
+            style={styles.waxSeal}
+            resizeMode="contain"
+          />
+        </>
       ) : null}
+
+      {/* The crack of light lives outside the seal's mount so it survives the
+          unsealing itself: it fires the instant the reveal begins — the flash
+          is the break, the seal's twisting exit is the wax giving way. */}
+      <SealCrackFlash active={phase === "reveal"} reduceMotion={reduceMotion} />
 
       {/* Phase-specific content */}
       {phase === "liminal" ? (
@@ -1580,7 +1637,21 @@ const styles = StyleSheet.create({
   },
 
   // Arrival sequence
+  sealCrack: {
+    position: "absolute",
+    top: -40,
+    alignSelf: "center",
+    width: 260,
+    height: 260,
+    opacity: 0,
+    zIndex: 0,
+  },
+  sealCrackImage: {
+    width: "100%",
+    height: "100%",
+  },
   waxSeal: {
+    zIndex: 1,
     width: 96,
     height: 96,
     alignSelf: "center",
@@ -1653,7 +1724,34 @@ const styles = StyleSheet.create({
     width: "100%",
     maxWidth: 560,
     alignSelf: "center",
+    transform: [{ rotate: "-0.7deg" }],
   },
+  vignetteWrap: {
+    width: "100%",
+    maxWidth: 560,
+    alignSelf: "center",
+    marginTop: 18,
+    marginBottom: 6,
+    height: 190,
+    overflow: "hidden",
+    borderRadius: 2,
+    transform: [{ rotate: "0.5deg" }],
+  },
+  vignetteImage: {
+    width: "100%",
+    height: "100%",
+  },
+  vignetteEdge: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    borderWidth: 0,
+    // Edged in darkness: the illumination dies into the night at its rim,
+    // like an engraving, never a thumbnail with a border.
+    boxShadow: "inset 0 0 42px 18px rgba(6, 8, 18, 0.92)",
+  } as never,
   settledTitleWrap: {
     marginTop: 4,
     marginBottom: 18,

@@ -867,6 +867,7 @@ export function ChoiceSection({
       <View style={styles.choiceGrid}>
         {/* Hero choice: Toward */}
         <VisualChoiceCard
+          dealIndex={0}
           choice="toward"
           label={choiceCopy.toward}
           icon="arrow-forward-circle"
@@ -881,6 +882,7 @@ export function ChoiceSection({
         {/* Secondary choices */}
         <View style={styles.choiceSecondaryRow}>
           <VisualChoiceCard
+            dealIndex={1}
             choice="steady"
             label={choiceCopy.steady}
             icon="pause-circle"
@@ -891,6 +893,7 @@ export function ChoiceSection({
             onChoice={onChoice}
           />
           <VisualChoiceCard
+            dealIndex={2}
             choice="release"
             label={choiceCopy.release}
             icon="close-circle"
@@ -901,6 +904,7 @@ export function ChoiceSection({
             onChoice={onChoice}
           />
           <VisualChoiceCard
+            dealIndex={3}
             choice="repair"
             label={choiceCopy.repair}
             icon="build-circle"
@@ -1170,6 +1174,8 @@ export function DayClose({
 
 interface VisualChoiceCardProps {
   choice: Choice;
+  /** Deal order — cards arrive one after another, like cards dealt onto a desk. */
+  dealIndex: number;
   label: string;
   icon: string;
   color: string;
@@ -1182,6 +1188,7 @@ interface VisualChoiceCardProps {
 
 function VisualChoiceCard({
   choice,
+  dealIndex,
   label,
   icon,
   color,
@@ -1200,9 +1207,18 @@ function VisualChoiceCard({
 
   // Selection is a state, not a celebration — border and fill carry it.
   // "Nothing bounces" (docs/design.md): the old 1.04 overshoot is gone.
+  // Cards are dealt, not rendered (design.md § Everything arrives; nothing
+  // appears): a spring entrance from below, staggered by deal order, settling
+  // at a small resting tilt — paper on a desk, never orthogonal UI.
+  const restingTilt = { toward: "-0.8deg", steady: "0.6deg", release: "-0.5deg", repair: "0.9deg" }[choice] ?? "0deg";
+  const dealEntrance = SlideInDown.delay(360 + dealIndex * 90)
+    .springify()
+    .damping(15)
+    .stiffness(110);
+
   if (isHero) {
     return (
-      <Animated.View>
+      <Animated.View entering={dealEntrance} style={{ transform: [{ rotate: restingTilt }] }}>
         <Pressable
           onPressIn={() => onHover(choice)}
           onPressOut={() => onHover(null)}
@@ -1229,6 +1245,7 @@ function VisualChoiceCard({
   }
 
   return (
+    <Animated.View entering={dealEntrance} style={[{ transform: [{ rotate: restingTilt }] }, styles.choiceSecondaryFlex]}>
     <Pressable
       onPressIn={() => onHover(choice)}
       onPressOut={() => onHover(null)}
@@ -1249,6 +1266,7 @@ function VisualChoiceCard({
         {label}
       </Text>
     </Pressable>
+    </Animated.View>
   );
 }
 

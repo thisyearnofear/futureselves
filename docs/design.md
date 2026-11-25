@@ -364,3 +364,56 @@ only lives in this doc regresses; a rule in the ratchet converges.
 2. Apply to **one surface** end-to-end, capture before/after screenshots.
 3. Variants over rerolls: 2–3 options of one section, pick one.
 4. Update this file when a new rule is ratified. Rules die here, not in code.
+### The world has light, depth and weight (ratified in craft pass 16 — the romantic-maximalism turn)
+
+Craft pass 15 made the product quiet; this pass makes the quiet *cinematic*.
+The distinction that governs everything below: **decoration is motion or imagery
+that means nothing; physicality is motion or imagery the world would have if it
+were real.** A lamp breathes because flame breathes. Paper settles because paper
+has mass. Rain streaks the window because the window is glass. Nothing pulses
+because a designer wanted attention.
+
+- **Every screen has a light source, and everything visible follows it.** The
+  letter is lit by a lamp: a warm pool (amber, low luminance) falls on the paper
+  and dies into vignette darkness at the screen's edge. The constellation is lit
+  by its own sky. Choice cards catch rim-light from the letter's lamp. Nothing in
+  the product is uniformly emissive — uniform emission is the visual signature of
+  a web page; pooled light is the signature of a place.
+- **Light breathes, once, slowly.** One ambient loop is restored: the lamp's
+  luminance oscillates ±4% on a ~6s cycle, because flame breathes. This is the
+  only idle ambient motion permitted outside the constellation, and it is
+  amplitude-capped so it is felt rather than seen. Reduced-motion users get the
+  static mid-state.
+- **The world has depth, and depth responds.** Three planes minimum on the
+  letter spine: the night behind (sky, window), the paper in the middle, grain
+  in front. Pointer (web) or device tilt (native) moves the planes at ratios
+  ~1:0.5:0.15 — the foreground barely moves, the background barely doesn't.
+  Response is physical, springy, and quiet; it must never read as a parallax
+  demo. Letters rest at a slight resting tilt (≤1.5°), like paper on a desk,
+  never orthogonal like a text box.
+- **Everything arrives; nothing appears.** Fades are for light, not objects.
+  Objects enter with one shared spring family (mass-and-damping, not durations):
+  letters slide onto the desk and settle; the seal breaks — a crack of light,
+  two wax halves, gone; choice cards are *dealt* from off-frame with staggered
+  rotation; transitions between the spine's beats pass through darkness, never
+  hard-cut. One physics across the product so the world is one world.
+- **The letter is an illuminated manuscript, once per night.** Each transmission
+  carries exactly one in-world vignette — a scene of the night world keyed to the
+  letter's emotional register (warm, difficult, liminal, triumphant, grief),
+  drawn from a pre-generated cache in the locked Night Letters style
+  (`assets/images/vignettes/`). It sits in the letter like an engraving in a
+  Victorian novel: small, edged in darkness, never captioned, never behind the
+  measure's text. One per letter — the manuscript has one illumination, not a
+  gallery.
+- **Colour is allowed back in, through materials.** The palette stays night-indigo
+  at rest, but materials carry colour: amber lamp-light, ink-blue washes, wine in
+  the wax, gilt on the seal. Colour enters through things, never through UI chrome.
+- **Sound is part of materiality.** Paper moves, wax cracks, a pen scratches —
+  two or three foley cues on the spine, low in the mix, opt-out in settings.
+  Silence after the seal breaks is also a cue.
+
+The motion budget is amended, not repealed: one *living scene* per screen still,
+but the world around it is now *physical* — responsive, weighted, lit — where
+before it was static. Idle decorative motion remains removed. The test for any
+new motion: "would the physical world do this?" If yes it is materiality; if no
+it is decoration, and decoration is still forbidden.

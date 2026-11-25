@@ -696,6 +696,9 @@ export const styles = StyleSheet.create({
     gap: 10,
     justifyContent: "center",
   },
+  choiceSecondaryFlex: {
+    flex: 1,
+  },
   choiceButtonSecondary: {
     flex: 1,
     paddingHorizontal: 12,
