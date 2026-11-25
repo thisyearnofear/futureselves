@@ -412,7 +412,7 @@ export function TransmissionPlayer({
                 style={styles.vignetteWrap}
               >
                 <Image
-                  source={pickVignette({ id: transmission.id, text: transmission.text }).source}
+                  source={pickVignette({ id: transmission.title, text: transmission.text }).source}
                   style={styles.vignetteImage}
                   resizeMode="cover"
                 />
@@ -842,7 +842,7 @@ function ArrivalSequence({
           ]}
         />
         <AnimatedReanimated.View style={[styles.orbOuter, orbStyle]} />
-        <View style={styles.orbCore} />
+        <AnimatedReanimated.View style={[styles.orbCore, orbStyle]} />
       </View>
 
       {/* The letter arrives sealed (docs/design.md § Materiality): the only
@@ -902,6 +902,19 @@ function ArrivalSequence({
 
       {phase === "reveal" || phase === "complete" ? (
         <View style={styles.revealContainer}>
+          {text.length > 0 ? (
+            <AnimatedReanimated.View
+              entering={reduceMotion ? undefined : FadeIn.delay(200).duration(900)}
+              style={styles.vignetteWrap}
+            >
+              <Image
+                source={pickVignette({ id: title, text }).source}
+                style={styles.vignetteImage}
+                resizeMode="cover"
+              />
+              <View style={styles.vignetteEdge} />
+            </AnimatedReanimated.View>
+          ) : null}
           {/* The epigraph lands half a beat before the title, so the reader
               registers that this letter is an answer before they read it. */}
           {epigraphQuote ? (
