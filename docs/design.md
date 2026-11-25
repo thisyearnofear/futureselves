@@ -176,6 +176,34 @@ time, so the product needed a place where they are browsable — `app/memory.tsx
 - Atmosphere: two slow aurora layers behind content (`AtmosphereBackground`), tinted
   by divergence band. Never animated faster than 8s per cycle.
 
+## Imagery
+
+The cast is a ensemble of **objects, not faces**. A face that is supposed to be you
+is a stranger every time the likeness misses; an object never misses. The product
+is epistolary, so the cast is drawn from the writing life — letters, doors, cups,
+chairs — the things that witness correspondence.
+
+- **One art direction, frozen.** Gouache-and-graphite editorial illustration,
+  matte printmaking grain, deep ink-blue indigo night, one light per frame. Warm
+  amber (`#F7D38B`) for the voices that love you; cold pale rim-light for the
+  voices that don't. No people, no text, no borders, centred subject, generous
+  negative space. The style is locked in Recraft (`Night Letters`) and every
+  cast image derives from it — no per-user drift, no stock-photo regression.
+- **Objects are archetypes, not persons.** The ensemble is canonical and bundled
+  with the app, generated once at design time — never per-user at runtime. Runtime
+  image generation is reserved for opt-in personalization, never the critical path.
+- **The object is the emotional truth of the voice.** future_self is a wax-sealed
+  envelope (the arrival itself); the Shadow is a door ajar on darkness; the Ghost
+  is a dust-sheeted shape — silence is a visual language, and not every future
+  needs a face. The full object list lives in `docs/imagery-cast.md`; changing an
+  archetype's object is a design decision, not a copy edit.
+- **Imagery is material, never decoration.** Textures (paper grain, ink) may give
+  surfaces physicality; nothing illustrative sits behind the letter's measure,
+  and nothing generated ever carries the meaning a voice is supposed to carry.
+- **Display rules.** Avatars render in the object's own frame (circle or rounded
+  square at cast sizes), edge-faded into the night palette — never a white-bordered
+  card. Degraded states (the Flatlined) get absence, not a placeholder image.
+
 ## Motion budget
 
 One living scene per screen (the constellation sky on Today), plus entrance

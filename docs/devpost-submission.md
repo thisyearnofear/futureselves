@@ -1,8 +1,13 @@
 # Devpost submission — #BuildHybridAI 2026 (paste-ready draft)
 
-> **Status:** draft for submission. Fill the four `‹…›` placeholders on the day
-> (hosted URL, video URL, final commit hash, quota outcome). Everything else is
-> final prose — copy it straight into the Devpost form.
+> **Status:** LIVE DRAFT on Devpost — submission `1320140-future-selves`,
+> https://devpost.com/submit-to/31808-buildhybridai-2026/manage/submissions/1320140-future-selves/finalization
+> All fields filled (2026-11-25): overview, details (story restructured into
+> Devpost's Inspiration/What-it-does/How-built/Challenges/Accomplishments/Learned/
+> What's-next sections — see the live draft, it differs from the prose below),
+> additional info (UK, existing-app disclosure, tech-requirement, testing
+> instructions, MIT license URL). **Remaining before submit: the demo video URL
+> (required, none exists yet) and final user confirmation.**
 >
 > **Deadline:** Nov 30, 2026, 22:00 UTC. Target submit date: **Nov 27** (see
 > the plan in `docs/firebase-hybrid-ai.md`).
