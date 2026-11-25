@@ -214,6 +214,15 @@ chairs — the things that witness correspondence.
   at ~10% with generous bleed past the type and no border, no radius small
   enough to read as a card. This is the ruled exception to "the letter is
   not a card": texture without container — material, not box.
+- **The constellation lives in a real sky.** The one sanctioned living
+  scene gets a painted ground (Night Letters deep-field,
+  `assets/images/night-sky.webp`) beneath the procedural stars — texture,
+  not spectacle. It never brightens with state; the stars carry the meaning.
+- **The share card is a letter fragment, not a poster.** Outside the app,
+  the one surface where spectacle is allowed — and it still chooses restraint:
+  the night-paper ground, the quote in italic serif (a voice said it), the
+  seal as the only brand mark. No badges, no day counts, no UI chrome: the
+  card is evidence of correspondence, not proof of engagement.
 - **The letter arrives sealed.** The wax seal (`assets/images/wax-seal.webp`,
   vector-derived, product gold) is the only image allowed inside the arrival
   cascade: visible while the voice is still gathering (liminal/gathering),

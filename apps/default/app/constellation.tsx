@@ -1,4 +1,4 @@
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { Image, ScrollView, StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -36,6 +36,14 @@ export default function ConstellationPage() {
     return (
       <LinearGradient colors={["#080A17", "#11162B", "#21172D"]} style={s.bg}>
         <ScreenGrain />
+        {/* The constellation lives in a real sky (docs/design.md § Imagery):
+            Night Letters deep-field under the procedural stars — texture,
+            not spectacle. */}
+        <Image
+          source={require("@/assets/images/night-sky.webp")}
+          style={s.sky}
+          resizeMode="cover"
+        />
         <StatusBar style="light" />
         <SafeAreaView style={s.loading}>
           <Text style={s.loadingText}>Tuning the constellation...</Text>
@@ -53,6 +61,14 @@ export default function ConstellationPage() {
   return (
     <LinearGradient colors={["#080A17", "#11162B", "#21172D"]} style={s.bg}>
         <ScreenGrain />
+        {/* The constellation lives in a real sky (docs/design.md § Imagery):
+            Night Letters deep-field under the procedural stars — texture,
+            not spectacle. */}
+        <Image
+          source={require("@/assets/images/night-sky.webp")}
+          style={s.sky}
+          resizeMode="cover"
+        />
       <StatusBar style="light" />
       <SafeAreaView style={s.safeArea}>
         <ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
@@ -204,6 +220,13 @@ function getDivergenceLabel(score: number): string {
 }
 
 const s = StyleSheet.create({
+  sky: {
+    ...StyleSheet.absoluteFillObject,
+    width: "100%",
+    height: "100%",
+    opacity: 0.55,
+    pointerEvents: "none",
+  },
   bg: { flex: 1 },
   safeArea: { flex: 1 },
   loading: {
