@@ -85,11 +85,16 @@ export function AvatarReveal({ castMember, size = 200 }: AvatarRevealProps) {
     opacity: glowOpacity.value,
   }));
 
+  // Canon first (design.md § Imagery; craft pass 14 decision): the cast is a
+  // fixed ensemble of object portraits — archetypes, not persons — so the
+  // bundled Night Letters objects ARE the voices. A Convex-generated portrait
+  // is opt-in personalization and never outranks the canon; it only fills the
+  // (currently empty) case of a cast member with no canonical object.
   const borderRadius = size / 2;
-  const imageSource = avatar?.url
-    ? { uri: avatar.url }
-    : hasFallback
-      ? FALLBACK_AVATARS[castMember]!
+  const imageSource = hasFallback
+    ? FALLBACK_AVATARS[castMember]!
+    : avatar?.url
+      ? { uri: avatar.url }
       : null;
 
   if (isNoImage) {
