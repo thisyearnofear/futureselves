@@ -1062,9 +1062,10 @@ function WebAudioPlayer({ audioUrl, castMember, onComplete }: AudioPlayerProps) 
   // bed the native player has always had — the web is where judges listen.
   const [ambientRef] = useState(() => {
     if (typeof window === "undefined") return null;
+    // On web, metro asset requires resolve to URIs (this player is web-only);
+    // metro forbids dynamic require(), so the bundled URI is used directly.
     const src = getAmbientSource(castMember ?? "");
-    const uri = typeof src === "number" ? (require as never as (n: number) => string)(src) : (src as unknown as string);
-    const audio = new Audio(uri);
+    const audio = new Audio(src as unknown as string);
     audio.loop = true;
     audio.volume = 0.15;
     return audio;
