@@ -21,6 +21,7 @@ import AnimatedReanimated, {
 } from "react-native-reanimated";
 
 import { useReduceMotion } from "@/hooks/use-reduce-motion";
+import { usePointerParallax, useParallaxStyle } from "@/hooks/use-pointer-parallax";
 
 const LAMP_POOL = require("@/assets/images/lamp-pool.webp");
 const NIGHT_VIGNETTE = require("@/assets/images/night-vignette.webp");
@@ -59,10 +60,16 @@ export function NightLamp({ intensity = 0.34, lamp = true }: NightLampProps) {
     opacity: intensity * breath.value,
   }));
 
+  // The lamp is the far plane: it moves least, so everything nearer reads
+  // as depth against it (design.md — foreground barely moves, background
+  // barely doesn't).
+  const { px, py } = usePointerParallax();
+  const lampParallax = useParallaxStyle(px, py, 0.15, 14);
+
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       {lamp ? (
-        <AnimatedReanimated.View style={[StyleSheet.absoluteFill, breathStyle]}>
+        <AnimatedReanimated.View style={[StyleSheet.absoluteFill, breathStyle, lampParallax]}>
           <Image source={LAMP_POOL} style={styles.fill} resizeMode="cover" />
         </AnimatedReanimated.View>
       ) : null}

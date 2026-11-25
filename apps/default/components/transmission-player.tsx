@@ -34,6 +34,7 @@ import { formatCastMember, getLocalDateKey } from "@/lib/futureself";
 import { AvatarReveal } from "@/components/avatar-reveal";
 import { NightLamp } from "@/components/night-light";
 import { pickVignette } from "@/lib/vignettes";
+import { usePointerParallax, useParallaxStyle } from "@/hooks/use-pointer-parallax";
 import {
   getLetterShape,
   letterBodyStyle,
@@ -654,6 +655,8 @@ function ArrivalSequence({
 
   const auraColor = AURA_COLORS[castMember] ?? DEFAULT_AURA;
   const reduceMotion = useReduceMotion();
+  const { px: pointerX, py: pointerY } = usePointerParallax();
+  const vignetteParallax = useParallaxStyle(pointerX, pointerY, 0.5, 14);
   const revealGroups = useMemo(() => chunkWords(text), [text]);
   const shape = useMemo(() => getLetterShape(text), [text]);
 
@@ -907,9 +910,9 @@ function ArrivalSequence({
               entering={reduceMotion ? undefined : FadeIn.delay(200).duration(900)}
               style={styles.vignetteWrap}
             >
-              <Image
+              <AnimatedReanimated.Image
                 source={pickVignette({ id: title, text }).source}
-                style={styles.vignetteImage}
+                style={[styles.vignetteImage, vignetteParallax]}
                 resizeMode="cover"
               />
               <View style={styles.vignetteEdge} />
@@ -1043,7 +1046,7 @@ function AudioPlayer({ audioUrl, title, castMember, transmission, onComplete, ha
   return <NativeAudioPlayer audioUrl={audioUrl} castMember={castMember ?? ""} transmission={transmission!} onComplete={onComplete} />;
 }
 
-function WebAudioPlayer({ audioUrl, onComplete }: AudioPlayerProps) {
+function WebAudioPlayer({ audioUrl, castMember, onComplete }: AudioPlayerProps) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -1052,6 +1055,18 @@ function WebAudioPlayer({ audioUrl, onComplete }: AudioPlayerProps) {
     if (typeof window === "undefined") return null;
     const audio = new Audio(audioUrl);
     audio.preload = "metadata";
+    return audio;
+  });
+  // Sound is part of materiality (design.md § The world has light, depth and
+  // weight): the voice's room tone loops low beneath the listening, the same
+  // bed the native player has always had — the web is where judges listen.
+  const [ambientRef] = useState(() => {
+    if (typeof window === "undefined") return null;
+    const src = getAmbientSource(castMember ?? "");
+    const uri = typeof src === "number" ? (require as never as (n: number) => string)(src) : (src as unknown as string);
+    const audio = new Audio(uri);
+    audio.loop = true;
+    audio.volume = 0.15;
     return audio;
   });
 
@@ -1071,7 +1086,13 @@ function WebAudioPlayer({ audioUrl, onComplete }: AudioPlayerProps) {
     audioRef.addEventListener("loadedmetadata", onMeta);
     audioRef.addEventListener("timeupdate", onTime);
     audioRef.addEventListener("ended", onEnded);
+    if (ambientRef) {
+      audioRef.addEventListener("play", () => void ambientRef.play().catch(() => {}));
+      audioRef.addEventListener("pause", () => ambientRef.pause());
+      audioRef.addEventListener("ended", () => ambientRef.pause());
+    }
     return () => {
+      if (ambientRef) ambientRef.pause();
       audioRef.removeEventListener("loadedmetadata", onMeta);
       audioRef.removeEventListener("timeupdate", onTime);
       audioRef.removeEventListener("ended", onEnded);
@@ -1751,8 +1772,10 @@ const styles = StyleSheet.create({
     transform: [{ rotate: "0.5deg" }],
   },
   vignetteImage: {
-    width: "100%",
-    height: "100%",
+    width: "106%",
+    height: "106%",
+    marginLeft: "-3%",
+    marginTop: "-3%",
   },
   vignetteEdge: {
     position: "absolute",

@@ -186,3 +186,12 @@ When working on Convex code, **always read `convex/_generated/ai/guidelines.md` 
 
 Convex agent skills for common tasks can be installed by running `npx convex ai-files install`.
 <!-- convex-ai-end -->
+
+## Deployment hard-won lessons (Nov 2026 incident — deploys silently failing for a day)
+
+- **Never put bundle-critical images in Git LFS.** `*.webp` was LFS-tracked; Vercel does not materialise LFS objects, so metro's image pipeline read 131-byte pointer files and every deploy died with `unsupported file type: undefined`. LFS is only for genuinely large media (`*.wav`, `*.mp3`, `*.webm`) that is not in the web bundle's critical path. If an asset is `require()`d by app code, it must be a real git blob.
+- **After every push to main, verify the deploy actually landed.** Pushes trigger builds that can fail silently — `curl -s https://futureselves.vercel.app/ | grep -o 'entry-[a-f0-9]*'` and compare the hash over a few minutes, and/or check the bundle contains what you shipped: `curl the entry js and grep for a token your commit adds`. A green push is not a green deploy.
+- **Repro test for asset-type build failures:** write garbage into the asset locally and run `npx expo export --platform web --clear` — metro reads image files at bundle time, so corrupt/pointer content fails the same way Vercel fails.
+- **Beware turbo/metro caches when testing builds.** `--force` the turbo run and `--clear` expo, or a warm cache will lie to you (a "successful" 4s build is cache, not proof).
+- GitHub: the repo-owning account is `thisyearnofear` — pushes as `sneldao`/`udirobert` 403. If push fails, `gh auth switch --user thisyearnofear`.
+- ego-browser task space id **7** ("futureselves visual verification") has a fresh-account session ("Alex") for live visual passes; Vercel dashboard is logged in there as "Papa's projects".

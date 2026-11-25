@@ -18,13 +18,22 @@ const VIGNETTES = {
     require("@/assets/images/vignettes/warm-fireside.webp"),
     require("@/assets/images/vignettes/warm-two-cups.webp"),
   ],
-  difficult: [require("@/assets/images/vignettes/difficult-coldcoffee.webp")],
-  liminal: [require("@/assets/images/vignettes/liminal-train.webp")],
+  difficult: [
+    require("@/assets/images/vignettes/difficult-coldcoffee.webp"),
+    require("@/assets/images/vignettes/difficult-storm.webp"),
+  ],
+  liminal: [
+    require("@/assets/images/vignettes/liminal-train.webp"),
+    require("@/assets/images/vignettes/liminal-hallway.webp"),
+  ],
   triumphant: [
     require("@/assets/images/vignettes/triumphant-dawn.webp"),
     require("@/assets/images/vignettes/triumphant-open-door.webp"),
   ],
-  grief: [require("@/assets/images/vignettes/grief-unlit-candle.webp")],
+  grief: [
+    require("@/assets/images/vignettes/grief-unlit-candle.webp"),
+    require("@/assets/images/vignettes/grief-jetty.webp"),
+  ],
 } as const;
 
 export type VignetteRegister = keyof typeof VIGNETTES;
