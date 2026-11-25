@@ -17,6 +17,7 @@ import { formatCastMember } from "@/lib/futureself";
 import { COLORS } from "@/lib/design-tokens";
 import type { CastMember, ConstellationStar } from "@/lib/futureself";
 import Animated, { FadeIn, FadeInUp, ZoomIn } from "react-native-reanimated";
+import { ScreenGrain } from "@/components/ui/night-grain";
 
 const AURA_DESCRIPTIONS: Partial<Record<CastMember, string>> = {
   future_self: "The version of you who made it through.",
@@ -34,6 +35,7 @@ export default function ConstellationPage() {
   if (!state) {
     return (
       <LinearGradient colors={["#080A17", "#11162B", "#21172D"]} style={s.bg}>
+        <ScreenGrain />
         <StatusBar style="light" />
         <SafeAreaView style={s.loading}>
           <Text style={s.loadingText}>Tuning the constellation...</Text>
@@ -50,6 +52,7 @@ export default function ConstellationPage() {
 
   return (
     <LinearGradient colors={["#080A17", "#11162B", "#21172D"]} style={s.bg}>
+        <ScreenGrain />
       <StatusBar style="light" />
       <SafeAreaView style={s.safeArea}>
         <ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>

@@ -204,6 +204,22 @@ chairs — the things that witness correspondence.
   square at cast sizes), edge-faded into the night palette — never a white-bordered
   card. Degraded states (the Flatlined) get absence, not a placeholder image.
 
+### Materiality (ratified in craft pass 15)
+
+- **The night has grain.** The paper swatch (handmade indigo paper,
+  `assets/images/paper-swatch.webp`) lies under everything at ~5% opacity —
+  the screen is the desk. It is a texture, not a scene: uniform, static,
+  never tinted by state.
+- **The letter sits on night-paper.** Inside the measure, the same swatch
+  at ~10% with generous bleed past the type and no border, no radius small
+  enough to read as a card. This is the ruled exception to "the letter is
+  not a card": texture without container — material, not box.
+- **The letter arrives sealed.** The wax seal (`assets/images/wax-seal.webp`,
+  vector-derived, product gold) is the only image allowed inside the arrival
+  cascade: visible while the voice is still gathering (liminal/gathering),
+  gone the moment the type lands. A letter you watch being unsealed is mail;
+  a letter that fades in is a webpage.
+
 ## Motion budget
 
 One living scene per screen (the constellation sky on Today), plus entrance

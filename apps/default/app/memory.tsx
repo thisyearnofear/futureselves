@@ -10,6 +10,7 @@ import { api } from "@/convex/_generated/api";
 import { formatCastMember, getLocalDateKey } from "@/lib/futureself";
 import { BottomNav } from "@/components/bottom-nav";
 import { COLORS, HAIRLINE, TYPE } from "@/lib/design-tokens";
+import { ScreenGrain } from "@/components/ui/night-grain";
 
 /**
  * memory.tsx — "what the line remembers".
@@ -41,6 +42,7 @@ export default function MemoryScreen() {
   if (ledger === undefined) {
     return (
       <LinearGradient colors={["#080A17", "#11162B", "#21172D"]} style={{ flex: 1 }}>
+        <ScreenGrain />
         <StatusBar style="light" />
         <View style={styles.loadingState}>
           <Text style={styles.loadingText}>Remembering…</Text>
@@ -59,6 +61,7 @@ export default function MemoryScreen() {
 
   return (
     <LinearGradient colors={["#080A17", "#11162B", "#21172D"]} style={{ flex: 1 }}>
+        <ScreenGrain />
       <StatusBar style="light" />
       <SafeAreaView style={{ flex: 1 }}>
         <ScrollView

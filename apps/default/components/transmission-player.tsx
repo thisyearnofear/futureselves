@@ -24,6 +24,7 @@ import AnimatedReanimated, {
   Easing,
   FadeInUp,
   FadeIn,
+  FadeOut,
   SlideInDown,
 } from "react-native-reanimated";
 import type { CastMember, TransmissionState } from "@/lib/futureself";
@@ -798,6 +799,20 @@ function ArrivalSequence({
         <View style={styles.orbCore} />
       </View>
 
+      {/* The letter arrives sealed (docs/design.md § Materiality): the only
+          image allowed inside the cascade. Visible while the voice is still
+          gathering, gone the moment the type lands — a letter you watch being
+          unsealed is mail; a letter that fades in is a webpage. */}
+      {phase === "liminal" || phase === "gathering" ? (
+        <AnimatedReanimated.Image
+          entering={reduceMotion ? undefined : FadeIn.duration(700).delay(200)}
+          exiting={reduceMotion ? undefined : FadeOut.duration(500)}
+          source={require("@/assets/images/wax-seal.webp")}
+          style={styles.waxSeal}
+          resizeMode="contain"
+        />
+      ) : null}
+
       {/* Phase-specific content */}
       {phase === "liminal" ? (
         <AnimatedReanimated.Text
@@ -816,6 +831,7 @@ function ArrivalSequence({
           {GATHERING_LINES[castMember] ?? DEFAULT_GATHERING}
         </AnimatedReanimated.Text>
       ) : null}
+
 
       {phase === "whisper" && whisperText ? (
         <AnimatedReanimated.Text
@@ -1564,6 +1580,13 @@ const styles = StyleSheet.create({
   },
 
   // Arrival sequence
+  waxSeal: {
+    width: 96,
+    height: 96,
+    alignSelf: "center",
+    marginBottom: 18,
+    opacity: 0.92,
+  },
   arrivalShell: {
     width: "100%",
     alignItems: "center",

@@ -25,7 +25,7 @@
  * transmission that gets edited can change shape on its own.
  */
 
-import { StyleSheet, Text, View, type TextStyle } from "react-native";
+import { Image, StyleSheet, Text, View, type TextStyle } from "react-native";
 import { TYPE } from "@/lib/design-tokens";
 
 export type LetterShape = "letter" | "whisper" | "question";
@@ -125,6 +125,15 @@ export function LetterBody({
 }) {
   return (
     <View style={[styles.measure, shape === "question" && styles.measureTight]}>
+      {/* The letter sits on night-paper (docs/design.md § Materiality): the
+          same handmade swatch as the screen grain, stronger here and bleeding
+          past the type on every side — texture without container. No border,
+          no radius small enough to read as a card. */}
+      <Image
+        source={require("@/assets/images/paper-swatch.webp")}
+        style={styles.paperGrain}
+        resizeMode="cover"
+      />
       <Text style={letterBodyStyle(shape)}>{text}</Text>
     </View>
   );
@@ -136,6 +145,15 @@ const styles = StyleSheet.create({
     width: "100%",
     maxWidth: 560,
     alignSelf: "center",
+  },
+  paperGrain: {
+    position: "absolute",
+    top: -28,
+    left: -28,
+    right: -28,
+    bottom: -28,
+    opacity: 0.1,
+    borderRadius: 8,
   },
   /** A single question gets a tighter column, so the line breaks inside breath. */
   measureTight: {

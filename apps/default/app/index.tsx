@@ -15,10 +15,12 @@ import { getLocalDateKey } from "@/lib/futureself";
 import { isFirebaseMode, isLocalMode } from "@/lib/ai";
 import { useReminderPreferences } from "@/lib/reminder-preferences";
 import { useDailyReminder } from "@/lib/use-daily-reminder";
+import { ScreenGrain } from "@/components/ui/night-grain";
 
 export default function Index() {
     return (
         <LinearGradient colors={["#080A17", "#11162B", "#21172D"]} style={styles.background}>
+        <ScreenGrain />
             <StatusBar style="light" />
             <SafeAreaView style={styles.safeArea}>
                 <AuthLoading>

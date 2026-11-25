@@ -19,6 +19,7 @@ import { useSavedSignalPins } from "@/lib/saved-signal-pins";
 import { WeeklyReflectionSection } from "@/components/futureself-home-sections";
 import { useWeeklySynthesis } from "@/hooks/use-weekly-synthesis";
 import { useIsAwakened } from "@/lib/revenuecat";
+import { ScreenGrain } from "@/components/ui/night-grain";
 
 export default function ArchiveScreen() {
   const router = useRouter();
@@ -39,6 +40,7 @@ export default function ArchiveScreen() {
   if (state === undefined || !isLoaded) {
     return (
       <LinearGradient colors={["#080A17", "#11162B", "#21172D"]} style={{ flex: 1 }}>
+        <ScreenGrain />
         <StatusBar style="light" />
         <View style={styles.archiveLoadingState}>
           <Text style={styles.archiveLoadingText}>Opening the archive...</Text>
@@ -60,6 +62,7 @@ export default function ArchiveScreen() {
 
   return (
     <LinearGradient colors={["#080A17", "#11162B", "#21172D"]} style={{ flex: 1 }}>
+        <ScreenGrain />
       <StatusBar style="light" />
       <SafeAreaView style={{ flex: 1 }}>
         <ScrollView
