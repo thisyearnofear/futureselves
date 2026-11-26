@@ -681,3 +681,44 @@ This is the first thing a judge sees, so it belonged in this pass.
   earlier plan treated as mandatory is not needed), and `availability()` returns
   `unavailable` on an 8 GB M3. The short surface therefore routes to
   `ONLY_IN_CLOUD` here and says so — the correct behaviour, not a defect to hide.
+
+---
+
+# Craft pass 18 — a first day begins with an act
+
+> 1–2 changes, one surface (`components/futureself-home.tsx`), rule ratified in
+> `docs/design.md` § One act per screen.
+
+## Finding — the product's own act was the one thing a new reader never did
+
+`futureself-home.tsx` generated the first letter automatically on mount, for a
+reason written in the code: *"a new user who finishes onboarding and lands on an
+empty chamber has seen no product yet."* That reason expired two passes ago.
+Onboarding now **opens with a generated letter** ("Alex — I found you in London,
+and the line opened…"), so the artefact is on screen before the ritual begins.
+
+What the auto-letter still cost was the ritual itself: a first-day reader never
+gave a word, never saw the line answer it, and never met the chamber the whole
+product is built around. It also meant the pass-17 reply could never appear on
+day one — no word, no answer — which is why that beat went unobserved.
+
+## Change — the chamber is where day one starts
+
+The auto-generation effect is gone. The chamber now opens on a first day,
+prefilled from the word onboarding already seeded (`completeOnboarding` writes
+`beginning`), so the act is one tap rather than a decision. Everything downstream
+was already built for it: the lane row, the reply, the letter, the choice, the
+close.
+
+Verified end to end on the built web bundle against the production backend: a
+fresh account completes onboarding and lands on **"Say one word."** with
+`beginning` in the field; a hold commits; the letter arrives on the FIREBASE lane.
+
+**One honest limitation.** The reply is gated on the arrival ceremony, and the
+arrival reveals as soon as the text is ready. On a fast cloud lane the letter can
+arrive before the short reply does, so the line is skipped. It is designed for the
+case it was built for — an on-device letter, which is ~6× slower than the cloud
+model while the reply is local and instant — and it degrades to invisible rather
+than to wrong. Captured in the network log during verification: the reply is a
+real request (`maxOutputTokens: 120`, its own system prompt) issued before the
+letter's, so the routing fires; only the display window is timing-dependent.

@@ -793,28 +793,25 @@ export function FutureselfHome({
     await runTransmission({ word: trimmedWord, note });
   }
 
-  // The first letter is not gated on a check-in. A new persona with no
-  // history gets a transmission the moment they land, in the client-side AI
-  // modes only (the cloud path already pre-generates on onboarding complete).
+  // The day's first act is an act.
   //
-  // Failure is silent by design: if generation fails the chamber is exactly
-  // where the user expected to be anyway, and the retry is the same button.
-  const firstLetterRef = useRef(false);
+  // This used to generate the first letter unasked, because a new reader
+  // landing on an empty chamber had seen no product yet. That reason is gone:
+  // onboarding now opens *with* a letter (pass 9), so the artefact is on screen
+  // before the ritual begins. What the auto-letter actually cost was the one
+  // thing the product is about — giving the day a word — and with it the answer
+  // that now comes back before the letter does (pass 17).
+  //
+  // The chamber is therefore where a first day begins. Onboarding already
+  // seeded a word, so the act costs one tap rather than a decision.
+  const seededWordRef = useRef(false);
   useEffect(() => {
-    if (!(isLocalMode() || isFirebaseMode())) return;
-    if (firstLetterRef.current) return;
-    if (!state.persona) return;
-    if (state.todayTransmission) return;
-    if (state.recentTransmissions.length > 0) return;
-    if (isReceiving) return;
-    firstLetterRef.current = true;
-    void runTransmission({});
-  }, [
-    state.persona,
-    state.todayTransmission,
-    state.recentTransmissions.length,
-    isReceiving,
-  ]);
+    if (seededWordRef.current) return;
+    const seeded = state.todayCheckIn?.word?.trim();
+    if (!seeded) return;
+    seededWordRef.current = true;
+    setWord((current) => current.trim() || seeded);
+  }, [state.todayCheckIn?.word]);
 
   async function handleSaveTransmissionResponse(payload: {
     reaction?: "landed" | "not_quite" | "did_it" | "keep_close";

@@ -307,6 +307,15 @@ instrument is a bug, not a bonus.
 - **One affordance for "me".** An initial in the hero, opening four facts (voice,
   name, sound, what the line remembers) and two doors. If a fact about the reader
   is not one of those four, it does not go in the sheet.
+- **A first day begins with an act** (ratified in craft pass 18). The first letter
+  used to generate itself, because a new reader landing in an empty chamber had
+  seen no product. That reason expired when onboarding began *with* a letter
+  (pass 9): the artefact is on screen before the ritual starts, so the chamber can
+  be where the ritual starts too. Onboarding already seeded the day's word, so the
+  chamber opens prefilled and the act costs one tap, not a decision. What the
+  auto-first-letter actually bought was skipping the one thing the product is
+  about — giving the day a word — and with it the reply that comes back before the
+  letter does (pass 17).
 
 ## Every beat shows its speaker (ratified Nov 2026 — the relatability fix)
 
