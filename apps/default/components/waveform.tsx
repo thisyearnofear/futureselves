@@ -18,9 +18,18 @@
  *    target is the whole strip, not the bars.
  */
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, View, type GestureResponderEvent } from "react-native";
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withTiming,
+} from "react-native-reanimated";
 import { COLORS } from "@/lib/design-tokens";
+import { useReduceMotion } from "@/hooks/use-reduce-motion";
+import { revealDelayMs } from "@/lib/reveal-timing";
 
 /** Deterministic contour: a slow swell with a little grit, no RNG. */
 function barHeight(index: number, total: number): number {
@@ -43,6 +52,12 @@ export interface WaveformScrubberProps {
   mutedColor?: string;
   height?: number;
   accessibilityLabel?: string;
+  /**
+   * True once the voice has finished. The bars settle into the page instead of
+   * sitting there as a spent control — the voice-note reading of "the recording
+   * turns into the words" (TextCharacterAnimations #13).
+   */
+  collapsed?: boolean;
 }
 
 export function WaveformScrubber({
@@ -53,7 +68,9 @@ export function WaveformScrubber({
   mutedColor = COLORS.mistStrong,
   height = 34,
   accessibilityLabel = "Voice message",
+  collapsed = false,
 }: WaveformScrubberProps) {
+  const reduceMotion = useReduceMotion();
   const clamped = Math.max(0, Math.min(1, Number.isFinite(progress) ? progress : 0));
   // Measure ourselves rather than reaching for DOM geometry: `onLayout` works
   // identically on web and native, and the strip is the tap target anyway.
@@ -77,22 +94,77 @@ export function WaveformScrubber({
       style={[styles.strip, { height }]}
       hitSlop={6}
     >
-      {Array.from({ length: bars }, (_, index) => {
-        const played = index / bars < clamped;
-        return (
-          <View
-            key={index}
-            style={[
-              styles.bar,
-              {
-                height: `${Math.round(barHeight(index, bars) * 100)}%`,
-                backgroundColor: played ? accentColor : mutedColor,
-              },
-            ]}
-          />
-        );
-      })}
+      {Array.from({ length: bars }, (_, index) => (
+        <WaveBar
+          key={index}
+          accentColor={accentColor}
+          bars={bars}
+          collapsed={collapsed}
+          index={index}
+          mutedColor={mutedColor}
+          played={index / bars < clamped}
+          reduceMotion={reduceMotion}
+        />
+      ))}
     </Pressable>
+  );
+}
+
+/**
+ * One bar. It owns its collapse so forty of them can settle on one sweep
+ * without forty timers: the delay comes from the sweep field, the animation
+ * from reanimated.
+ */
+function WaveBar({
+  index,
+  bars,
+  played,
+  accentColor,
+  mutedColor,
+  collapsed,
+  reduceMotion,
+}: {
+  index: number;
+  bars: number;
+  played: boolean;
+  accentColor: string;
+  mutedColor: string;
+  collapsed: boolean;
+  reduceMotion: boolean;
+}) {
+  const settle = useSharedValue(0);
+
+  useEffect(() => {
+    if (!collapsed) {
+      settle.value = 0;
+      return;
+    }
+    if (reduceMotion) {
+      settle.value = 1;
+      return;
+    }
+    settle.value = withDelay(
+      revealDelayMs(index, bars, { budgetMs: 420, field: "sweep" }),
+      withTiming(1, { duration: 260, easing: Easing.out(Easing.quad) }),
+    );
+  }, [bars, collapsed, index, reduceMotion, settle]);
+
+  const style = useAnimatedStyle(() => ({
+    transform: [{ scaleY: 1 - settle.value * 0.94 }],
+    opacity: 1 - settle.value * 0.9,
+  }));
+
+  return (
+    <Animated.View
+      style={[
+        styles.bar,
+        {
+          height: `${Math.round(barHeight(index, bars) * 100)}%`,
+          backgroundColor: played ? accentColor : mutedColor,
+        },
+        style,
+      ]}
+    />
   );
 }
 

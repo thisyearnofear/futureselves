@@ -65,6 +65,7 @@ import {
   generateFirebaseTransmission,
 } from "@/lib/firebase-ai";
 import { generateAvatarImageBytes } from "@/lib/firebase-image";
+import { mendLetter } from "@/lib/letter-mends";
 import { useIsAwakened } from "@/lib/revenuecat";
 import { useSpeechRecognition } from "@/hooks/use-speech-recognition";
 import { QVAC_MODELS } from "@/hooks/use-qvac-prewarm";
@@ -227,6 +228,10 @@ export function FutureselfHome({
     line: string;
     source?: string;
   } | null>(null);
+  // Sentences the letter took back before filing (see `lib/letter-mends.ts`).
+  // Session-only on purpose: the archive holds the letter as filed, and a
+  // revision is a fact about the moment it arrived.
+  const [struckSentences, setStruckSentences] = useState<string[]>([]);
   const [showSettings, setShowSettings] = useState(false);
   const [showYouSheet, setShowYouSheet] = useState(false);
   const [isSavingSettings, setIsSavingSettings] = useState(false);
@@ -697,6 +702,7 @@ export function FutureselfHome({
     // throws between beginLocalTransmission and attachLocalText.
     let startedLocalStub: Id<"transmissions"> | null = null;
     try {
+      setStruckSentences([]);
       if (trimmedWord) {
         await saveCheckIn({
           dateKey,
@@ -746,10 +752,16 @@ export function FutureselfHome({
               context: buildLocalGenerationContext(state),
               localNow: new Date().toLocaleString(),
             });
+        // A letter may be repaired before it is filed — a machine breaking
+        // register, a letter that runs past the read budget. A repair the
+        // reader cannot see is a rewrite, so the struck sentences are kept and
+        // shown beside the letter in gold.
+        const mended = mendLetter(generated.text);
+        setStruckSentences(mended.struck);
         await attachLocalText({
           transmissionId: startedLocalStub as any,
           title: generated.title,
-          text: generated.text,
+          text: mended.text,
           actionPrompt: generated.actionPrompt,
           cliffhanger: generated.cliffhanger,
           inferenceSource:
@@ -1073,6 +1085,7 @@ export function FutureselfHome({
             shareStatus={shareStatus}
             showTransmissionArrival={showTransmissionArrival}
             transmission={state.todayTransmission}
+            struck={struckSentences}
             wordAnswer={wordAnswer}
             yesterdayAccountability={state.yesterdayAccountability}
             transmissionArrivalCoreStyle={transmissionArrivalCore}

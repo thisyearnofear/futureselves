@@ -115,6 +115,16 @@ recipe: `components/letter.tsx` — never re-style a letter locally.
   measure edge. Same vocabulary as the `P.S.`: a rule and a quiet mark, never a
   chip, pill or badge. If there is no voice, there is no `transcript` label —
   never claim a modality the build does not have.
+- **A revision is shown, not hidden** (ratified in craft pass 22). Text the
+  product repairs before filing — a sentence where the model broke register, a
+  letter past the read budget — is kept verbatim in `lib/letter-mends.ts` and
+  shown beside the letter as a gold margin line, closed by default: `I struck a
+  sentence`, opening onto the struck sentence in italic gold, struck through,
+  captioned `written first, taken back`. Rendering cleanup (markdown emphasis,
+  fences) is never reported — it revises no words. The margin never authors:
+  a struck sentence is always a string the model wrote. Session-only, because a
+  mend is a fact about the moment the letter arrived, not a property of the
+  archive.
 - **The letter answers.** When the line knows what the reader said last time
   (`continuity.epigraphQuote`), it is quoted **above** the new letter in the
   italic serif with a `you wrote back` / `you said` attribution — in the arrival
@@ -185,6 +195,12 @@ time, so the product needed a place where they are browsable — `app/memory.tsx
   if fewer than ~0.2% of pixels change, it is decoration, not atmosphere.
 - The backdrop runs on **web**, always. It is the platform the product is judged
   and filmed on; a scene that only moves on native does not exist.
+- **The night is printed, not lit** (ratified in craft pass 20). Ground carries a
+  fine ordered-dither tooth — an 8×8 Bayer tile at 4px per cell
+  (`assets/images/night-dither.png`, generated, 115 bytes) over the paper swatch,
+  at 0.06 and 0.05. A texture is not a mood: it is measured by hiding it and
+  diffing two screenshots (mean |Δ| ≥ 3/255, ≥ 30% of pixels moved by >2). Below
+  that it is invisible; above ~0.08 it reads as noise rather than paper.
 
 ## Imagery
 
@@ -254,6 +270,10 @@ choreography. Everything else is static.
   in over 260ms at a 40ms stagger capped at 800ms, layout final from the first
   frame (no reflow). A 700-character letter must be readable in ~1s, not 12.
 - Numbers count up once (700ms). Never pulse.
+- **The voice settles into the page** (ratified in craft pass 21). A finished
+  waveform does not sit there as a spent control: on end of playback its bars
+  fall to a line on the sweep field (420ms budget, 260ms per bar), so the voice
+  closes and the letter is what remains. Nothing else on a settled letter moves.
 - `useReduceMotion()` gates all of the above: reduced-motion users get final states.
 
 ## Wait states

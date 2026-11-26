@@ -9,6 +9,8 @@ export default defineConfig({
             "@/lib/related-signals-logic": resolve(__dirname, "../../apps/default/lib/related-signals-logic"),
             "@/lib/audio-retry-policy": resolve(__dirname, "../../apps/default/lib/audio-retry-policy"),
             "@/lib/sound-cues": resolve(__dirname, "../../apps/default/lib/sound-cues"),
+            "@/lib/reveal-timing": resolve(__dirname, "../../apps/default/lib/reveal-timing"),
+            "@/lib/letter-mends": resolve(__dirname, "../../apps/default/lib/letter-mends"),
         },
     },
     test: {

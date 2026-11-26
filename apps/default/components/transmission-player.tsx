@@ -46,6 +46,7 @@ import {
 import { WaveformScrubber } from "@/components/waveform";
 import { COLORS, TYPE } from "@/lib/design-tokens";
 import { revealDelayMs } from "@/lib/reveal-timing";
+import { mendNote } from "@/lib/letter-mends";
 import { isFirebaseMode, isLocalMode } from "@/lib/ai";
 import {
   openInferencePanel,
@@ -203,6 +204,13 @@ interface TransmissionPlayerProps {
    * different lane from the letter's — that contrast is the product.
    */
   wordAnswer?: { line: string; source?: string } | null;
+  /**
+   * Sentences the product struck before filing this letter — the model's own
+   * words, kept so the revision is visible rather than silent. See
+   * `lib/letter-mends.ts`. Session-only by design: the archive holds the letter
+   * as filed, and a mend is a fact about the moment it arrived.
+   */
+  struck?: string[];
   onSaveResponse: (payload: {
     reaction?: "landed" | "not_quite" | "did_it" | "keep_close";
     replyNote?: string;
@@ -213,6 +221,7 @@ export function TransmissionPlayer({
   transmission,
   isSavingResponse,
   wordAnswer,
+  struck,
   onSaveResponse,
 }: TransmissionPlayerProps) {
   const [isReplyOpen, setIsReplyOpen] = useState(Boolean(transmission.response?.replyNote));
@@ -443,6 +452,7 @@ export function TransmissionPlayer({
                   shape={getLetterShape(transmission.text)}
                 />
               </AnimatedReanimated.View>
+              {struck && struck.length > 0 ? <MendMargin struck={struck} /> : null}
               {/* The cliffhanger is the letter's last line, so it is set as
                   one: a hairline, a P.S. mark, and the italic serif reserved
                   for things a voice says. A gold card with a moon icon is a
@@ -1040,6 +1050,56 @@ function ArrivalSequence({
   );
 }
 
+// ─── The margin ──────────────────────────────────────────────────────────────
+
+/**
+ * MendMargin — a revision the letter admits to.
+ *
+ * `lib/letter-mends.ts` deletes sentences from the model's output (a machine
+ * breaking register, a letter over length) and hands them back. Deleting them
+ * silently is what every generative product does and it is the one thing this
+ * one cannot do: a letter is correspondence, and correspondence shows its
+ * corrections. So they sit in the margin, struck, closed by default — a letter
+ * is not annotated unless you ask.
+ */
+function MendMargin({ struck }: { struck: string[] }) {
+  const [open, setOpen] = useState(false);
+  const reduceMotion = useReduceMotion();
+
+  return (
+    <AnimatedReanimated.View
+      entering={reduceMotion ? undefined : FadeInUp.delay(900).duration(700)}
+      style={styles.mendWrap}
+    >
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        accessibilityLabel={`I ${mendNote(struck)}. Show the words the letter took back.`}
+        onPress={() => setOpen((current) => !current)}
+        style={({ pressed }) => [styles.mendRow, pressed && styles.pressed]}
+      >
+        <View style={styles.mendRule} />
+        <Text style={styles.mendLabel}>{`I ${mendNote(struck)}`}</Text>
+        <Ionicons
+          name={open ? "chevron-up" : "chevron-down"}
+          size={11}
+          color="#C8A84B"
+        />
+      </Pressable>
+      {open ? (
+        <View style={styles.mendBody}>
+          {struck.map((sentence, index) => (
+            <Text key={index} style={styles.mendStruck}>
+              {sentence}
+            </Text>
+          ))}
+          <Text style={styles.mendCaption}>written first, taken back</Text>
+        </View>
+      ) : null}
+    </AnimatedReanimated.View>
+  );
+}
+
 // ─── Text-only notice (with retry) ───────────────────────────────────────────
 
 function TextOnlyNotice({ onRetry }: { onRetry?: () => void }) {
@@ -1218,6 +1278,7 @@ function WebAudioPlayer({ audioUrl, castMember, onComplete }: AudioPlayerProps) 
           </Text>
         </View>
         <WaveformScrubber
+          collapsed={progress >= 0.999}
           progress={progress}
           accessibilityLabel="Transmission voice message"
           onSeek={(fraction) => {
@@ -1547,6 +1608,7 @@ function NativeAudioPlayer({ audioUrl, castMember, transmission, onComplete }: {
               thing docs/design.md's "no randomness, the fill is the truth"
               rule forbids on the platform we ship next. */}
           <WaveformScrubber
+            collapsed={hasEnded}
             progress={progress}
             accessibilityLabel="Transmission voice message"
             onSeek={(fraction) => {
@@ -2049,6 +2111,50 @@ const styles = StyleSheet.create({
     height: 1,
     width: 28,
     backgroundColor: "rgba(247,211,139,0.35)",
+  },
+  mendWrap: {
+    width: "100%",
+    maxWidth: 560,
+    alignSelf: "center",
+    marginTop: 14,
+  },
+  mendRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingVertical: 4,
+  },
+  mendRule: {
+    height: 1,
+    width: 18,
+    backgroundColor: "rgba(200,168,75,0.5)",
+  },
+  mendLabel: {
+    fontSize: 10.5,
+    letterSpacing: 1.6,
+    textTransform: "uppercase",
+    color: "#C8A84B",
+    flex: 1,
+  },
+  mendBody: {
+    paddingLeft: 26,
+    paddingTop: 6,
+    gap: 6,
+  },
+  mendStruck: {
+    fontFamily: TYPE.serifItalic,
+    fontSize: 15,
+    lineHeight: 23,
+    color: "#C8A84B",
+    opacity: 0.85,
+    textDecorationLine: "line-through",
+  },
+  mendCaption: {
+    fontSize: 10.5,
+    letterSpacing: 1.6,
+    textTransform: "uppercase",
+    color: "#8C93AE",
+    marginTop: 2,
   },
   postscriptRow: {
     flexDirection: "row",

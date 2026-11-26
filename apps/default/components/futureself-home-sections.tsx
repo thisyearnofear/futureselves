@@ -423,6 +423,8 @@ interface TransmissionSectionProps {
   isSavingResponse: boolean;
   /** The voice's reply to the check-in word, before the letter exists. */
   wordAnswer: { line: string; source?: string } | null;
+  /** Sentences struck from the model's output before filing — shown in gold. */
+  struck?: string[];
   onSaveResponse: (payload: {
     reaction?: "landed" | "not_quite" | "did_it" | "keep_close";
     replyNote?: string;
@@ -457,6 +459,7 @@ export function TransmissionSection({
   onShare,
   isSavingResponse,
   wordAnswer,
+  struck,
   onSaveResponse,
 }: TransmissionSectionProps) {
   return (
@@ -488,6 +491,7 @@ export function TransmissionSection({
         <TransmissionPlayer
           isSavingResponse={isSavingResponse}
           onSaveResponse={onSaveResponse}
+          struck={struck}
           transmission={transmission}
           wordAnswer={wordAnswer}
         />

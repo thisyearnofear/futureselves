@@ -17,6 +17,7 @@ import { useReminderPreferences } from "@/lib/reminder-preferences";
 import { useDailyReminder } from "@/lib/use-daily-reminder";
 import { ScreenGrain } from "@/components/ui/night-grain";
 import { AtmosphereBackground } from "@/components/ui/atmosphere-background";
+import { NightDither } from "@/components/ui/night-dither";
 
 export default function Index() {
     return (
@@ -25,6 +26,7 @@ export default function Index() {
             Materials for months and rendered by nothing, so every screen was a
             flat three-stop gradient — the reason the app read as sterile. */}
         <AtmosphereBackground />
+        <NightDither />
         <ScreenGrain />
             <StatusBar style="light" />
             <SafeAreaView style={styles.safeArea}>
