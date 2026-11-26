@@ -9,16 +9,19 @@
     }
   </style>
   <div id="root" data-composition-id="proof-open">
-    <video id="v-open" class="clip" data-start="0" data-duration="6.5" muted src="assets/seg-open.mp4"></video>
-    <video id="v-q" class="clip" data-start="6.5" data-duration="6.5" muted src="assets/seg-questions.mp4"></video>
-    <div id="label1" class="clip" data-start="6.9" data-duration="5.8">one word in — Alex, money, tired</div>
+    <video id="v-open" class="clip" data-start="0" data-duration="2.1" muted src="assets/seg-open.mp4"></video>
+    <video id="v-q" class="clip" data-start="2.1" data-duration="10.9" muted src="assets/seg-questions.mp4"></video>
+    <div id="grade-open" class="clip" data-start="0" data-duration="13" style="position:absolute;inset:0;background:linear-gradient(180deg, rgba(8,10,23,0.55), rgba(8,10,23,0) 30%, rgba(8,10,23,0) 62%, rgba(8,10,23,0.72));pointer-events:none;"></div>
+    <div id="label1" class="clip" data-start="2.3" data-duration="10.4">one short letter a day</div>
   </div>
   <script>
     const tl = gsap.timeline();
-    tl.fromTo("#v-open", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 0);
-    tl.fromTo("#v-q", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 6.5);
-    tl.fromTo("#label1", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.7, ease: "power3.out" }, 6.9);
-    tl.to("#v-q", { scale: 1.06, duration: 6.5, ease: "none" }, 6.5);
+    // Beat 1 (VO L2 tail): the decision. Slow push on the open.
+    tl.fromTo("#v-open", { opacity: 0, scale: 1 }, { opacity: 1, scale: 1.06, duration: 2.1, ease: "none" }, 0);
+    // Beat 2 (VO L3 @ global 16.1 = local 2.1): hard cut to the questions on the line's entrance.
+    tl.fromTo("#v-q", { opacity: 0, scale: 1.1 }, { opacity: 1, scale: 1.16, duration: 10.9, ease: "none" }, 2.1);
+    tl.fromTo("#label1", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.7, ease: "power3.out" }, 2.3);
+    tl.to("#label1", { opacity: 0, duration: 0.5 }, 12.2);
     window.__timelines["proof-open"] = tl;
   </script>
 </template>

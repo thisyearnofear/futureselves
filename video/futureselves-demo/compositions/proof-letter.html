@@ -2,24 +2,33 @@
   <style>
     #root { background: #080a17; overflow: hidden; }
     video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-    #label2 {
+    .vlabel {
       position: absolute; left: 120px; top: 90px;
       font-family: "Instrument Serif Italic", serif; font-size: 56px; color: #f7d38b;
       text-shadow: 0 2px 20px rgba(0,0,0,0.9);
     }
   </style>
   <div id="root" data-composition-id="proof-letter">
-    <video id="v-door" class="clip" data-start="0" data-duration="5" muted src="assets/seg-door.mp4"></video>
-    <video id="v-letter" class="clip" data-start="5" data-duration="15" muted src="assets/seg-letter.mp4"></video>
-    <div id="label2" class="clip" data-start="5.4" data-duration="8">a letter is waiting by morning</div>
+    <video id="v-door" class="clip" data-start="0" data-duration="8.1" muted src="assets/seg-door.mp4"></video>
+    <video id="v-letter" class="clip" data-start="8.1" data-duration="11.9" muted src="assets/seg-letter.mp4"></video>
+    <div id="grade-letter" class="clip" data-start="0" data-duration="20" style="position:absolute;inset:0;background:linear-gradient(180deg, rgba(8,10,23,0.55), rgba(8,10,23,0) 30%, rgba(8,10,23,0) 62%, rgba(8,10,23,0.72));pointer-events:none;"></div>
+    <div id="label2a" class="vlabel clip" data-start="0.2" data-duration="7.7">give it one word</div>
+    <div id="label2b" class="vlabel clip" data-start="8.3" data-duration="11.2">a letter is waiting by morning</div>
   </div>
   <script>
     const tl = gsap.timeline();
-    tl.fromTo("#v-door", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0);
-    tl.fromTo("#v-letter", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 5);
-    tl.fromTo("#label2", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.7, ease: "power3.out" }, 5.4);
-    tl.to("#v-letter", { scale: 1.12, duration: 15, ease: "none" }, 5);
-    tl.to("#label2", { opacity: 0, duration: 0.5 }, 12.8);
+    // Beat 1 (VO L4: "Here's how a day works… one word"): slow push on the word.
+    tl.fromTo("#v-door", { opacity: 0, scale: 1 }, { opacity: 1, scale: 1.08, duration: 8.1, ease: "none" }, 0);
+    tl.fromTo("#label2a", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.7, ease: "power3.out" }, 0.2);
+    // Punch on "one word" (VO global 30.4 = local 3.4).
+    tl.to("#v-door", { scale: 1.12, duration: 0.45, ease: "power2.out" }, 3.4);
+    tl.to("#label2a", { opacity: 0, duration: 0.5 }, 7.4);
+    // Beat 2 (VO L5 @ global 35.1 = local 8.1): hard cut to the letter on "By morning".
+    tl.fromTo("#v-letter", { opacity: 0, scale: 1.1 }, { opacity: 1, scale: 1.16, duration: 11.9, ease: "none" }, 8.1);
+    tl.fromTo("#label2b", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.7, ease: "power3.out" }, 8.3);
+    // Punch on "a voice you choose" (VO global ~38 = local 11).
+    tl.to("#v-letter", { scale: 1.2, duration: 0.45, ease: "power2.out" }, 11);
+    tl.to("#label2b", { opacity: 0, duration: 0.5 }, 19);
     window.__timelines["proof-letter"] = tl;
   </script>
 </template>

@@ -2,7 +2,7 @@
   <style>
     #root { background: #080a17; overflow: hidden; }
     video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-    #labelp {
+    .vlabel {
       position: absolute; left: 0; right: 0; top: 90px; text-align: center;
       font-family: "Instrument Serif Italic", serif; font-size: 60px; color: #f7d38b;
       text-shadow: 0 2px 20px rgba(0,0,0,0.9);
@@ -10,14 +10,18 @@
   </style>
   <div id="root" data-composition-id="payoff">
     <video id="v-const" class="clip" data-start="0" data-duration="12" muted src="assets/seg-constellation.mp4"></video>
-    <div id="labelp" class="clip" data-start="1" data-duration="9">the selves you grow toward — and leave behind</div>
+    <div id="labelp" class="vlabel clip" data-start="1" data-duration="5.5">the selves you grow toward — and walk away from</div>
+    <div id="labelp2" class="vlabel clip" data-start="7" data-duration="4.5">private by design</div>
   </div>
   <script>
     const tl = gsap.timeline();
     tl.fromTo("#v-const", { opacity: 0, scale: 1.15 }, { opacity: 1, scale: 1, duration: 2.2, ease: "power2.out" }, 0);
     tl.fromTo("#labelp", { opacity: 0 }, { opacity: 1, duration: 0.8 }, 1);
+    tl.to("#labelp", { opacity: 0, duration: 0.5 }, 6);
+    // VO L9 lands at global 78 = local 7: the privacy beat gets its own card.
+    tl.fromTo("#labelp2", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 7);
     tl.to("#v-const", { scale: 1.22, duration: 9, ease: "power1.in" }, 2.5);
-    tl.to("#labelp", { opacity: 0, duration: 0.6 }, 9.4);
+    tl.to("#labelp2", { opacity: 0, duration: 0.6 }, 11);
     window.__timelines["payoff"] = tl;
   </script>
 </template>
