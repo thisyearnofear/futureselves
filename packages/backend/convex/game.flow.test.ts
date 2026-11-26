@@ -95,7 +95,7 @@ describe("game flow", () => {
       prompt: "Send the message you have been avoiding.",
     });
 
-    expect(choice.outcome.summary).toBe("You moved the line forward.");
+    expect(choice.outcome.summary).toBe("You faced the hard thing.");
 
     const state = await asUser.query(api.game.getState, {
       dateKey: "2026-05-01",
@@ -112,6 +112,14 @@ describe("game flow", () => {
     // The close reads its gate from the state query, so a reload still knows
     // the day is finished (see `DayClose`).
     expect(state.todayChoice).toBe("toward");
+    // Today's own letter must never be reported as yesterday's. The state
+    // builder used to take `recentTransmissions[0]`, which on a first day is
+    // today's letter — so a brand-new account was told it had an unanswered
+    // yesterday it could not have written (docs/craft-pass.md, pass 17).
+    expect(
+      state.recentTransmissions.some((t) => t.dateKey === "2026-05-01"),
+    ).toBe(true);
+    expect(state.yesterdayAccountability).toBeNull();
   });
 
   // Pass 9 — the close. Two promises the surface makes to the reader, both

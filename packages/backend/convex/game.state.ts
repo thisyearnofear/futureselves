@@ -80,7 +80,14 @@ export function buildStateReturn(params: {
     ? enhanceTransmission(params.todayTransmission, enhancedRecentTransmissions, params.reactionStreaks)
     : null;
 
-  const yesterdayTransmission = params.recentTransmissions[0];
+  // "Yesterday" must not be today. `recentTransmissions` is newest-first and
+  // includes today's letter, so taking `[0]` made a first-day account report
+  // *its own* freshly written letter as yesterday's unanswered one — a banner
+  // accusing a brand-new reader of a failure they could not have committed.
+  const todayDateKey =
+    params.todayTransmission?.dateKey ?? params.todayCheckIn?.dateKey;
+  const yesterdayTransmission =
+    params.recentTransmissions.find((t) => t.dateKey !== todayDateKey) ?? null;
   const yesterdayResponse = yesterdayTransmission?.response;
   const yesterdayAccountability = yesterdayTransmission
     ? {

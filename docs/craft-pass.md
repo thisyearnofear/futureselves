@@ -655,9 +655,25 @@ Grades: `lib/inference-telemetry.ts` gained an `acknowledgement` surface so the
 reply appears in the lane panel as its own request, with the lane that actually
 served it.
 
+## Also fixed — a first-day account was accused of a failure it could not commit
+
+Walking the flow on the built web bundle surfaced a bug no document had:
+immediately after the first letter, a brand-new account showed *"Yesterday's
+transmission is still waiting for a response."* `buildStateReturn` derived
+"yesterday" as `recentTransmissions[0]`, and on a first day that is **today's**
+letter — so the app told a reader who had written nothing to answer a letter
+they had allegedly ignored. It is now the first transmission whose `dateKey`
+differs from today's, with a regression test asserting both halves (today's
+letter is present in `recentTransmissions`, `yesterdayAccountability` is null).
+This is the first thing a judge sees, so it belonged in this pass.
+
 ## Verification
 
 - `npx tsc --noEmit` in `apps/default`: 0 errors.
+- `npm run test`: 9 files, 81 tests, all passing (the suite was red before this
+  pass on a stale summary string — `choice_effects.ts` ships "You faced the hard
+  thing.", the test expected an older sentence; expectation corrected to the
+  shipped copy).
 - `npx expo export --platform web --clear`: passes (the judged platform).
 - `npm run verify:design` on the touched files: no hits under any rule.
 - `probeOnDevice()` measured against real Chrome 158 on this machine: the API is
