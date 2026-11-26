@@ -14,6 +14,8 @@ import {
   sortMemoryTransmissions,
 } from "@/components/memory-archive-section";
 import { BottomNav } from "@/components/bottom-nav";
+import { AvatarReveal } from "@/components/avatar-reveal";
+import type { CastMember } from "@/lib/futureself";
 import { styles } from "@/components/futureself-home.styles";
 import { useSavedSignalPins } from "@/lib/saved-signal-pins";
 import { WeeklyReflectionSection } from "@/components/futureself-home-sections";
@@ -83,6 +85,15 @@ export default function ArchiveScreen() {
               {transmissions.length} letter{transmissions.length === 1 ? "" : "s"} kept
               {pinnedCount > 0 ? ` · ${pinnedCount} pinned` : ""}
             </Text>
+            {transmissions.length > 0 ? (
+              <View style={styles.archiveFacesRow}>
+                {Array.from(new Map(transmissions.map((t) => [t.castMember, t])).keys())
+                  .slice(0, 5)
+                  .map((castMember) => (
+                    <AvatarReveal key={castMember} castMember={castMember as CastMember} size={40} />
+                  ))}
+              </View>
+            ) : null}
           </View>
 
           <Pressable

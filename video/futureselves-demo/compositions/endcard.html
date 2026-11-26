@@ -1,0 +1,35 @@
+<template>
+  <style>
+    #root { background: #080a17; overflow: hidden; }
+    #skye { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.4; }
+    #sealend { position: absolute; left: 50%; top: 250px; width: 150px; height: 150px; margin-left: -75px; }
+    #wordmark {
+      position: absolute; left: 0; right: 0; top: 450px; text-align: center;
+      font-family: "Instrument Serif Italic", serif; font-size: 130px; color: #f8f0de;
+    }
+    #tagline {
+      position: absolute; left: 0; right: 0; top: 640px; text-align: center;
+      font-family: "Instrument Serif", serif; font-size: 40px; color: #d9cfbc;
+    }
+    #url {
+      position: absolute; left: 0; right: 0; top: 780px; text-align: center;
+      font-size: 30px; letter-spacing: 4px; color: #f7d38b; text-transform: uppercase;
+      font-family: serif;
+    }
+  </style>
+  <div id="root" data-composition-id="endcard">
+    <img id="skye" src="assets/night-sky.webp" />
+    <img id="sealend" class="clip" data-start="0.2" data-duration="14.8" src="assets/wax-seal.webp" />
+    <div id="wordmark" class="clip" data-start="0.8" data-duration="14.2">future selves</div>
+    <div id="tagline" class="clip" data-start="2.2" data-duration="12.8">one word a day, and the line answers</div>
+    <div id="url" class="clip" data-start="3.6" data-duration="11.4">futureselves.vercel.app</div>
+  </div>
+  <script>
+    const tl = gsap.timeline();
+    tl.fromTo("#sealend", { opacity: 0, scale: 0.6, rotate: -12 }, { opacity: 1, scale: 1, rotate: 0, duration: 0.9, ease: "back.out(1.4)" }, 0.2);
+    tl.fromTo("#wordmark", { opacity: 0, y: 30, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 1, ease: "power4.out" }, 0.8);
+    tl.fromTo("#tagline", { opacity: 0 }, { opacity: 1, duration: 0.9 }, 2.2);
+    tl.fromTo("#url", { opacity: 0 }, { opacity: 1, duration: 0.9 }, 3.6);
+    window.__timelines["endcard"] = tl;
+  </script>
+</template>

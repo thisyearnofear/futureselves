@@ -995,6 +995,8 @@ export function FutureselfHome({
           onOpenVoicemail={() => router.push("/voicemail" as any)}
           showVoicemail={!firebaseMode}
           persona={persona}
+          todayCastMember={state.todayTransmission?.castMember ?? null}
+          todayWord={state.todayCheckIn?.word ?? null}
         />
 
         {/*

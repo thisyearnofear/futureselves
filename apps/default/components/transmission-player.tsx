@@ -295,6 +295,7 @@ export function TransmissionPlayer({
         <AvatarReveal castMember={transmission.castMember} size={180} />
         <View style={styles.headerCopy}>
           <Text style={styles.cast}>{formatCastMember(transmission.castMember)}</Text>
+          <Text style={styles.voiceStory}>A future you, writing about your actual day — hear it, then make one choice.</Text>
           {/* The title is not set here. It belongs on the letter's own axis,
               in the letter's own type (see `LetterTitle` below): the header is
               about *who is speaking*, and it used to repeat the title in a
@@ -394,20 +395,20 @@ export function TransmissionPlayer({
               letter as correspondence rather than a notification. */}
           {!isInArrival ? (
             <>
-              <View style={[styles.letterMeasure, styles.settledTitleWrap]}>
-                <LetterTitle
-                  title={transmission.title}
-                  shape={getLetterShape(transmission.text)}
-                />
-              </View>
               {transmission.continuity?.epigraphQuote ? (
-                <AnimatedReanimated.View entering={FadeIn.delay(160).duration(700)}>
+                <AnimatedReanimated.View entering={FadeIn.delay(100).duration(700)}>
                   <LetterEpigraph
                     quote={transmission.continuity.epigraphQuote}
                     label={transmission.continuity.epigraphLabel}
                   />
                 </AnimatedReanimated.View>
               ) : null}
+              <View style={[styles.letterMeasure, styles.settledTitleWrap]}>
+                <LetterTitle
+                  title={transmission.title}
+                  shape={getLetterShape(transmission.text)}
+                />
+              </View>
               <AnimatedReanimated.View
                 entering={FadeIn.delay(320).duration(900)}
                 style={styles.vignetteWrap}
@@ -1635,6 +1636,13 @@ const styles = StyleSheet.create({
     letterSpacing: 1.3,
     textTransform: "uppercase",
     textAlign: "center",
+  },
+  voiceStory: {
+    color: "#BFC6DE",
+    fontSize: 13,
+    lineHeight: 18,
+    textAlign: "center",
+    maxWidth: 300,
   },
   livePill: {
     flexDirection: "row",

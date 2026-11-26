@@ -37,6 +37,7 @@ import {
   type FirstVoiceCastMember,
 } from "@/lib/futureself";
 import { getLetterShape, LetterBody } from "@/components/letter";
+import { AvatarReveal } from "@/components/avatar-reveal";
 import { PrimaryButton } from "@/components/ui/primary-button";
 import {
   COLORS,
@@ -121,7 +122,7 @@ const STEPS: Step[] = [
   {
     id: "city",
     title: "Where are you right now?",
-    subtitle: "A city is enough. The voice works with coordinates.",
+    subtitle: "A city is enough. Tonight's letter is written from where you are.",
     field: "city",
     type: "text",
     placeholder: "City",
@@ -146,8 +147,8 @@ const STEPS: Step[] = [
   },
   {
     id: "arc",
-    title: "What's the gravitational pull?",
-    subtitle: "What the letter should bend toward.",
+    title: "What should tonight's letter bend toward?",
+    subtitle: "Pick the pull your future should answer to.",
     type: "tap",
   },
   {
@@ -334,6 +335,12 @@ export function OnboardingFlow({ onCompleted }: OnboardingFlowProps) {
             </View>
           ) : (
             <>
+              {step.type !== "voice" ? (
+                <View style={styles.stepVoiceRow}>
+                  <AvatarReveal castMember="future_self" size={40} />
+                  <Text style={styles.stepVoiceStory}>A future you is listening — this is what tonight's letter is written from.</Text>
+                </View>
+              ) : null}
               <Text style={styles.title}>{step.title}</Text>
               <Text style={styles.subtitle}>{step.subtitle}</Text>
             </>
@@ -567,6 +574,18 @@ const styles = StyleSheet.create({
   stepContainer: {
     alignItems: "center",
     gap: 14,
+  },
+  stepVoiceRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    maxWidth: 420,
+  },
+  stepVoiceStory: {
+    flex: 1,
+    color: COLORS.muted,
+    fontSize: 13,
+    lineHeight: 18,
   },
   // Step titles are the voice's questions — the upright display serif, not a
   // 900-weight system font (design.md § Type: serif is what a voice says).

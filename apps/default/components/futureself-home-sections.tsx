@@ -236,11 +236,18 @@ interface NextUnlock {
 interface HeroSectionProps {
   // No `hasTransmissionToday`: the hero states the product, never the day's
   // state. The arc below it is the only state reporter (pass 10).
+  // First-principles fix (Nov 2026): the hero still states the product, but it
+  // also names tonight's speaker — face + name + one plain story line — so no
+  // screen is ever a stranger talking about nothing (docs/design.md § Every beat shows its speaker).
   persona: PersonaState | null;
   isDebugMode: boolean;
   forcedCastMember: CastMember | null;
   /** 0-6 divergence score; drives the hero's line-state tint. */
   divergenceScore: number;
+  /** Tonight's voice when a transmission exists — the face the letter arrives in. */
+  todayCastMember?: CastMember | null;
+  /** Tonight's seed word, quoted back in plain language. */
+  todayWord?: string | null;
   onDebugTap: () => void;
   onOpenSettings: () => void;
   onOpenVoicemail: () => void;
@@ -268,6 +275,8 @@ export function HeroSection({
   isDebugMode,
   forcedCastMember,
   divergenceScore,
+  todayCastMember,
+  todayWord,
   onDebugTap,
   onOpenSettings,
   onOpenVoicemail,
@@ -352,6 +361,31 @@ export function HeroSection({
       */}
       <Text style={styles.heroTitle}>A letter from a self who made it.</Text>
       <Text style={styles.heroCopy}>One word a day, and the line answers.</Text>
+      {!todayCastMember ? (
+        <View style={styles.primerRow}>
+          <View style={styles.primerFaces}>
+            <AvatarReveal castMember="future_self" size={32} />
+            <AvatarReveal castMember="future_partner" size={32} />
+            <AvatarReveal castMember="future_mentor" size={32} />
+          </View>
+          <Text style={styles.primerCopy}>
+            What: a short letter from your future, about today. Why: so tomorrow isn&apos;t decided by fog. How: give one word, hear it back, make one choice.
+          </Text>
+        </View>
+      ) : null}
+      {todayCastMember ? (
+        <View style={styles.heroVoiceRow}>
+          <AvatarReveal castMember={todayCastMember} size={44} />
+          <View style={styles.heroVoiceCopy}>
+            <Text style={styles.heroVoiceName}>{formatCastMember(todayCastMember)} is on the line tonight</Text>
+            <Text style={styles.heroVoiceStory}>
+              {todayWord?.trim()
+                ? `Answering your word \u201C${todayWord.trim()}\u201D — hear it, then make one choice.`
+                : "Hear tonight's letter, then make one choice. Tomorrow follows up."}
+            </Text>
+          </View>
+        </View>
+      ) : null}
 
       {isDebugMode && forcedCastMember ? (
         <View style={styles.demoLockPill}>
@@ -386,6 +420,23 @@ interface TransmissionSectionProps {
   }) => Promise<void>;
 }
 
+export function StorySoFarStrip({
+  quote,
+  castMember,
+}: {
+  quote: string;
+  castMember: CastMember;
+}) {
+  return (
+    <View style={styles.storySoFarRow}>
+      <AvatarReveal castMember={castMember} size={28} />
+      <Text style={styles.storySoFarCopy}>
+        {`Yesterday you wrote \u201C${quote}\u201D \u2014 tonight ${formatCastMember(castMember)} answers. Tomorrow follows up on your choice.`}
+      </Text>
+    </View>
+  );
+}
+
 export function TransmissionSection({
   transmission,
   yesterdayAccountability,
@@ -418,6 +469,12 @@ export function TransmissionSection({
         entering={FadeIn.duration(400)}
         style={styles.transmissionShell}
       >
+        {transmission.continuity?.epigraphQuote ? (
+          <StorySoFarStrip
+            quote={transmission.continuity.epigraphQuote}
+            castMember={transmission.castMember}
+          />
+        ) : null}
         <TransmissionPlayer
           isSavingResponse={isSavingResponse}
           onSaveResponse={onSaveResponse}
@@ -650,6 +707,9 @@ export function ReceiveSignalSection({
           <Text style={styles.sectionCopy}>
             Future-you does the rest.
           </Text>
+          <View style={styles.receiveSteps}>
+            <Text style={styles.receiveStep}>1 word tonight → a letter by morning → 1 choice. The line remembers.</Text>
+          </View>
         </View>
       </View>
 
@@ -823,6 +883,9 @@ export function ChoiceSection({
           <Text style={[styles.sectionCopy, styles.choicePrompt]}>
             &ldquo;{transmission.actionPrompt}&rdquo;
           </Text>
+          <Text style={styles.choicePlain}>
+            This is the turn in tonight&apos;s story. Pick the move {formatCastMember(transmission.castMember)} will remember tomorrow.
+          </Text>
         </View>
       </View>
 
@@ -966,10 +1029,10 @@ export function ChoiceSection({
 // Release is the rising path on purpose: it is the one move that lets a thread
 // go, and the gauge's own tooltip has always said it "invites strange voices".
 const CHOICE_DELTA: Record<Choice, { delta: number; note: string }> = {
-  toward: { delta: -2, note: "The timeline settles ahead of you." },
-  steady: { delta: 0, note: "The line holds where it is." },
-  release: { delta: 1, note: "The field grows stranger, further out." },
-  repair: { delta: -1, note: "A thread resolves." },
+  toward: { delta: -2, note: "Steadier by 2 — tomorrow's letter will feel calmer." },
+  steady: { delta: 0, note: "Held steady — tomorrow meets you where you are." },
+  release: { delta: 1, note: "Softer by 1, a little stranger — new room tonight." },
+  repair: { delta: -1, note: "Steadier by 1 — a thread is mended." },
 };
 
 const LINE_BAND_COLORS = [
@@ -997,9 +1060,6 @@ function ChoiceLineDelta({ choice, score }: { choice: Choice; score: number }) {
   const reduceMotion = useReduceMotion();
   const { delta, note } = CHOICE_DELTA[choice];
   const next = Math.max(0, Math.min(6, score + delta));
-  const direction =
-    delta < 0 ? "steadier" : delta > 0 ? "further out" : "held still";
-  const magnitude = delta === 0 ? "—" : `${delta > 0 ? "+" : "\u2212"}${Math.abs(delta)}`;
 
   return (
     <View style={styles.lineDeltaRow}>
@@ -1024,10 +1084,6 @@ function ChoiceLineDelta({ choice, score }: { choice: Choice; score: number }) {
             />
           );
         })}
-      </View>
-      <View style={styles.lineDeltaLabelRow}>
-        <Text style={styles.lineDeltaMagnitude}>{magnitude}</Text>
-        <Text style={styles.lineDeltaDirection}>{direction}</Text>
       </View>
       <Text style={styles.lineDeltaText}>{note}</Text>
     </View>
@@ -1172,6 +1228,13 @@ export function DayClose({
   );
 }
 
+const CHOICE_TOMORROW: Record<Choice, string> = {
+  toward: "Tomorrow asks how it went.",
+  steady: "Tomorrow holds steady with you.",
+  release: "Tomorrow lets it lie.",
+  repair: "Tomorrow checks the mend.",
+};
+
 interface VisualChoiceCardProps {
   choice: Choice;
   /** Deal order — cards arrive one after another, like cards dealt onto a desk. */
@@ -1239,6 +1302,9 @@ function VisualChoiceCard({
           <Text style={[styles.choiceTextHero, isSelected && { color: "#101320" }]}>
             {label}
           </Text>
+          <Text style={[styles.choiceTomorrow, isSelected && { color: "rgba(16,19,32,0.72)" }]}>
+            {CHOICE_TOMORROW[choice]}
+          </Text>
         </Pressable>
       </Animated.View>
     );
@@ -1262,9 +1328,14 @@ function VisualChoiceCard({
     >
       <Animated.View style={[StyleSheet.absoluteFill, glowStyle, { backgroundColor: color, borderRadius: 16 }]} pointerEvents="none" />
       <Ionicons name={icon as any} size={18} color={isSelected ? color : "#8F96B4"} />
-      <Text style={[styles.choiceTextSecondary, isSelected && { color }]}>
-        {label}
-      </Text>
+      <View style={styles.choiceSecondaryCopy}>
+        <Text style={[styles.choiceTextSecondary, isSelected && { color }]}>
+          {label}
+        </Text>
+        <Text style={styles.choiceTomorrowSmall}>
+          {CHOICE_TOMORROW[choice]}
+        </Text>
+      </View>
     </Pressable>
     </Animated.View>
   );
@@ -1567,8 +1638,13 @@ export function StorySection({ title, description, items }: StorySectionProps) {
       <View style={styles.storyList}>
         {items.map((item) => (
           <View key={item.id} style={styles.storyItem}>
-            <Text style={styles.storyEyebrow}>{formatCastMember(item.castMember)}</Text>
-            <Text style={styles.storyTitle}>{item.title}</Text>
+            <View style={styles.storyItemRow}>
+              <AvatarReveal castMember={item.castMember} size={48} />
+              <View style={styles.storyItemCopy}>
+                <Text style={styles.storyEyebrow}>{formatCastMember(item.castMember)}</Text>
+                <Text style={styles.storyTitle}>{item.title}</Text>
+              </View>
+            </View>
             <Text style={styles.storyBody}>{item.body}</Text>
           </View>
         ))}

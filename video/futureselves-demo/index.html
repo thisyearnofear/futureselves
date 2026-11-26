@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --ground: #080a17;
+        --cream: #f8f0de;
+        --gold: #f7d38b;
+        --mist: #8c93ae;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        margin: 0; width: 1920px; height: 1080px;
+        overflow: hidden; background: var(--ground);
+      }
+      #root { width: 100%; height: 100%; position: relative; }
+      .clip { position: absolute; inset: 0; width: 100%; height: 100%; }
+      [data-composition-src] { position: absolute; inset: 0; width: 100%; height: 100%; }
+      #captions {
+        position: absolute; left: 0; right: 0; bottom: 64px;
+        display: flex; justify-content: center; pointer-events: none;
+        z-index: 40;
+      }
+      .cap {
+        font-family: "Instrument Serif", serif;
+        font-size: 44px; color: var(--cream);
+        text-align: center; line-height: 1.25;
+        text-shadow: 0 2px 24px rgba(0,0,0,0.85), 0 0 4px rgba(0,0,0,0.9);
+        padding: 0 120px;
+      }
+      @font-face {
+        font-family: "Instrument Serif";
+        src: url("assets/InstrumentSerif-Regular.ttf");
+      }
+      @font-face {
+        font-family: "Instrument Serif Italic";
+        src: url("assets/InstrumentSerif-Italic.ttf");
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-width="1920" data-height="1080" data-duration="98">
+      <div data-composition-src="compositions/hook.html" data-composition-id="hook" data-start="0" data-duration="8" data-track-kind="graphics"></div>
+      <div data-composition-src="compositions/seal.html" data-composition-id="seal" data-start="8" data-duration="6" data-track-kind="graphics"></div>
+      <div data-composition-src="compositions/proof-open.html" data-composition-id="proof-open" data-start="14" data-duration="13" data-track-kind="graphics"></div>
+      <div data-composition-src="compositions/proof-letter.html" data-composition-id="proof-letter" data-start="27" data-duration="20" data-track-kind="graphics"></div>
+      <div data-composition-src="compositions/proof-choice.html" data-composition-id="proof-choice" data-start="47" data-duration="14" data-track-kind="graphics"></div>
+      <div data-composition-src="compositions/proof-hybrid.html" data-composition-id="proof-hybrid" data-start="61" data-duration="10" data-track-kind="graphics"></div>
+      <div data-composition-src="compositions/payoff.html" data-composition-id="payoff" data-start="71" data-duration="12" data-track-kind="graphics"></div>
+      <div data-composition-src="compositions/endcard.html" data-composition-id="endcard" data-start="83" data-duration="15" data-track-kind="graphics"></div>
+
+      <!-- captions v4: verbatim from VO-SCRIPT.md — re-record vo.wav before rendering -->
+      <div id="cap-v3-1" class="clip" data-start="0.3" data-duration="7.2" data-track-kind="captions" style="z-index:40;background:none;pointer-events:none;inset:auto;left:0;right:0;bottom:64px;top:auto;height:auto;display:flex;justify-content:center;">
+        <div class="cap">A short letter from your future, about today — so tomorrow isn&apos;t decided by fog.</div>
+      </div>
+      <div id="cap-v3-2" class="clip" data-start="7.5" data-duration="7.5" data-track-kind="captions" style="z-index:40;background:none;pointer-events:none;inset:auto;left:0;right:0;bottom:64px;top:auto;height:auto;display:flex;justify-content:center;">
+        <div class="cap">You know the decision you keep putting off? Imagine hearing from the you who already made it.</div>
+      </div>
+      <div id="cap-v3-3" class="clip" data-start="15.0" data-duration="7.5" data-track-kind="captions" style="z-index:40;background:none;pointer-events:none;inset:auto;left:0;right:0;bottom:64px;top:auto;height:auto;display:flex;justify-content:center;">
+        <div class="cap">That&rsquo;s Future Selves. Not a chatbot. One short letter a day, about your actual life.</div>
+      </div>
+      <div id="cap-v3-4" class="clip" data-start="22.5" data-duration="8.5" data-track-kind="captions" style="z-index:40;background:none;pointer-events:none;inset:auto;left:0;right:0;bottom:64px;top:auto;height:auto;display:flex;justify-content:center;">
+        <div class="cap">At night, you give it one word — Alex, money, tired, whatever is heaviest.</div>
+      </div>
+      <div id="cap-v3-5" class="clip" data-start="31.0" data-duration="11.0" data-track-kind="captions" style="z-index:40;background:none;pointer-events:none;inset:auto;left:0;right:0;bottom:64px;top:auto;height:auto;display:flex;justify-content:center;">
+        <div class="cap">By morning, a letter is waiting — from a voice you choose. A partner. A mentor. Even the self who gave up.</div>
+      </div>
+      <div id="cap-v3-6" class="clip" data-start="42.0" data-duration="11.0" data-track-kind="captions" style="z-index:40;background:none;pointer-events:none;inset:auto;left:0;right:0;bottom:64px;top:auto;height:auto;display:flex;justify-content:center;">
+        <div class="cap">Listen to it, like a voicemail from the future. Then make one choice — toward it, steady, let go, or repair.</div>
+      </div>
+      <div id="cap-v3-7" class="clip" data-start="53.0" data-duration="9.0" data-track-kind="captions" style="z-index:40;background:none;pointer-events:none;inset:auto;left:0;right:0;bottom:64px;top:auto;height:auto;display:flex;justify-content:center;">
+        <div class="cap">The line remembers. Tomorrow&rsquo;s letter follows up — did you send the text? Did you open the door?</div>
+      </div>
+      <div id="cap-v3-8" class="clip" data-start="62.0" data-duration="9.0" data-track-kind="captions" style="z-index:40;background:none;pointer-events:none;inset:auto;left:0;right:0;bottom:64px;top:auto;height:auto;display:flex;justify-content:center;">
+        <div class="cap">Over weeks, you build a constellation — the selves you&rsquo;re growing toward, and the ones you leave behind.</div>
+      </div>
+      <div id="cap-v3-9" class="clip" data-start="71.0" data-duration="8.0" data-track-kind="captions" style="z-index:40;background:none;pointer-events:none;inset:auto;left:0;right:0;bottom:64px;top:auto;height:auto;display:flex;justify-content:center;">
+        <div class="cap">Private by design. On your device when it can be, through Firebase when it should be.</div>
+      </div>
+      <div id="cap-v3-10" class="clip" data-start="79.0" data-duration="7.0" data-track-kind="captions" style="z-index:40;background:none;pointer-events:none;inset:auto;left:0;right:0;bottom:64px;top:auto;height:auto;display:flex;justify-content:center;">
+        <div class="cap">One word a day. And the line answers.</div>
+      </div>
+    </div>
+
+    <audio id="bgm" src="assets/bgm.wav" data-start="0"></audio>
+    <audio id="vo" src="assets/vo.wav" data-start="0.3"></audio>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

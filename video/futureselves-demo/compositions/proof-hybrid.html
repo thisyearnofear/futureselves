@@ -1,0 +1,26 @@
+<template>
+  <style>
+    #root { background: #080a17; overflow: hidden; }
+    #grainh { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.07; }
+    .hline {
+      position: absolute; left: 0; right: 0; text-align: center;
+      font-family: "Instrument Serif", serif; color: #f8f0de; font-size: 88px;
+    }
+    #h1 { top: 330px; }
+    #h2 { top: 500px; font-family: "Instrument Serif Italic", serif; color: #f7d38b; }
+    #hsub { top: 690px; font-size: 34px; color: #8c93ae; font-family: "Instrument Serif Italic", serif; position: absolute; left: 0; right: 0; text-align: center; }
+  </style>
+  <div id="root" data-composition-id="proof-hybrid">
+    <img id="grainh" src="assets/paper-swatch.webp" />
+    <div id="h1" class="hline clip" data-start="0.3" data-duration="9.7">on your device when it can be</div>
+    <div id="h2" class="hline clip" data-start="2.2" data-duration="7.8">through Firebase when it should be</div>
+    <div id="hsub" class="clip" data-start="4.4" data-duration="5.6">private by architecture, not by promise</div>
+  </div>
+  <script>
+    const tl = gsap.timeline();
+    tl.fromTo("#h1", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.8, ease: "power4.out" }, 0.3);
+    tl.fromTo("#h2", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.8, ease: "power4.out" }, 2.2);
+    tl.fromTo("#hsub", { opacity: 0 }, { opacity: 1, duration: 0.8 }, 4.4);
+    window.__timelines["proof-hybrid"] = tl;
+  </script>
+</template>

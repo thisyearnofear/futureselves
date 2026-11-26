@@ -1,0 +1,30 @@
+<template>
+  <style>
+    #root { background: #080a17; overflow: hidden; }
+    #sky { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.55; }
+    #grain { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.06; }
+    .word {
+      position: absolute; left: 0; right: 0; text-align: center;
+      font-family: "Instrument Serif", serif; color: #f8f0de;
+      letter-spacing: 0.01em;
+    }
+    #w1 { top: 300px; font-size: 108px; }
+    #w2 { top: 470px; font-size: 108px; font-family: "Instrument Serif Italic", serif; color: #f7d38b; }
+    #sealhook { position: absolute; left: 50%; top: 680px; width: 90px; height: 90px; margin-left: -45px; opacity: 0.9; }
+  </style>
+  <div id="root" data-composition-id="hook">
+    <img id="sky" src="assets/night-sky.webp" />
+    <img id="grain" src="assets/paper-swatch.webp" />
+    <div id="w1" class="word clip" data-start="0.3" data-duration="7.7">a letter from your future, about today.</div>
+    <div id="w2" class="word clip" data-start="1.6" data-duration="6.4">so tomorrow isn&apos;t decided by fog.</div>
+    <img id="sealhook" class="clip" data-start="4.5" data-duration="3.5" src="assets/wax-seal.webp" />
+  </div>
+  <script>
+    const tl = gsap.timeline();
+    tl.fromTo("#w1", { opacity: 0, y: 60, filter: "blur(10px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.9, ease: "power4.out" }, 0.3);
+    tl.fromTo("#w2", { opacity: 0, y: 60, filter: "blur(10px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.9, ease: "power4.out" }, 1.6);
+    tl.fromTo("#sealhook", { opacity: 0, scale: 0.7 }, { opacity: 0.9, scale: 1, duration: 0.8, ease: "power2.out" }, 4.5);
+    tl.to("#sky", { scale: 1.08, duration: 8, ease: "none" }, 0);
+    window.__timelines["hook"] = tl;
+  </script>
+</template>

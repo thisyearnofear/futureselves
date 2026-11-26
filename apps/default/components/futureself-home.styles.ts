@@ -194,6 +194,55 @@ export const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: "700",
   },
+  heroVoiceRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    alignSelf: "stretch",
+    borderRadius: 18,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    backgroundColor: "rgba(247,211,139,0.07)",
+    borderWidth: 1,
+    borderColor: "rgba(247,211,139,0.18)",
+  },
+  heroVoiceCopy: {
+    flex: 1,
+    gap: 2,
+  },
+  heroVoiceName: {
+    color: "#F8F0DE",
+    fontSize: 14,
+    fontWeight: "700",
+  },
+  heroVoiceStory: {
+    color: "#BFC6DE",
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  choicePlain: {
+    color: "#BFC6DE",
+    fontSize: 13,
+    lineHeight: 18,
+    marginTop: 6,
+  },
+  receiveSteps: {
+    marginTop: 12,
+    gap: 4,
+  },
+  receiveStep: {
+    color: "#BFC6DE",
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  storyItemRow: {
+    flexDirection: "row",
+    gap: 12,
+  },
+  storyItemCopy: {
+    flex: 1,
+    gap: 4,
+  },
   heroStatsGrid: {
     flexDirection: "row",
     gap: 10,
@@ -718,6 +767,54 @@ export const styles = StyleSheet.create({
     color: "#8F96B4",
     fontSize: 13,
     fontWeight: "700",
+  },
+  choiceSecondaryCopy: {
+    alignItems: "center",
+    gap: 2,
+  },
+  primerRow: {
+    gap: 10,
+    marginTop: 6,
+  },
+  primerFaces: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  primerCopy: {
+    color: "#BFC6DE",
+    fontSize: 13,
+    lineHeight: 19,
+  },
+  storySoFarRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    marginBottom: 12,
+    borderRadius: 14,
+    backgroundColor: "rgba(247,211,139,0.06)",
+    borderWidth: 1,
+    borderColor: "rgba(247,211,139,0.14)",
+  },
+  storySoFarCopy: {
+    flex: 1,
+    color: "#E8E1D3",
+    fontSize: 13,
+    lineHeight: 19,
+  },
+  choiceTomorrow: {
+    color: "rgba(191,198,222,0.85)",
+    fontSize: 12,
+    lineHeight: 16,
+    textAlign: "center",
+  },
+  choiceTomorrowSmall: {
+    color: "rgba(143,150,180,0.9)",
+    fontSize: 11,
+    lineHeight: 14,
+    textAlign: "center",
   },
   accountabilityBanner: {
     flexDirection: "row",
@@ -1306,6 +1403,12 @@ export const styles = StyleSheet.create({
     backgroundColor: "rgba(14,17,34,0.82)",
     borderWidth: 1,
     borderColor: "rgba(247,211,139,0.16)",
+  },
+  archiveFacesRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginTop: 2,
   },
   archiveEyebrow: {
     color: "#F7D38B",

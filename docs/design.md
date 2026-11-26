@@ -294,6 +294,28 @@ instrument is a bug, not a bonus.
   name, sound, what the line remembers) and two doors. If a fact about the reader
   is not one of those four, it does not go in the sheet.
 
+## Every beat shows its speaker (ratified Nov 2026 — the relatability fix)
+
+No screen is ever a stranger talking about nothing. Every beat carries its
+speaker and its story in plain language:
+
+- **Face + name + one story line.** The hero names tonight's voice (avatar 44 +
+  `X is on the line tonight` + `Answering your word "…"`). The choice names the
+  voice that will remember it. Story items show the avatar beside the title —
+  never text alone.
+- **Plain before poetic.** The quoted ask stays verbatim, but underneath it one
+  concrete line says what tonight *is*: a turn in the story, what tomorrow will
+  follow up on. Riddle copy without a plain line underneath is a defect.
+- **How tonight works, in one line.** The word screen states the whole loop
+  (`1 word tonight → a letter by morning → 1 choice`) so a cold viewer never
+  wonders what to do or why it matters.
+- **Continuity is one strip, above the letter.** Yesterday you wrote back
+  (`continuity.epigraphQuote`) → tonight's voice answers → tomorrow follows up
+  on your choice. `StorySoFarStrip` (avatar 28 + one serif line) sits directly
+  above the letter; the settled letter quotes the epigraph *before* its title,
+  matching the arrival cascade. The moat is that the voice remembers — it must
+  be unmissable, never clever.
+
 ## Sound and weight
 
 Three cues, no more (`apps/default/lib/sound-cues.ts` — the mix is data, and

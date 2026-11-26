@@ -1,0 +1,23 @@
+<template>
+  <style>
+    #root { background: #080a17; overflow: hidden; }
+    video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    #labelp {
+      position: absolute; left: 0; right: 0; top: 90px; text-align: center;
+      font-family: "Instrument Serif Italic", serif; font-size: 60px; color: #f7d38b;
+      text-shadow: 0 2px 20px rgba(0,0,0,0.9);
+    }
+  </style>
+  <div id="root" data-composition-id="payoff">
+    <video id="v-const" class="clip" data-start="0" data-duration="12" muted src="assets/seg-constellation.mp4"></video>
+    <div id="labelp" class="clip" data-start="1" data-duration="9">the selves you grow toward — and leave behind</div>
+  </div>
+  <script>
+    const tl = gsap.timeline();
+    tl.fromTo("#v-const", { opacity: 0, scale: 1.15 }, { opacity: 1, scale: 1, duration: 2.2, ease: "power2.out" }, 0);
+    tl.fromTo("#labelp", { opacity: 0 }, { opacity: 1, duration: 0.8 }, 1);
+    tl.to("#v-const", { scale: 1.22, duration: 9, ease: "power1.in" }, 2.5);
+    tl.to("#labelp", { opacity: 0, duration: 0.6 }, 9.4);
+    window.__timelines["payoff"] = tl;
+  </script>
+</template>

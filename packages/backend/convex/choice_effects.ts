@@ -75,40 +75,39 @@ export function buildChoiceOutcome(
   switch (choice) {
     case "toward":
       return {
-        summary: "You moved the line forward.",
+        summary: "You faced the hard thing.",
         detail: threadTitle
-          ? `You aimed today's effort at \"${threadTitle}\" instead of waiting for a clearer mood.`
-          : "You chose motion over hesitation, which makes tomorrow easier to answer.",
-        stabilityImpact: "The timeline settled a little.",
+          ? `You gave \"${threadTitle}\" one honest move instead of circling it. Tomorrow's letter will ask how it went.`
+          : "You made one move toward what you've been avoiding. Tomorrow's letter will ask how it went.",
+        stabilityImpact: "The line feels steadier tonight.",
         voiceShift:
-          "Future Self and Future Mentor tend to draw closer after a visible move toward the hard thing.",
+          "The voices who made it through will sound closer tomorrow — they recognize this move.",
         threadImpact: threadTitle
           ? `\"${threadTitle}\" stays open, but now carries more momentum.`
           : undefined,
       };
     case "repair":
       return {
-        summary: "You repaired a live thread.",
+        summary: "You mended something live.",
         detail: threadTitle
-          ? `\"${threadTitle}\" has been resolved for now, which changes what the next transmission can tug on.`
-          : "You chose repair over avoidance, and the system will answer that directly.",
-        stabilityImpact: "The timeline settled slightly.",
+          ? `\"${threadTitle}\" is resolved for now. Tomorrow's letter will notice the repair.`
+          : "You reached out instead of avoiding it. Tomorrow's letter will notice.",
+        stabilityImpact: "The line feels steadier tonight.",
         voiceShift:
-          "Future Partner and Future Best Friend respond more strongly when you repair something real.",
+          "The voices who love you will sound warmer tomorrow — repair is what they listen for.",
         threadImpact: threadTitle
           ? `\"${threadTitle}\" is no longer an open thread.`
           : undefined,
       };
     case "release":
       return {
-        summary: "You quieted one thread.",
+        summary: "You set something down.",
         detail: threadTitle
-          ? `\"${threadTitle}\" has been set down instead of carried forward unchanged.`
-          : "You released something instead of gripping it tighter, which changes the emotional weather of the line.",
-        stabilityImpact:
-          "The timeline softened, but the field stays a little stranger.",
+          ? `\"${threadTitle}\" is set down, not carried forward. Tomorrow's letter will feel the extra room.`
+          : "You let go of one thing instead of gripping it. Tomorrow's letter will feel the extra room.",
+        stabilityImpact: "The line feels softer, a little stranger.",
         voiceShift:
-          "Release can make stranger voices more audible because it changes what the system thinks you're willing to let go of.",
+          "Letting go makes room — some quieter, stranger voices may sound closer tomorrow.",
         threadImpact: threadTitle
           ? `\"${threadTitle}\" has gone quiet.`
           : undefined,
@@ -116,15 +115,15 @@ export function buildChoiceOutcome(
     case "steady":
     default:
       return {
-        summary: "You held the current line.",
+        summary: "You held steady tonight.",
         detail: threadTitle
-          ? `You kept \"${threadTitle}\" in view without forcing a repair before it was ready.`
-          : "You protected continuity today, even if you didn't create a dramatic shift.",
-        stabilityImpact: "The timeline held where it was.",
+          ? `You kept \"${threadTitle}\" in view without forcing it. Tomorrow's letter will meet you where you are.`
+          : "No big move tonight — you stayed with it. Tomorrow's letter will meet you where you are.",
+        stabilityImpact: "The line holds where it is.",
         voiceShift:
-          "Steady protects the line, but it usually invites slower, more cautious voices forward.",
+          "Holding steady keeps the line calm — the patient voices stay close.",
         threadImpact: threadTitle
-          ? `\"${threadTitle}\" remains open and waiting for a more decisive move.`
+          ? `\"${threadTitle}\" remains open for a more decisive move later.`
           : undefined,
       };
   }

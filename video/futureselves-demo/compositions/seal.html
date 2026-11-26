@@ -1,0 +1,24 @@
+<template>
+  <style>
+    #root { background: #080a17; overflow: hidden; }
+    #grain2 { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.07; }
+    #bigseal { position: absolute; left: 50%; top: 50%; width: 460px; height: 460px; margin: -230px 0 0 -230px; }
+    #sealtxt {
+      position: absolute; left: 0; right: 0; top: 780px; text-align: center;
+      font-family: "Instrument Serif Italic", serif; font-size: 52px; color: #d9cfbc;
+    }
+  </style>
+  <div id="root" data-composition-id="seal">
+    <img id="grain2" src="assets/paper-swatch.webp" />
+    <img id="bigseal" class="clip" data-start="0" data-duration="6" src="assets/wax-seal.webp" />
+    <div id="sealtxt" class="clip" data-start="1.2" data-duration="4.8">it arrives sealed</div>
+  </div>
+  <script>
+    const tl = gsap.timeline();
+    tl.fromTo("#bigseal", { scale: 1.6, opacity: 0, filter: "blur(6px)" }, { scale: 1, opacity: 1, filter: "blur(0px)", duration: 1.1, ease: "power3.out" }, 0);
+    tl.fromTo("#sealtxt", { opacity: 0 }, { opacity: 1, duration: 0.7 }, 1.2);
+    tl.to("#bigseal", { scale: 2.6, opacity: 0, filter: "blur(14px)", duration: 1.2, ease: "power2.in" }, 4.6);
+    tl.to("#sealtxt", { opacity: 0, duration: 0.5 }, 4.9);
+    window.__timelines["seal"] = tl;
+  </script>
+</template>

@@ -513,6 +513,51 @@ voicemail surface's treatment.
   `require()` asset loads, two `any`s), each verified present at HEAD.
 - Census of the swept files: zero hits under every rule.
 
+## Pass 16 — every beat shows its speaker; continuity is one strip
+
+Surface: Today (hero, letter, choice), Voices, Archive, Memory, onboarding —
+plus the demo video's cold open. Prompted by review: the product read as a
+stranger talking about nothing, and the video's captions didn't match its
+voiceover. Rule written first: `docs/design.md` § Every beat shows its
+speaker, extended with the continuity clause.
+
+**Change 1 — the speaker is on every beat.** Hero names tonight's voice
+(avatar 44 + `X is on the line tonight` + `Answering your word "…"`); the
+choice header names the voice that will remember the move; story rows show
+avatars beside titles. Locked Voices show the portrait dimmed with a lock
+badge instead of a lock icon, and every one of the 18 cast members now has a
+one-line human story (`AURA_DESCRIPTIONS` completed — the 12 missing voices
+no longer fall back to "A voice from your future"). Locked cards lead with
+the story and a plain path ("Keep answering nightly — this voice draws
+closer") instead of raw unlock logic. Archive hero shows recent voice
+portraits; memory's "voices that have spoken" is portrait + name + count.
+Onboarding's text steps show the future-self portrait with "A future you is
+listening." Choice outcomes rewritten plain with tomorrow's follow-up, and
+each choice card carries its tomorrow-promise underneath
+(`CHOICE_TOMORROW`: toward → "Tomorrow asks how it went", etc.). Cold hero
+gets the primer: what / why / how in one breath with three faces.
+
+**Change 2 — continuity is one strip, above the letter.** `StorySoFarStrip`
+(avatar 28 + `Yesterday you wrote "…" — tonight X answers. Tomorrow follows
+up on your choice.`) renders inside `TransmissionSection` whenever
+`continuity.epigraphQuote` exists. The settled letter now quotes the epigraph
+*before* its title, matching the arrival cascade — both sightings of the
+letter agree that the letter is an answer. No new surface, no new state: the
+quote is yesterday's `replyNote`, already computed.
+
+**Change 3 — the video opens with the primer.** `VO-SCRIPT.md` v4: line 1 is
+the product thesis verbatim ("A short letter from your future, about today —
+so tomorrow isn't decided by fog"), captions in `index.html` and the
+`hook.html` on-screen words updated to match. Old `vo.wav` is stale by
+declaration — re-record before rendering, do not ship.
+
+**Verification.**
+
+- `npx tsc --noEmit` in `apps/default`: 0 errors.
+- `npm run verify:design`: 99 blocking (was 106), all off judge-path
+  (football, drills, challenge, landing, share-card, architecture diagram).
+- Census of the touched files: zero hits under every rule.
+
 ## Queued — next pass, in priority order
 
 The arrival-format set is complete: **whisper**, **voice-first**, **question**,

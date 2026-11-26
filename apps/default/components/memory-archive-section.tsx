@@ -2,8 +2,9 @@ import React, { useCallback, useMemo, useState } from "react";
 import { FlatList, Pressable, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import Animated, { FadeInUp, FadeIn } from "react-native-reanimated";
-import type { TransmissionState } from "@/lib/futureself";
+import type { CastMember, TransmissionState } from "@/lib/futureself";
 import { formatCastMember } from "@/lib/futureself";
+import { AvatarReveal } from "@/components/avatar-reveal";
 import { useRelatedSignals } from "@/hooks/use-related-signals";
 import { styles } from "@/components/futureself-home.styles";
 
@@ -223,6 +224,7 @@ const MemoryArchiveItem = React.memo(function MemoryArchiveItem({
         </View>
       </View>
       <View style={styles.memoryTitleRow}>
+        <AvatarReveal castMember={transmission.castMember as CastMember} size={40} />
         <View style={styles.memoryTitleCopy}>
           <Text style={styles.memoryVoice}>{formatCastMember(transmission.castMember)}</Text>
           <Text style={styles.memoryTitle}>{transmission.title}</Text>

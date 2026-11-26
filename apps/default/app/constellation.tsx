@@ -19,13 +19,25 @@ import type { CastMember, ConstellationStar } from "@/lib/futureself";
 import Animated, { FadeIn, FadeInUp, ZoomIn } from "react-native-reanimated";
 import { ScreenGrain } from "@/components/ui/night-grain";
 
-const AURA_DESCRIPTIONS: Partial<Record<CastMember, string>> = {
-  future_self: "The version of you who made it through.",
-  future_partner: "The love that stayed and grew.",
-  future_mentor: "The voice of earned wisdom.",
-  shadow: "The part you avoid, made visible.",
-  alternate_self: "A life that branched differently.",
-  the_ghost: "What haunts the line between choices.",
+const AURA_DESCRIPTIONS: Record<CastMember, string> = {
+  future_self: "The you who made it through — writes about your actual day, by name.",
+  future_best_friend: "Your oldest friend, ten years on — tells you the truth with love.",
+  future_mentor: "The teacher you became — names the one move that matters tonight.",
+  future_partner: "The love that stayed — writes about home, and who you are in it.",
+  future_employee: "Someone you led well — tells you what your work became.",
+  future_customer: "A stranger your work touched — proof it mattered.",
+  future_child: "The kid who got your best — writes in short, clear lines.",
+  future_stranger: "A life you brushed past — shows a road you never saw.",
+  alternate_self: "The you on the other road — what if you had turned left.",
+  shadow: "The part you avoid, made visible — only arrives when the line drifts.",
+  the_ceiling: "The you who chose safe over true — still in the same room.",
+  the_flatlined: "The you who stopped feeling much — quiet, almost gone.",
+  the_resentee: "The you who kept score — holding what was never repaid.",
+  the_grandfather: "The elder you could become — patient, far-seeing, kind.",
+  the_exhausted_winner: "The you who won and burned out — warns about the price.",
+  the_ghost: "The you who stopped showing up — haunts the line between choices.",
+  the_disappointed_healer: "The healer who gave too much — asks who healed her.",
+  the_dissolver: "The you who let it all go — peace, at the cost of everything.",
 };
 
 export default function ConstellationPage() {
@@ -184,7 +196,7 @@ function VoiceCard({ star }: { star: ConstellationStar }) {
       <AvatarReveal castMember={star.castMember} size={56} />
       <Text style={s.voiceName}>{star.label}</Text>
       <Text style={s.voiceMood}>{star.emotionalRegister}</Text>
-      <Text style={s.voiceDesc}>{AURA_DESCRIPTIONS[star.castMember] ?? "A voice from your future."}</Text>
+      <Text style={s.voiceDesc}>{AURA_DESCRIPTIONS[star.castMember]}</Text>
     </View>
   );
 }
@@ -198,16 +210,20 @@ function LockedVoiceCard({ star }: { star: ConstellationStar }) {
   const orbColor = isUnchosen ? "rgba(176,140,240,0.55)" : "rgba(247,211,139,0.4)";
   return (
     <View style={[s.voiceCard, s.voiceCardLocked, isUnchosen && s.voiceCardDark]}>
-      <View style={[s.lockedOrb, isUnchosen && s.lockedOrbDark]}>
-        <Ionicons
-          name={isQuiet ? "moon" : "lock-closed"}
-          size={20}
-          color={orbColor}
-        />
+      <View style={s.lockedAvatarWrap}>
+        <AvatarReveal castMember={star.castMember} size={56} />
+        <View style={s.lockedVeil}>
+          <Ionicons
+            name={isQuiet ? "moon" : "lock-closed"}
+            size={16}
+            color={orbColor}
+          />
+        </View>
       </View>
-      {isUnchosen ? <Text style={s.darkEyebrow}>Unchosen self</Text> : null}
+      {isUnchosen ? <Text style={s.darkEyebrow}>Unchosen self</Text> : <Text style={s.darkEyebrow}>Not yet on the line</Text>}
       <Text style={[s.voiceNameLocked, isUnchosen && s.voiceNameDark]}>{star.label}</Text>
-      <Text style={s.voiceHint}>{star.unlockHint}</Text>
+      <Text style={s.voiceDescLocked}>{AURA_DESCRIPTIONS[star.castMember]}</Text>
+      <Text style={s.voiceHint}>{isQuiet ? "A whisper of this voice is already here — keep answering." : "Keep answering nightly — this voice draws closer."}</Text>
     </View>
   );
 }
@@ -371,6 +387,26 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(247,211,139,0.1)",
   },
+  lockedAvatarWrap: {
+    width: 56,
+    height: 56,
+    alignItems: "center",
+    justifyContent: "center",
+    opacity: 0.55,
+  },
+  lockedVeil: {
+    position: "absolute",
+    bottom: -4,
+    right: -4,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(14,17,34,0.9)",
+    borderWidth: 1,
+    borderColor: "rgba(247,211,139,0.25)",
+  },
   lockedOrbDark: {
     borderColor: "rgba(176,140,240,0.28)",
     backgroundColor: "rgba(14,17,34,0.72)",
@@ -407,6 +443,12 @@ const s = StyleSheet.create({
   },
   voiceDesc: {
     color: "#AEB6D4",
+    fontSize: 11,
+    lineHeight: 15,
+    textAlign: "center",
+  },
+  voiceDescLocked: {
+    color: "#9BA1B8",
     fontSize: 11,
     lineHeight: 15,
     textAlign: "center",

@@ -8,6 +8,8 @@ import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { api } from "@/convex/_generated/api";
 import { formatCastMember, getLocalDateKey } from "@/lib/futureself";
+import { AvatarReveal } from "@/components/avatar-reveal";
+import type { CastMember } from "@/lib/futureself";
 import { BottomNav } from "@/components/bottom-nav";
 import { COLORS, HAIRLINE, TYPE } from "@/lib/design-tokens";
 import { ScreenGrain } from "@/components/ui/night-grain";
@@ -144,12 +146,15 @@ export default function MemoryScreen() {
               </View>
               {voices.map((voice) => (
                 <View key={voice.castMember} style={styles.voiceRow}>
-                  <Text style={styles.voiceName}>
-                    {formatCastMember(voice.castMember)}
-                  </Text>
-                  <Text style={styles.voiceMeta}>
-                    {`${voice.count === 1 ? "once" : `${voice.count}×`} · last ${formatDate(voice.lastDateKey)}`}
-                  </Text>
+                  <AvatarReveal castMember={voice.castMember as CastMember} size={40} />
+                  <View style={styles.voiceCopy}>
+                    <Text style={styles.voiceName}>
+                      {formatCastMember(voice.castMember)}
+                    </Text>
+                    <Text style={styles.voiceMeta}>
+                      {`${voice.count === 1 ? "once" : `${voice.count}×`} · last ${formatDate(voice.lastDateKey)}`}
+                    </Text>
+                  </View>
                 </View>
               ))}
             </View>
@@ -307,11 +312,17 @@ const styles = StyleSheet.create({
   },
   voiceRow: {
     flexDirection: "row",
-    alignItems: "baseline",
-    justifyContent: "space-between",
+    alignItems: "center",
+    gap: 12,
     paddingVertical: 9,
     borderBottomWidth: 1,
     borderBottomColor: HAIRLINE,
+  },
+  voiceCopy: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "baseline",
+    justifyContent: "space-between",
   },
   voiceName: {
     color: "#E8E1D3",
