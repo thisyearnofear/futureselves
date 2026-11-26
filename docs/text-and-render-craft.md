@@ -33,18 +33,18 @@ Status: **applied** = in this pass. **queued** = specified, not built.
 |---|---|---|---|---|
 | 1 | **Per-character split as the unit of time** — `SplitText` chars, timeline per char | TCA (all 19) | The word reply and short letters (`getLetterShape === "whisper"`) currently fade in 4-word groups; a hand writes characters | **applied** |
 | 2 | **A delay field, not a stagger constant** — index / row / column / random / radial, each a different rhythm | Dithering `DELAY_TYPE 1–5` | `revealDelayMs()` selects a field per shape: sweep down the short artefact, row-sweep for letters | **applied** |
-| 3 | **`step(threshold, luminance)` — ordered dithering** | Dithering `fragmentShader`/`vertexShader` | The night is continuous gradient; a Bayer-threshold dot field would make it *printed*. Needs a tileable asset or a shader-free dot grid | queued |
+| 3 | **`step(threshold, luminance)` — ordered dithering** | Dithering `fragmentShader`/`vertexShader` | Built as the static half: `components/ui/night-dither.tsx` tiles a generated 8×8 Bayer tile (4px cells) at 0.06 over the paper swatch — a printed tooth, measured by hiding it (38.5% of pixels move). It does not read luminance, and its header says so | **applied** |
 | 4 | **Every cell knows its own threshold** (`aDitheringThreshold` attribute) | Dithering | The archive as a day-grid: one cell per day, lit or not — the year at a glance, printed | queued |
 | 5 | **Per-cell z-position + scale animation** (depth reveal, not opacity) | Dithering | The constellation's stars arrive by depth, not by fade | queued |
 | 6 | **Timings mapped from font size** (small at 20px, big at 80px) | TCA `AGENTS.md` | Our type scale already varies 13→60px; reveal stagger should scale with the type it is revealing, not be one constant | queued |
 | 7 | **The `settings` object with every value commented** | TCA convention | Adopt for `atmosphere-background.tsx` (currently magic numbers inline) | queued |
-| 8 | **Voice note: a live waveform that shrinks into letters** | TCA `#13` | We own a waveform scrubber *and* the voice; on playback end the bars should collapse into the transcript | queued |
+| 8 | **Voice note: a live waveform that shrinks into letters** | TCA `#13` | `WaveformScrubber` takes `collapsed`; on end of playback its 40 bars fall to a line on the sweep field (420ms budget) and the transcript is what remains | **applied** |
 | 9 | **Live captions: rows roll up** | TCA `#12` | The Gemini Live "speak back" transcript should roll like captions, not scroll like a chat | queued |
 | 10 | **Filament: catches red→white, then cools to the text colour** | TCA `#16` | The arrival's first line lit by the lamp it is read by — literally our own § The world has light | queued |
 | 11 | **Photocopy: a copy of a copy, resolving to crisp** | TCA `#17` | Re-opening an old letter in the archive: memory arriving degraded and settling | queued |
 | 12 | **Photon: sensor noise resolving into the letter** | TCA `#18` | The letter resolving out of the dither grain — pairs with #3 | queued |
 | 13 | **Speed reader (RSVP) aligned on a marked letter** | TCA `#14` | A 700-character letter at 300wpm, one word at a time — a real affordance for a long transmission | queued |
-| 14 | **Proofread: mistakes mended in the accent colour** | TCA `#02` | The one genuinely product-level steal: when the model's line is revised (cliché filter, self-repair), show the mend in gold instead of shipping a silent rewrite | queued |
+| 14 | **Proofread: mistakes mended in the accent colour** | TCA `#02` | `lib/letter-mends.ts` deletes register breaks and over-length sentences and returns them **verbatim**; `MendMargin` shows them in gold, closed by default. Deletes and admits — it never authors | **applied** |
 | 15 | **The page ground: fixed light layers + one grain opacity + one accent token** | TCA `base.css` | Our atmosphere/grain/accent are already this shape; formalise `ATMOSPHERE` as the single place those numbers live | queued |
 
 ## What was actually built in this pass
@@ -59,6 +59,21 @@ no new asset or renderer:
   existing ~800ms budget from `docs/design.md` § Motion budget. Long letters keep
   the 4-word cascade; the rule against a typewriter is untouched, because the last
   character lands at ~700ms regardless of length.
+
+## Later passes (20–22)
+
+Three more of the fifteen landed after the pass above, each on the same terms —
+ratify a rule, build one thing, measure it:
+
+- **#3, the printed tooth** (craft pass 20) — `docs/design.md` § Materials.
+- **#8, the voice settles into the page** (craft pass 21) — § Motion budget.
+- **#14, the margin** (craft pass 22) — § The letter. The one that is a product
+  idea rather than a finish: a repair the reader can see, in the model's own
+  words, never a rewrite in a second voice.
+
+Still queued and worth keeping: #4 (the archive as a printed day-grid), #5
+(constellation arriving by depth), #6 (stagger scaled to the type size), #9
+(captions that roll), #11 (an old letter resolving from a degraded copy).
 
 ## The rule this pass ratifies
 

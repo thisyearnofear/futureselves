@@ -165,6 +165,22 @@ fully-on-device build.
    record of how this ships, what a deploy key cannot verify, and the
    false-green trap.
 
+11. The last craft stretch before recording (passes 14–22), where the design
+   score actually comes from. The backlog was read against two external
+   references and fifteen named mechanisms, then built one rule at a time
+   (`docs/text-and-render-craft.md`): **the stagger is a field, not a number**
+   (`lib/reveal-timing.ts`); the night is **printed, not lit** — a generated
+   8×8 Bayer tile over the paper swatch, verified by hiding it and diffing two
+   frames; **the voice settles into the page** — a finished waveform closes
+   rather than sitting there as a spent control; and the one that is a product
+   idea rather than a finish, **a revision the letter admits to**: sentences the
+   model should not have written (a register break, a letter past the read
+   budget) are deleted before filing and returned **verbatim**, shown beside the
+   letter in gold — `I struck a sentence` → `written first, taken back`. Every
+   generative product rewrites in silence; in a letter, a correction is visible.
+   `docs/design.md` gained a rule per pass and `docs/craft-pass.md` passes 14–22
+   are the record, including what was **not** proved.
+
 Commits are in the repo history; `git log --since=2026-11-11` is the receipt.
 
 ## Challenges
