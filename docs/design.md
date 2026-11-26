@@ -173,8 +173,18 @@ time, so the product needed a place where they are browsable — `app/memory.tsx
 - Card: `COLORS.cardBg` + hairline, radius from `RADIUS` — for semantic objects only.
 - Primary button: gradient border (gold → warm amber) with a specular sweep on press.
   This is the only "special material"; nothing else gets gradients.
-- Atmosphere: two slow aurora layers behind content (`AtmosphereBackground`), tinted
-  by divergence band. Never animated faster than 8s per cycle.
+- Atmosphere: three slow, blurred light fields behind content (`AtmosphereBackground`),
+  tinted by divergence band, with nine embers drifting on their own clocks. Never
+  animated faster than 8s per cycle. **Mounted at the app shell** (`app/index.tsx`)
+  — a component no screen renders is not a backdrop, it is a wish; that mistake is
+  why the product read as a flat three-stop gradient for weeks.
+- **Light, not paint.** A field is defined by its falloff: a solid disc below ~20%
+  opacity is invisible on this ground, and one that moves 40px over 11s is
+  indistinguishable from still. Blur (`filter: "blur(90px)"`), travel that can be
+  seen, and something alive inside it. Verify by measuring two frames 4s apart —
+  if fewer than ~0.2% of pixels change, it is decoration, not atmosphere.
+- The backdrop runs on **web**, always. It is the platform the product is judged
+  and filmed on; a scene that only moves on native does not exist.
 
 ## Imagery
 

@@ -722,3 +722,56 @@ model while the reply is local and instant — and it degrades to invisible rath
 than to wrong. Captured in the network log during verification: the reply is a
 real request (`maxOutputTokens: 120`, its own system prompt) issued before the
 letter's, so the routing fires; only the display window is timing-dependent.
+
+---
+
+# Craft pass 19 — the backdrop that was never mounted
+
+> One surface (`components/ui/atmosphere-background.tsx`), one mount point
+> (`app/index.tsx`). Rules ratified in `docs/design.md` § Materials.
+
+## Finding — the "single ambient scene" did not exist
+
+`docs/design.md` has described the atmosphere for weeks: *"two slow aurora layers
+behind content (`AtmosphereBackground`), tinted by divergence band."* The
+component exists, is 122 lines long, and **nothing imported it**. Every screen
+wrapped itself in the same three-stop `LinearGradient` (`#080A17 → #11162B →
+#21172D`), which is the whole reason the app reads as sterile: there was no
+backdrop, only a background colour.
+
+Two further faults inside the dead component, both found by measuring rather than
+looking:
+
+1. **It bailed on web** — `if (reduceMotion || Platform.OS === "web") return;` —
+   so even once mounted it would have been still on the only platform the product
+   is judged and filmed on.
+2. **It had no material.** Two `View`s with `borderRadius: 999` and a solid
+   `rgba(...,0.07)`, drifting ±40px over 11s. No blur, no falloff, no luminance
+   variation: below the threshold of perception even when it moved.
+
+## Change
+
+- Mounted in the app shell, under the grain and above the gradient.
+- Three blurred fields (`filter: "blur(90px)"`, 620–880px) on separate periods
+  (13s / 17.5s / 22s) with travel that can actually be seen (up to 190px) and an
+  opacity range that carries luminance, not just position.
+- Nine — now eleven — embers: 2–4.4px points on 15–29s clocks, rising 36–66px,
+  seeded deterministically by index so a re-render never teleports one.
+
+## Verification — measured, because a backdrop is the one thing a diff cannot show
+
+Two frames of the built web bundle, 4.2s apart, cropped to the content area:
+
+| | mean pixel Δ | max Δ | pixels changed >2 |
+|---|---|---|---|
+| before (unmounted) | 0.01 | 31 | 0.1% |
+| after (mounted, tuned) | **0.28** | **93** | **0.3%** |
+
+Computed styles confirm the mechanism rather than inferring it: the three fields
+report `filter: blur(90px)` and their transforms move between samples
+(`matrix(1.06,…, 129.85, -53.47)` → `matrix(1.02,…, 40.45, -16.66)`), opacity
+0.90 → 0.70. So it is lit, it is moving, and it is moving on web.
+
+The 0.3% is honest rather than disappointing: most of a Today frame is opaque
+card, and the fields only own the margins. It is deliberately a room, not a
+screensaver.

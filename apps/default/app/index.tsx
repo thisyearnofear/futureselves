@@ -16,10 +16,15 @@ import { isFirebaseMode, isLocalMode } from "@/lib/ai";
 import { useReminderPreferences } from "@/lib/reminder-preferences";
 import { useDailyReminder } from "@/lib/use-daily-reminder";
 import { ScreenGrain } from "@/components/ui/night-grain";
+import { AtmosphereBackground } from "@/components/ui/atmosphere-background";
 
 export default function Index() {
     return (
         <LinearGradient colors={["#080A17", "#11162B", "#21172D"]} style={styles.background}>
+        {/* The night has light in it. This was described in docs/design.md §
+            Materials for months and rendered by nothing, so every screen was a
+            flat three-stop gradient — the reason the app read as sterile. */}
+        <AtmosphereBackground />
         <ScreenGrain />
             <StatusBar style="light" />
             <SafeAreaView style={styles.safeArea}>
