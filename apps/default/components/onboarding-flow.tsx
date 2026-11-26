@@ -34,6 +34,7 @@ import {
   arcValues,
   firstVoiceCastMembers,
   firstVoiceLabels,
+  getLocalDateKey,
   type FirstVoiceCastMember,
 } from "@/lib/futureself";
 import { getLetterShape, LetterBody } from "@/components/letter";
@@ -265,6 +266,7 @@ export function OnboardingFlow({ onCompleted }: OnboardingFlowProps) {
     setIsSubmitting(true);
     try {
       await completeOnboarding({
+        dateKey: getLocalDateKey(),
         ...draft,
         age: draft.age.trim() || undefined,
         afraidWontHappen: "",

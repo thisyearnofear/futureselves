@@ -248,6 +248,12 @@ interface HeroSectionProps {
   todayCastMember?: CastMember | null;
   /** Tonight's seed word, quoted back in plain language. */
   todayWord?: string | null;
+  /**
+   * True only while the line has no letters at all. The What/Why/How primer is
+   * a first-run explainer; gating it on "no letter *today*" re-taught the
+   * product to a returning reader every single morning.
+   */
+  isFirstRun?: boolean;
   onDebugTap: () => void;
   onOpenSettings: () => void;
   onOpenVoicemail: () => void;
@@ -281,6 +287,7 @@ export function HeroSection({
   onOpenSettings,
   onOpenVoicemail,
   showVoicemail = true,
+  isFirstRun = false,
 }: HeroSectionProps) {
   const bandColor = HERO_BAND_COLORS[Math.min(divergenceScore, HERO_BAND_COLORS.length - 1)]!;
   const band = getDivergenceBand(divergenceScore);
@@ -361,7 +368,7 @@ export function HeroSection({
       */}
       <Text style={styles.heroTitle}>A letter from a self who made it.</Text>
       <Text style={styles.heroCopy}>One word a day, and the line answers.</Text>
-      {!todayCastMember ? (
+      {isFirstRun ? (
         <View style={styles.primerRow}>
           <View style={styles.primerFaces}>
             <AvatarReveal castMember="future_self" size={32} />

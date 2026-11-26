@@ -67,6 +67,10 @@ export const completeOnboarding = authMutation({
     significantDates: v.array(v.string()),
     skinTone: v.optional(v.string()),
     hairStyle: v.optional(v.string()),
+    // The reader's local day. The server must never derive "today" for a user:
+    // UTC is the wrong calendar for most of the planet, and a day filed under
+    // the wrong key is a first letter that arrives on the wrong night.
+    dateKey: v.optional(v.string()),
     distinguishing: v.optional(v.string()),
   },
   returns: v.id("personas"),
@@ -87,7 +91,7 @@ export const completeOnboarding = authMutation({
     if (existing) {
       await ctx.db.patch(existing._id, payload);
       // Auto-create first check-in so transmission can generate immediately
-      const todayKey = new Date().toISOString().split("T")[0];
+      const todayKey = args.dateKey ?? new Date().toISOString().split("T")[0];
       const existingCheckIn = await ctx.db
         .query("checkIns")
         .withIndex("by_userId_and_dateKey", (q) =>
@@ -107,7 +111,7 @@ export const completeOnboarding = authMutation({
     }
     const personaId = await ctx.db.insert("personas", payload);
     // Auto-create first check-in so transmission can generate immediately
-    const todayKey = new Date().toISOString().split("T")[0];
+    const todayKey = args.dateKey ?? new Date().toISOString().split("T")[0];
     await ctx.db.insert("checkIns", {
       userId: ctx.user._id,
       dateKey: todayKey,
@@ -1019,6 +1023,7 @@ export const debugSetGameState = authMutation({
     streak: v.optional(v.number()),
     divergence: v.optional(v.number()),
     clearToday: v.optional(v.boolean()),
+    dateKey: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     if (!process.env.DEBUG_MODE)
@@ -1042,7 +1047,7 @@ export const debugSetGameState = authMutation({
     });
 
     if (args.clearToday) {
-      const dateKey = new Date().toISOString().split("T")[0];
+      const dateKey = args.dateKey ?? new Date().toISOString().split("T")[0];
       const todayT = await ctx.db
         .query("transmissions")
         .withIndex("by_userId_and_dateKey", (q) =>

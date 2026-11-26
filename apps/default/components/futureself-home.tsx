@@ -565,6 +565,7 @@ export function FutureselfHome({
     try {
       setIsSavingSettings(true);
       await completeOnboarding({
+        dateKey: getLocalDateKey(),
         name: persona.name,
         age: persona.age,
         city: persona.city,
@@ -621,6 +622,7 @@ export function FutureselfHome({
     try {
       setIsSavingProfile(true);
       await completeOnboarding({
+        dateKey: getLocalDateKey(),
         name: persona.name,
         age: values.age,
         city: persona.city,
@@ -1041,6 +1043,7 @@ export function FutureselfHome({
           persona={persona}
           todayCastMember={state.todayTransmission?.castMember ?? null}
           todayWord={state.todayCheckIn?.word ?? null}
+          isFirstRun={state.recentTransmissions.length === 0}
         />
 
         {/*
