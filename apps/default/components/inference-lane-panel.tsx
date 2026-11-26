@@ -39,6 +39,7 @@ import {
 const SURFACE_LABELS: Record<InferenceRecord["surface"], string> = {
   transmission: "Daily transmission",
   synthesis: "Weekly synthesis",
+  acknowledgement: "The word, answered",
   tts: "Voice",
   image: "Avatar",
 };

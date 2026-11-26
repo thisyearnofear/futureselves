@@ -590,3 +590,78 @@ work:
 - `eslint`: 7 pre-existing `require()` warnings in the same file, none added.
 - `expo export --platform web`: passes.
 - `npm run verify:submission`: unaffected (8/8).
+
+---
+
+# Craft pass 17 — the word is answered, and the lane follows the task
+
+> Protocol: 1–2 changes, one surface, rule written before code. This pass touches
+> **the wait between committing a word and receiving the letter**
+> (`components/transmission-player.tsx` — the arrival sequence) and the routing
+> beneath it (`lib/firebase-ai.ts`). Rules ratified in `docs/design.md` § Wait
+> states.
+
+## Finding — the free tier's headline promise was invisible, and the wait was dead air
+
+Two faults, one root.
+
+**One: `PREFER_ON_DEVICE` and `PREFER_IN_CLOUD` were selected by the tier for
+every surface.** That is right for the letter and wrong for everything short. A
+production report (12,524 generations across 836 users, Jan 2026) measured
+**41 % eligibility** for Chrome's on-device model — so 59 % of free users were
+already being served cloud — and found the on-device lane **6× slower** than the
+cloud model it fell back to, on a **1.8 B / 6 K-context** model. Where Nano *was*
+available, `PREFER_ON_DEVICE` made the free tier slower and worse written than
+the fallback: the better your hardware, the worse your letter.
+
+**Two: the wait produced nothing.** Committing a word swapped the receive card
+for a placeholder, showed one line about which lane would serve it, and then
+nothing until the letter landed. Every second of that is attention spent on an
+empty surface — and the product's whole claim is that someone is *answering*.
+
+## Change 1 — route by task, not only by tier
+
+`getHybridModel` now takes an explicit `mode`, and `TaskJobOptions` lets a
+surface state its own lane:
+
+| Surface | Mode | Why |
+|---|---|---|
+| Daily transmission, weekly synthesis | `PREFER_ON_DEVICE` (free) / `PREFER_IN_CLOUD` (Awakened) | the letter is the artefact; the tier is the lane |
+| The word, answered | `ONLY_ON_DEVICE` when `availability()` says available, else `ONLY_IN_CLOUD` (flash-lite) | its entire value is *now*; a silent fallback would be a lie about the feature |
+| Native short path | `expo-ai` first, cloud second | the JS SDK cannot reach ML Kit from React Native |
+
+`PREFER_*` is deliberately **not** used for short work. A preference that falls
+back silently is fine when the artefact matters and wrong when immediacy is the
+promise — so short surfaces ask a real question first
+(`probeOnDevice()` → `available | downloadable | downloading | unavailable |
+absent`, normalising Chrome's older `readily` / `after-download` / `no` too) and
+then commit. A device that said "available" and then failed falls to the cloud,
+and the panel records both requests.
+
+## Change 2 — the voice answers the word while the letter is written
+
+`answerWord()` returns one sentence in the letter's register — second person,
+≤18 words, no advice, no question, no praise — and the arrival renders it under
+the gathering line, with its lane in small caps (`answered on this device` /
+`answered through Firebase`). It is fired in parallel and never awaited: if it
+fails, the letter is unaffected and the beat simply does not appear.
+
+The routing shows itself here: one session now exhibits **two lanes doing two
+different jobs** on one screen — the reply (short, local when possible) and the
+letter (long, tier-selected) — which is the thing `#BuildHybridAI` scores and
+the thing a tier-only split could not demonstrate.
+
+Grades: `lib/inference-telemetry.ts` gained an `acknowledgement` surface so the
+reply appears in the lane panel as its own request, with the lane that actually
+served it.
+
+## Verification
+
+- `npx tsc --noEmit` in `apps/default`: 0 errors.
+- `npx expo export --platform web --clear`: passes (the judged platform).
+- `npm run verify:design` on the touched files: no hits under any rule.
+- `probeOnDevice()` measured against real Chrome 158 on this machine: the API is
+  present **without** an origin-trial meta token (it is GA, so the token the
+  earlier plan treated as mandatory is not needed), and `availability()` returns
+  `unavailable` on an 8 GB M3. The short surface therefore routes to
+  `ONLY_IN_CLOUD` here and says so — the correct behaviour, not a defect to hide.

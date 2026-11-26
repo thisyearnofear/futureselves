@@ -256,6 +256,20 @@ reassuring *and checkable*, say that instead.
   says `Writing on this device` or `Writing through Firebase`, derived from the
   environment (tier + Prompt API presence + Nano availability), never from
   optimism. It is an intent; the pill and the inference panel report the fact.
+- **The word is answered before the letter exists** (ratified in craft pass 17).
+  A wait that produces nothing until it produces the artefact is dead air. The
+  check-in word gets one sentence back — the voice's register, ≤18 words, no
+  advice and no question — while the letter is still being written. It is the
+  cheapest beat in the product and the only one that makes the wait feel like
+  correspondence.
+- **Short work is routed by task, long work by tier** (ratified in pass 17).
+  The letter's lane is the entitlement (`PREFER_ON_DEVICE` free,
+  `PREFER_IN_CLOUD` Awakened). A surface whose whole value is *now* asks
+  explicitly instead: `ONLY_ON_DEVICE` when the device can answer it and
+  `ONLY_IN_CLOUD` when it cannot, chosen from a real `availability()` probe.
+  `PREFER_*` is wrong here — a silent fallback is indistinguishable from a lie
+  when immediacy is the feature. Both lanes are reported in small caps, so one
+  session shows two different lanes doing two different jobs.
 - **Announce real cold starts.** A model download is a wait the user must
   understand: `ColdStartProgress` shows it with progress, on every platform
   (a hidden download is indistinguishable from a hang — `docs/edge-ai-qvac.md`

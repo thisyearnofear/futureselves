@@ -414,6 +414,8 @@ interface TransmissionSectionProps {
   shareStatus: string | null;
   onShare: () => void;
   isSavingResponse: boolean;
+  /** The voice's reply to the check-in word, before the letter exists. */
+  wordAnswer: { line: string; source?: string } | null;
   onSaveResponse: (payload: {
     reaction?: "landed" | "not_quite" | "did_it" | "keep_close";
     replyNote?: string;
@@ -447,6 +449,7 @@ export function TransmissionSection({
   shareStatus,
   onShare,
   isSavingResponse,
+  wordAnswer,
   onSaveResponse,
 }: TransmissionSectionProps) {
   return (
@@ -479,6 +482,7 @@ export function TransmissionSection({
           isSavingResponse={isSavingResponse}
           onSaveResponse={onSaveResponse}
           transmission={transmission}
+          wordAnswer={wordAnswer}
         />
         {showTransmissionArrival ? (
           <Animated.View

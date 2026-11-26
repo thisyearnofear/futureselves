@@ -23,7 +23,12 @@ import { getAIProvider } from "@/lib/ai";
 import { FIREBASE_APPCHECK_SITE_KEY } from "@/lib/firebase-config";
 
 /** Which feature made the call. */
-export type InferenceSurface = "transmission" | "synthesis" | "tts" | "image";
+export type InferenceSurface =
+  | "transmission"
+  | "synthesis"
+  | "acknowledgement"
+  | "tts"
+  | "image";
 
 /** Which side of the split served it — mirrors `InferenceSource`. */
 export type InferenceLane = "on_device" | "in_cloud";

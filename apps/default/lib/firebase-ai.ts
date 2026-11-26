@@ -92,23 +92,63 @@ interface JSONJobOptions {
 }
 
 /**
- * One hybrid GenerativeModel per job. The same `premium` flag selects the
- * lane for every feature — the entitlement IS the inference mode.
+ * A job on the *task* axis: the lane is chosen by what the surface needs,
+ * not by the tier. Only the short surfaces use this — see `answerWord`.
  */
-function getHybridModel(opts: JSONJobOptions): GenerativeModel {
+interface TaskJobOptions extends Omit<JSONJobOptions, "schema" | "premium"> {
+  mode: InferenceMode;
+  premium: boolean;
+  /** Plain text (no structured-output constraint). */
+  text?: boolean;
+  cloudModel?: string;
+}
+
+/** The lane a transmission/synthesis job asks for: the tier decides. */
+function tierMode(premium: boolean): InferenceMode {
+  return premium
+    ? InferenceMode.PREFER_IN_CLOUD
+    : InferenceMode.PREFER_ON_DEVICE;
+}
+
+function tierCloudModel(premium: boolean): string {
+  return premium ? CLOUD_MODEL_PREMIUM : CLOUD_MODEL_FREE;
+}
+
+/**
+ * One hybrid GenerativeModel per job.
+ *
+ * Two axes, one call site: `mode` says *which lane*, `inCloudParams.model`
+ * says *which model serves the cloud side*. The tier picks the mode for the
+ * letter; the surface picks it for short jobs that are better local
+ * (`ONLY_ON_DEVICE`) or better in the cloud (`ONLY_IN_CLOUD`).
+ */
+function getHybridModel(
+  opts: JSONJobOptions | TaskJobOptions,
+): GenerativeModel {
+  const mode =
+    "mode" in opts ? opts.mode : tierMode((opts as JSONJobOptions).premium);
+  const cloudModel =
+    "cloudModel" in opts && opts.cloudModel
+      ? opts.cloudModel
+      : tierCloudModel((opts as JSONJobOptions).premium);
+  const structured = "schema" in opts && Boolean(opts.schema);
+  const wantsCloud = mode !== InferenceMode.ONLY_ON_DEVICE;
+
   return getGenerativeModel(getFirebaseAI(), {
-    mode: opts.premium
-      ? InferenceMode.PREFER_IN_CLOUD
-      : InferenceMode.PREFER_ON_DEVICE,
-    inCloudParams: {
-      model: opts.premium ? CLOUD_MODEL_PREMIUM : CLOUD_MODEL_FREE,
-      systemInstruction: opts.systemPrompt,
-      generationConfig: {
-        maxOutputTokens: opts.maxOutputTokens ?? 700,
-        temperature: opts.temperature ?? 0.8,
-        responseMimeType: "application/json",
-      },
-    },
+    mode,
+    ...(wantsCloud
+      ? {
+          inCloudParams: {
+            model: cloudModel,
+            systemInstruction: opts.systemPrompt,
+            generationConfig: {
+              maxOutputTokens: opts.maxOutputTokens ?? 700,
+              temperature: opts.temperature ?? 0.8,
+              ...(structured ? { responseMimeType: "application/json" } : {}),
+            },
+          },
+        }
+      : {}),
     onDeviceParams: {
       createOptions: {
         initialPrompts: [
@@ -118,22 +158,29 @@ function getHybridModel(opts: JSONJobOptions): GenerativeModel {
           },
         ],
       },
-      promptOptions: { responseConstraint: opts.schema },
+      ...(structured
+        ? {
+            promptOptions: {
+              responseConstraint: (opts as JSONJobOptions).schema,
+            },
+          }
+        : {}),
     },
   });
 }
 
 async function generateJSON(
-  opts: JSONJobOptions,
+  opts: JSONJobOptions | TaskJobOptions,
   prompt: string,
 ): Promise<{ text: string; source?: InferenceSource }> {
   const startedAt = Date.now();
-  // The requested lane, for the record: PREFER_* means "this one first, the
-  // other as fallback", which is the whole point of the hybrid SDK.
-  const requested = opts.premium
-    ? InferenceMode.PREFER_IN_CLOUD
-    : InferenceMode.PREFER_ON_DEVICE;
-  const model = opts.premium ? CLOUD_MODEL_PREMIUM : CLOUD_MODEL_FREE;
+  // The lane we asked for, for the record. `PREFER_*` means "this one first,
+  // the other as fallback"; `ONLY_*` means the other lane is not an option.
+  const requested = "mode" in opts ? opts.mode : tierMode(opts.premium);
+  const cloudModel =
+    "cloudModel" in opts && opts.cloudModel
+      ? opts.cloudModel
+      : tierCloudModel(opts.premium);
 
   try {
     const result = await getHybridModel(opts).generateContent(prompt);
@@ -144,7 +191,8 @@ async function generateJSON(
       tier: opts.premium ? "awakened" : "free",
       requested,
       lane: source,
-      model,
+      // Name the cloud model only when a cloud-hosted model was involved.
+      model: source === ON_DEVICE ? undefined : cloudModel,
       latencyMs: Date.now() - startedAt,
       ok: true,
     });
@@ -156,7 +204,7 @@ async function generateJSON(
       surface: opts.surface,
       tier: opts.premium ? "awakened" : "free",
       requested,
-      model,
+      model: requested === InferenceMode.ONLY_ON_DEVICE ? undefined : cloudModel,
       latencyMs: Date.now() - startedAt,
       ok: false,
       detail: error instanceof Error ? error.message : String(error),
@@ -175,6 +223,173 @@ function extractJSON(value: string): unknown {
   } catch {
     const match = text.match(/\{[\s\S]*\}/);
     return match ? JSON.parse(match[0]) : null;
+  }
+}
+
+// ─── Short surfaces: the lane is chosen by the task ──────────────────────────
+
+/**
+ * Whether this device can run the on-device model *right now*.
+ *
+ * The SDK's `PREFER_ON_DEVICE` hides this question by falling back silently,
+ * which is right for the letter but wrong for a surface that must answer
+ * immediately: a `downloadable` model would block the reply for minutes.
+ * So short jobs ask first, then commit to a lane.
+ */
+export type OnDeviceStatus =
+  | "available"
+  | "downloadable"
+  | "downloading"
+  | "unavailable"
+  | "absent";
+
+export async function probeOnDevice(): Promise<OnDeviceStatus> {
+  if (Platform.OS !== "web") {
+    try {
+      const expoAI = await import("expo-ai");
+      const status = await expoAI.getAvailabilityAsync();
+      return status.status === "available" ? "available" : "unavailable";
+    } catch {
+      return "absent";
+    }
+  }
+
+  const candidate = (
+    globalThis as {
+      LanguageModel?: { availability?: () => Promise<string> | string };
+    }
+  ).LanguageModel;
+  if (!candidate || typeof candidate.availability !== "function") return "absent";
+
+  try {
+    const status = await candidate.availability();
+    // Current Chrome returns available/downloadable/downloading/unavailable;
+    // earlier builds said readily/after-download/no.
+    if (status === "readily") return "available";
+    if (status === "after-download") return "downloadable";
+    if (status === "no") return "unavailable";
+    if (
+      status === "available" ||
+      status === "downloadable" ||
+      status === "downloading" ||
+      status === "unavailable"
+    ) {
+      return status;
+    }
+    return "unavailable";
+  } catch {
+    return "unavailable";
+  }
+}
+
+export interface WordAnswer {
+  line: string;
+  /** Which lane wrote it. Undefined only when nothing served it. */
+  source?: InferenceSource;
+}
+
+/**
+ * The voice's register for the one-line reply. It must sound like the letter
+ * that follows, not like an assistant: no advice, no question, no praise.
+ */
+const WORD_ANSWER_SYSTEM_PROMPT = `You are the voice that will write tonight's letter to this reader — a version of them from further down the line, who already made the choice they are circling tonight.
+They have just set down one word for today. Answer that word the way someone answers a note left on a table: one sentence, in the second person, plain and warm.
+Rules: no advice, no question, no praise, no exclamation, no quotation marks, no emoji. Say something true about the word and leave the door open. Maximum 18 words. Reply with the sentence only.`;
+
+/** Strip wrapping quotes, keep one sentence, cap at the epigraph's width. */
+function cleanLine(raw: string): string | null {
+  let line = raw.replace(/\s+/g, " ").trim();
+  line = line.replace(/^["'“”‘’`\-\u2013\u2014\s]+/, "");
+  line = line.replace(/["'“”‘’`\s]+$/, "");
+  const terminator = line.search(/[.!?](?=\s|$)/);
+  if (terminator > 0) line = line.slice(0, terminator + 1);
+  if (line.length > 160) {
+    const cut = line.slice(0, 160);
+    const boundary = cut.lastIndexOf(" ");
+    line = `${cut.slice(0, boundary > 0 ? boundary : 160)}\u2026`;
+  }
+  // A terse answer ("Tired.") is in register; a fragment is not. Judge by
+  // letters, not characters, so punctuation never decides whether a beat shows.
+  const letters = line.replace(/[^A-Za-z]/g, "").length;
+  return letters >= 3 ? line : null;
+}
+
+/**
+ * Answer the check-in word, before the letter exists.
+ *
+ * Task-routed on purpose: this is the one call whose whole value is *now* —
+ * a reply that arrives instantly, on the machine, with the network off. So it
+ * asks for the device explicitly (`ONLY_ON_DEVICE`) when the device can serve
+ * it, and asks for the cloud explicitly (`ONLY_IN_CLOUD`) when it cannot.
+ * Either way the lane is reported, never inferred — and a device that fails
+ * mid-flight falls to the cloud and says so.
+ */
+export async function answerWord(input: {
+  word: string;
+  note?: string;
+  premium?: boolean;
+}): Promise<WordAnswer | null> {
+  const word = input.word.trim();
+  if (!word) return null;
+
+  const prompt = input.note?.trim()
+    ? `The word: "${word}"\nOne detail they added: "${input.note.trim()}"`
+    : `The word: "${word}"`;
+
+  const premium = input.premium ?? false;
+  const job: TaskJobOptions = {
+    premium,
+    surface: "acknowledgement",
+    systemPrompt: WORD_ANSWER_SYSTEM_PROMPT,
+    mode: InferenceMode.ONLY_IN_CLOUD,
+    cloudModel: CLOUD_MODEL_FREE,
+    text: true,
+    maxOutputTokens: 120,
+    temperature: 0.9,
+  };
+
+  const status = await probeOnDevice();
+  const onDeviceReady = status === "available";
+
+  // Native: `expo-ai` is the whole on-device path (the JS SDK can't reach
+  // ML Kit / Apple Foundation Models from React Native).
+  if (onDeviceReady && Platform.OS !== "web") {
+    const text = await generateOnDeviceText(prompt, WORD_ANSWER_SYSTEM_PROMPT);
+    const line = text ? cleanLine(text) : null;
+    if (line) {
+      recordInference({
+        surface: "acknowledgement",
+        tier: premium ? "awakened" : "free",
+        requested: InferenceMode.ONLY_ON_DEVICE,
+        lane: "on_device",
+        latencyMs: 0,
+        ok: true,
+      });
+      return { line, source: ON_DEVICE };
+    }
+  }
+
+  if (onDeviceReady && Platform.OS === "web") {
+    try {
+      const { text, source } = await generateJSON(
+        { ...job, mode: InferenceMode.ONLY_ON_DEVICE },
+        prompt,
+      );
+      const line = cleanLine(text);
+      if (line) return { line, source };
+    } catch {
+      // The device said it was ready and then wasn't — a real fallback, and
+      // the cloud attempt below is recorded as its own request.
+    }
+  }
+
+  try {
+    const { text, source } = await generateJSON(job, prompt);
+    const line = cleanLine(text);
+    return line ? { line, source } : null;
+  } catch (error) {
+    console.warn("[FirebaseAI] word answer failed:", error);
+    return null;
   }
 }
 

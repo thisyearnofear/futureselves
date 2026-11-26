@@ -56,6 +56,7 @@ import { YouSheet } from "@/components/you-sheet";
 import { isFirebaseMode, isLocalMode } from "@/lib/ai";
 import { generateLocalTransmission } from "@/lib/local-llm";
 import {
+  answerWord,
   generateFirebaseTransmission,
 } from "@/lib/firebase-ai";
 import { generateAvatarImageBytes } from "@/lib/firebase-image";
@@ -215,6 +216,12 @@ export function FutureselfHome({
   const milestoneShownRef = useRef(false);
   const unlockedRef = useRef<Set<string>>(new Set());
   const [showTransmissionArrival, setShowTransmissionArrival] = useState(false);
+  // The voice's reply to tonight's word, written while the letter is still
+  // being generated (see `answerWord` — a task-routed, short-surface lane).
+  const [wordAnswer, setWordAnswer] = useState<{
+    line: string;
+    source?: string;
+  } | null>(null);
   const [showSettings, setShowSettings] = useState(false);
   const [showYouSheet, setShowYouSheet] = useState(false);
   const [isSavingSettings, setIsSavingSettings] = useState(false);
@@ -675,6 +682,8 @@ export function FutureselfHome({
     const trimmedWord = options.word?.trim() ?? "";
     setError(null);
     setChoiceOutcome(null);
+    // A new letter means a new answer to wait for; never show last night's.
+    setWordAnswer(null);
     setCelebrateNextTransmission(true);
     setIsReceiving(true);
     // Track the local stub so we can clean it up if the on-device LLM
@@ -687,6 +696,26 @@ export function FutureselfHome({
           word: trimmedWord,
           note: options.note?.trim() || undefined,
         });
+      }
+      // Answer the day's word now, in parallel with the letter, so the wait has
+      // something true and immediate in it. The word may be the one just typed
+      // or the one onboarding seeded — the hero already tells the reader the
+      // line is answering it, so the line has to answer it. Deliberately not
+      // awaited: this must never delay or fail the letter.
+      const wordForAnswer =
+        trimmedWord || (state.todayCheckIn?.word ?? "").trim();
+      if (wordForAnswer && isFirebaseMode()) {
+        void answerWord({
+          word: wordForAnswer,
+          note: options.note?.trim() || undefined,
+          premium: isAwakened,
+        })
+          .then((answer) => {
+            if (answer) setWordAnswer(answer);
+          })
+          .catch(() => {
+            // Silence is correct here — the letter is the thing being made.
+          });
       }
       if ((isLocalMode() || isFirebaseMode()) && state.persona) {
         // Client-side path: generate text on-device (QVAC) or through
@@ -1026,6 +1055,7 @@ export function FutureselfHome({
             shareStatus={shareStatus}
             showTransmissionArrival={showTransmissionArrival}
             transmission={state.todayTransmission}
+            wordAnswer={wordAnswer}
             yesterdayAccountability={state.yesterdayAccountability}
             transmissionArrivalCoreStyle={transmissionArrivalCore}
             transmissionArrivalGlowStyle={transmissionArrivalGlow}

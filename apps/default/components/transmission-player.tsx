@@ -196,6 +196,12 @@ const DEFAULT_GATHERING = "Your future self is composing\u2026";
 interface TransmissionPlayerProps {
   transmission: TransmissionState;
   isSavingResponse: boolean;
+  /**
+   * The voice's reply to tonight's word, generated while the letter is still
+   * being written. It arrives through the short-surface lane, which is a
+   * different lane from the letter's — that contrast is the product.
+   */
+  wordAnswer?: { line: string; source?: string } | null;
   onSaveResponse: (payload: {
     reaction?: "landed" | "not_quite" | "did_it" | "keep_close";
     replyNote?: string;
@@ -205,6 +211,7 @@ interface TransmissionPlayerProps {
 export function TransmissionPlayer({
   transmission,
   isSavingResponse,
+  wordAnswer,
   onSaveResponse,
 }: TransmissionPlayerProps) {
   const [isReplyOpen, setIsReplyOpen] = useState(Boolean(transmission.response?.replyNote));
@@ -354,6 +361,7 @@ export function TransmissionPlayer({
           premium={isAwakened}
           epigraphQuote={transmission.continuity?.epigraphQuote}
           epigraphLabel={transmission.continuity?.epigraphLabel}
+          wordAnswer={wordAnswer}
           onRevealComplete={() => setShowFullText(true)}
         />
       ) : (
@@ -593,6 +601,8 @@ interface ArrivalSequenceProps {
   /** The user's last words, quoted above the letter they are answering. */
   epigraphQuote?: string;
   epigraphLabel?: string;
+  /** The voice's reply to tonight's word, arriving while the letter is written. */
+  wordAnswer?: { line: string; source?: string } | null;
   onRevealComplete?: () => void;
 }
 
@@ -635,6 +645,7 @@ function ArrivalSequence({
   premium,
   epigraphQuote,
   epigraphLabel,
+  wordAnswer,
   onRevealComplete,
 }: ArrivalSequenceProps) {
   const [phase, setPhase] = useState<ArrivalPhase>("liminal");
@@ -951,6 +962,29 @@ function ArrivalSequence({
             </Text>
           </View>
         </View>
+      ) : null}
+
+      {/* The word comes back before the letter does. This is the one call the
+          voice makes while you wait, and it is routed by task rather than by
+          tier: the device answers when the device can answer it
+          (ONLY_ON_DEVICE), the cloud when it cannot — and it says which.
+          Gated on the ceremony rather than on the request: on a fast lane the
+          letter can land in under a second, and an answer that only existed
+          while `generating` was true would never be seen. */}
+      {phase !== "reveal" && phase !== "complete" && wordAnswer ? (
+        <AnimatedReanimated.View
+          entering={FadeIn.duration(420)}
+          style={styles.wordAnswerWrap}
+        >
+          <Text style={styles.wordAnswerLine}>{wordAnswer.line}</Text>
+          {wordAnswer.source ? (
+            <Text style={styles.wordAnswerMeta}>
+              {wordAnswer.source === "on_device"
+                ? "answered on this device"
+                : "answered through Firebase"}
+            </Text>
+          ) : null}
+        </AnimatedReanimated.View>
       ) : null}
 
       {/* During the wait, say where the words are coming from. A spinner is a
@@ -1833,6 +1867,30 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: "600",
     letterSpacing: 0.2,
+  },
+  // The word, answered — the voice's first line, before the letter exists.
+  wordAnswerWrap: {
+    width: "100%",
+    maxWidth: 480,
+    alignSelf: "center",
+    alignItems: "center",
+    gap: 10,
+    marginTop: 18,
+    paddingHorizontal: 8,
+  },
+  wordAnswerLine: {
+    fontFamily: TYPE.serifItalic,
+    fontSize: 19,
+    lineHeight: 28,
+    color: "#E4DBC8",
+    letterSpacing: 0.1,
+    textAlign: "center",
+  },
+  wordAnswerMeta: {
+    fontSize: 10.5,
+    letterSpacing: 1.6,
+    textTransform: "uppercase",
+    color: "#8C93AE",
   },
   arrivalHint: {
     color: "#5A6180",
