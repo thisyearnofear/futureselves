@@ -45,6 +45,7 @@ import {
 } from "@/components/letter";
 import { WaveformScrubber } from "@/components/waveform";
 import { COLORS, TYPE } from "@/lib/design-tokens";
+import { revealDelayMs } from "@/lib/reveal-timing";
 import { isFirebaseMode, isLocalMode } from "@/lib/ai";
 import {
   openInferencePanel,
@@ -669,8 +670,19 @@ function ArrivalSequence({
   const reduceMotion = useReduceMotion();
   const { px: pointerX, py: pointerY } = usePointerParallax();
   const vignetteParallax = useParallaxStyle(pointerX, pointerY, 0.5, 14);
-  const revealGroups = useMemo(() => chunkWords(text), [text]);
   const shape = useMemo(() => getLetterShape(text), [text]);
+  const revealGroups = useMemo(() => chunkWords(text), [text]);
+  /**
+   * The char-level effects in TextCharacterAnimations treat the character as the
+   * unit of time. That is affordable — and legible — only for a short artefact,
+   * so the whisper shape (a note, the word reply, ≤160 characters) is written
+   * character by character and a letter keeps its sight-breath groups.
+   */
+  const isCharReveal = shape === "whisper" && text.length <= 160;
+  const revealUnits = useMemo(
+    () => (isCharReveal ? Array.from(text) : revealGroups),
+    [isCharReveal, revealGroups, text],
+  );
 
   // Breathing orb animation
   const orbPulse = useSharedValue(1);
@@ -820,9 +832,26 @@ function ArrivalSequence({
   // on web while the cascade still reads word by word.
   const revealStaggerMs = reduceMotion ? 0 : 40;
   const revealDurationMs = reduceMotion ? 0 : 260;
+  /**
+   * The stagger is a field, not a number. A letter keeps index order inside its
+   * 800ms cap; the short artefact sweeps, so it reads as one stroke down the
+   * block rather than a metronome. Same budget, different intention.
+   */
+  const revealDelay = useCallback(
+    (index: number) =>
+      isCharReveal
+        ? revealDelayMs(index, revealUnits.length, {
+            budgetMs: 540,
+            field: "sweep",
+            disabled: reduceMotion,
+          })
+        : Math.min(index * revealStaggerMs, 800),
+    [isCharReveal, reduceMotion, revealStaggerMs, revealUnits.length],
+  );
   const revealSettleMs = reduceMotion
     ? 0
-    : Math.min(revealGroups.length * revealStaggerMs, 800) + revealDurationMs;
+    : (isCharReveal ? 540 : Math.min(revealGroups.length * revealStaggerMs, 800)) +
+      revealDurationMs;
 
   useEffect(() => {
     if (phase === "reveal") setRevealDone(false);
@@ -949,14 +978,14 @@ function ArrivalSequence({
             <Text style={letterBodyStyle(shape)}>
               {revealDone
                 ? text
-                : revealGroups.map((group, index) => (
+                : revealUnits.map((unit, index) => (
                     <AnimatedReanimated.Text
-                      key={`${index}-${group.length}`}
+                      key={`${index}-${unit.length}`}
                       entering={FadeIn.duration(revealDurationMs).delay(
-                        Math.min(index * revealStaggerMs, 800),
+                        revealDelay(index),
                       )}
                     >
-                      {group}
+                      {unit}
                     </AnimatedReanimated.Text>
                   ))}
             </Text>
