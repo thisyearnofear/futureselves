@@ -17,3 +17,5 @@ Primer is the product thesis (hero primerRow): what / why / how in one breath.
 
 Recording note: ~210 words at a calm 135–140 wpm = ~90–95s. Leave a half-beat after lines 2, 5, and 7 for the footage to land.
 Captions in index.html are verbatim from this script — re-record vo.wav before rendering; do not ship old vo.wav under these captions.
+
+Recorded 2026-11-26: Kokoro `af_heart` @0.7 → `assets/vo.wav` (89.8s), transcribed to `assets/transcript.json` + `transcript.json` (198 words); caption timings in `index.html` set from those word timestamps.
