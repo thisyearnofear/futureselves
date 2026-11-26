@@ -30,7 +30,12 @@ import type {
   VoicePreset,
 } from "@/lib/futureself";
 import type { ReminderPreferences } from "@/lib/reminder-preferences";
-import { buildSignalLink, formatCastMember, inferVoicePresetFromSelectedVoice } from "@/lib/futureself";
+import {
+  buildSignalLink,
+  formatCastMember,
+  getLocalDateKey,
+  inferVoicePresetFromSelectedVoice,
+} from "@/lib/futureself";
 import {
   ChoiceSection,
   DayClose,
@@ -846,9 +851,22 @@ export function FutureselfHome({
   }
 
   const yesterdayTransmission = state.recentTransmissions[0];
+  // A yesterday written today is not yesterday.
+  //
+  // Observed on a brand-new account: the home screen opened on "YESTERDAY — did
+  // you follow through?" about a letter the reader had never seen, and the
+  // chamber only appeared once that prompt was dismissed. Whatever files a
+  // first letter under a different dateKey than the one this screen asks for,
+  // the account cannot have a yesterday on its first day — so the prompt is
+  // gated on the transmission having actually been written on an earlier local
+  // day, not merely carrying an earlier key.
+  const yesterdayWrittenEarlier = yesterdayTransmission
+    ? getLocalDateKey(new Date(yesterdayTransmission.createdAt)) !== dateKey
+    : false;
   const showYesterdayMoment =
     !state.todayTransmission &&
     !yesterdayMomentDismissed &&
+    yesterdayWrittenEarlier &&
     state.yesterdayAccountability?.actionPrompt &&
     yesterdayTransmission?.id &&
     !yesterdayTransmission.response?.reaction;
