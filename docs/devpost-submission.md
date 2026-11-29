@@ -1,13 +1,15 @@
 # Devpost submission — #BuildHybridAI 2026 (paste-ready draft)
 
-> **Status:** LIVE DRAFT on Devpost — submission `1320140-future-selves`,
+> **Status:** **SUBMITTED** on Devpost — submission `1320140-future-selves`,
 > https://devpost.com/submit-to/31808-buildhybridai-2026/manage/submissions/1320140-future-selves/finalization
-> All fields filled (2026-11-25): overview, details (story restructured into
-> Devpost's Inspiration/What-it-does/How-built/Challenges/Accomplishments/Learned/
-> What's-next sections — see the live draft, it differs from the prose below),
-> additional info (UK, existing-app disclosure, tech-requirement, testing
-> instructions, MIT license URL). **Remaining before submit: the demo video URL
-> (required, none exists yet) and final user confirmation.**
+> (editable until the deadline). Updated 2026-11-29: demo video URL pasted
+> (**https://youtu.be/HkE3m4BL8AA** — currently *unlisted* per Devpost's
+> "public or unlisted" form rule; flip to public before the deadline if no
+> better cut replaces it), description refreshed with the Judge Quickstart,
+> correct degrade-chain models, Inference Receipt and `ONLY_ON_DEVICE`
+> confession boundary; testing instructions now lead with `?demo=day30`;
+> existing-app disclosure extended with the Nov 29 truthfulness pass. The
+> story below differs from the live draft — the live draft is authoritative.
 >
 > **Deadline:** Nov 30, 2026, 22:00 UTC. Target submit date: **Nov 27** (see
 > the plan in `docs/firebase-hybrid-ai.md`).
@@ -20,7 +22,7 @@
 | Tagline | `The subscription tier IS the inference mode.` |
 | Platform category | **Web** (Chrome) |
 | Hosted project URL | https://futureselves.vercel.app |
-| Demo video | ‹https://youtube.com/…› (public, ≤3 min, English) |
+| Demo video | https://youtu.be/HkE3m4BL8AA (unlisted for now, ≤3 min, English — flip to public before deadline if kept) |
 | Repository | https://github.com/thisyearnofear/futureselves (MIT) |
 | Existing app? | **Yes** — pre-existing code, significantly extended Nov 11–30. Disclosure below. |
 
