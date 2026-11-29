@@ -11,6 +11,7 @@ export default defineConfig({
             "@/lib/sound-cues": resolve(__dirname, "../../apps/default/lib/sound-cues"),
             "@/lib/reveal-timing": resolve(__dirname, "../../apps/default/lib/reveal-timing"),
             "@/lib/letter-mends": resolve(__dirname, "../../apps/default/lib/letter-mends"),
+            "@/lib/tts-wav": resolve(__dirname, "../../apps/default/lib/tts-wav"),
         },
     },
     test: {

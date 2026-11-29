@@ -18,8 +18,10 @@ import { useDailyReminder } from "@/lib/use-daily-reminder";
 import { ScreenGrain } from "@/components/ui/night-grain";
 import { AtmosphereBackground } from "@/components/ui/atmosphere-background";
 import { NightDither } from "@/components/ui/night-dither";
+import { useDemoGameState, useDemoTimelineActive } from "@/lib/demo-timeline";
 
 export default function Index() {
+    const demoActive = useDemoTimelineActive();
     return (
         <LinearGradient colors={["#080A17", "#11162B", "#21172D"]} style={styles.background}>
         {/* The night has light in it. This was described in docs/design.md §
@@ -30,17 +32,41 @@ export default function Index() {
         <ScreenGrain />
             <StatusBar style="light" />
             <SafeAreaView style={styles.safeArea}>
-                <AuthLoading>
-                    <LoadingState label="Opening your timeline..." />
-                </AuthLoading>
-                <Unauthenticated>
-                    <AuthScreen />
-                </Unauthenticated>
-                <Authenticated>
-                    <GameShell />
-                </Authenticated>
+                {/* Judge mode (?demo=day30 or "Step into Day 30") renders the
+                    seeded Day-30 timeline straight into the real screens —
+                    no signup, no onboarding, live AI Logic inference. */}
+                {demoActive ? (
+                    <DemoGameShell />
+                ) : (
+                    <>
+                        <AuthLoading>
+                            <LoadingState label="Opening your timeline..." />
+                        </AuthLoading>
+                        <Unauthenticated>
+                            <AuthScreen />
+                        </Unauthenticated>
+                        <Authenticated>
+                            <GameShell />
+                        </Authenticated>
+                    </>
+                )}
             </SafeAreaView>
         </LinearGradient>
+    );
+}
+
+function DemoGameShell() {
+    const [dateKey] = useState(() => getLocalDateKey());
+    const demoState = useDemoGameState();
+    const reminderPreferences = useReminderPreferences();
+    return (
+        <FutureselfHome
+            demoMode
+            state={demoState}
+            dateKey={dateKey}
+            reminderPreferences={reminderPreferences.preferences}
+            saveReminderPreferences={reminderPreferences.savePreferences}
+        />
     );
 }
 
@@ -112,6 +138,7 @@ function LoadingState({ label }: LoadingStateProps) {
 const styles = StyleSheet.create({
     background: {
         flex: 1,
+        overflow: "hidden",
     },
     safeArea: {
         flex: 1,

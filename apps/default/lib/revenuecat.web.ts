@@ -10,6 +10,7 @@
  */
 
 import { useState } from "react";
+import { useTierOverride } from "@/lib/tier-override";
 
 export const AWAKENED_ENTITLEMENT_ID = "awakened";
 
@@ -34,12 +35,18 @@ export interface UseCustomerInfoResult {
 
 export function useCustomerInfo(): UseCustomerInfoResult {
   const [isLoading] = useState(false);
+  // The web build has no purchase surface, so the session's declared tier —
+  // `lib/tier-override.ts`, set from the inference panel or the judge bar —
+  // is the only way the entitlement gate can move. It flips the same
+  // `useIsAwakened()` the native app reads, which is what makes the demo
+  // honest: the lane switch below is the production gate, not a mock.
+  const isAwakened = useTierOverride() === "awakened";
   const refresh = async () => {};
-  return { customerInfo: null, isAwakened: false, isLoading, refresh };
+  return { customerInfo: null, isAwakened, isLoading, refresh };
 }
 
 export function useIsAwakened(): boolean {
-  return false;
+  return useCustomerInfo().isAwakened;
 }
 
 export interface PurchaseResult {

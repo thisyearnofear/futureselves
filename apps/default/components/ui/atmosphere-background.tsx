@@ -211,7 +211,7 @@ export function AtmosphereBackground({
   );
 
   return (
-    <View pointerEvents="none" style={[StyleSheet.absoluteFill, style]}>
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { overflow: "hidden" }, style]}>
       <Animated.View
         style={[
           field,

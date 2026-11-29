@@ -21,6 +21,7 @@ import Animated, {
   withSequence,
   withTiming,
 } from "react-native-reanimated";
+import { COLORS, HAIRLINE } from "@/lib/design-tokens";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
@@ -324,7 +325,12 @@ export default function LandingPage() {
 }
 
 const s = StyleSheet.create({
-  bg: { flex: 1, backgroundColor: "#080A17" },
+  bg: {
+    flex: 1,
+    backgroundColor: "#080A17",
+    overflow: "hidden",
+    width: "100%",
+  },
   bgWeb: {
     backgroundImage: "linear-gradient(180deg, #080A17 0%, #11162B 50%, #21172D 100%)",
   },
@@ -344,7 +350,7 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(247,211,139,0.22)",
     padding: 28,
-    boxShadow: "0 24px 70px rgba(0,0,0,0.38)",
+    boxShadow: "0 24px 70px " + COLORS.scrim,
     alignItems: "center",
   },
   orbContainer: {
@@ -373,7 +379,7 @@ const s = StyleSheet.create({
   eyebrow: {
     color: "#F7D38B",
     fontSize: 11,
-    fontWeight: "900",
+    fontWeight: "700",
     letterSpacing: 3,
     textTransform: "uppercase",
     textAlign: "center",
@@ -382,7 +388,7 @@ const s = StyleSheet.create({
   tagline: {
     color: "#F7F0DF",
     fontSize: 34,
-    fontWeight: "900",
+    fontWeight: "700",
     letterSpacing: -1.2,
     lineHeight: 40,
     textAlign: "center",
@@ -410,7 +416,7 @@ const s = StyleSheet.create({
   ctaText: {
     color: "#101320",
     fontSize: 17,
-    fontWeight: "900",
+    fontWeight: "700",
   },
   ctaSub: {
     color: "#767B96",
@@ -433,7 +439,7 @@ const s = StyleSheet.create({
   sectionTitle: {
     color: "#F8F0DE",
     fontSize: 20,
-    fontWeight: "900",
+    fontWeight: "700",
     letterSpacing: -0.3,
   },
 
@@ -451,9 +457,9 @@ const s = StyleSheet.create({
     padding: 18,
     borderRadius: 24,
     borderCurve: "continuous",
-    backgroundColor: "rgba(255,255,255,0.04)",
+    backgroundColor: COLORS.mistSoft,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.06)",
+    borderColor: HAIRLINE,
   },
   stepCircle: {
     width: 36,
@@ -468,12 +474,12 @@ const s = StyleSheet.create({
   stepNumber: {
     color: "#F7D38B",
     fontSize: 16,
-    fontWeight: "900",
+    fontWeight: "700",
   },
   stepLabel: {
     color: "#F8F0DE",
     fontSize: 14,
-    fontWeight: "900",
+    fontWeight: "700",
     textAlign: "center",
   },
   stepSub: {
@@ -520,7 +526,7 @@ const s = StyleSheet.create({
   featureTitle: {
     color: "#F8F0DE",
     fontSize: 16,
-    fontWeight: "900",
+    fontWeight: "700",
     letterSpacing: -0.2,
   },
   featureBody: {
@@ -541,9 +547,9 @@ const s = StyleSheet.create({
     padding: 20,
     borderRadius: 24,
     borderCurve: "continuous",
-    backgroundColor: "rgba(255,255,255,0.04)",
+    backgroundColor: COLORS.mistSoft,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.06)",
+    borderColor: HAIRLINE,
   },
   testimonialQuote: {
     color: "#E8E1D3",
@@ -555,7 +561,7 @@ const s = StyleSheet.create({
   testimonialAuthor: {
     color: "#8F96B4",
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
   },
 
   // Final CTA
@@ -570,12 +576,12 @@ const s = StyleSheet.create({
     backgroundColor: "rgba(14,17,34,0.82)",
     borderWidth: 1,
     borderColor: "rgba(247,211,139,0.22)",
-    boxShadow: "0 24px 70px rgba(0,0,0,0.38)",
+    boxShadow: "0 24px 70px " + COLORS.scrim,
   },
   finalCtaTitle: {
     color: "#F8F0DE",
     fontSize: 26,
-    fontWeight: "900",
+    fontWeight: "700",
     letterSpacing: -0.8,
     lineHeight: 32,
     textAlign: "center",
@@ -601,7 +607,7 @@ const s = StyleSheet.create({
   footerBrandText: {
     color: "#F7D38B",
     fontSize: 11,
-    fontWeight: "900",
+    fontWeight: "700",
     letterSpacing: 2,
     textTransform: "uppercase",
   },

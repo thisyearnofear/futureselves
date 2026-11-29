@@ -18,6 +18,7 @@ import { COLORS } from "@/lib/design-tokens";
 import type { CastMember, ConstellationStar } from "@/lib/futureself";
 import Animated, { FadeIn, FadeInUp, ZoomIn } from "react-native-reanimated";
 import { ScreenGrain } from "@/components/ui/night-grain";
+import { useDemoGameState, useDemoTimelineActive } from "@/lib/demo-timeline";
 
 const AURA_DESCRIPTIONS: Record<CastMember, string> = {
   future_self: "The you who made it through — writes about your actual day, by name.",
@@ -42,7 +43,13 @@ const AURA_DESCRIPTIONS: Record<CastMember, string> = {
 
 export default function ConstellationPage() {
   const dateKey = getLocalDateKey();
-  const state = useQuery(api.game.getState, { dateKey }) as GameState | undefined | null;
+  const demoActive = useDemoTimelineActive();
+  const demoState = useDemoGameState();
+  const queriedState = useQuery(
+    api.game.getState,
+    demoActive ? "skip" : { dateKey },
+  ) as GameState | undefined | null;
+  const state = demoActive ? demoState : queriedState;
 
   if (!state) {
     return (

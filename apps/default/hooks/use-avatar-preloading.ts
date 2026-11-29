@@ -1,15 +1,20 @@
 import { useEffect } from "react";
-import { useQuery } from "convex/react";
+import { useConvexAuth, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Image } from "expo-image";
 import type { CastMember } from "@/lib/futureself";
+import { useDemoTimelineActive } from "@/lib/demo-timeline";
 
 /**
  * Hook to preload avatars for all unlocked cast members.
  * This ensures avatars are cached and ready to display when needed.
  */
 export function useAvatarPreloading() {
-  const avatars = useQuery(api.face.getAvatarsForUser);
+  // Judge mode (or any signed-out render) must not fire authenticated queries.
+  const { isAuthenticated } = useConvexAuth();
+  const demoActive = useDemoTimelineActive();
+  const skipAuth = demoActive || !isAuthenticated;
+  const avatars = useQuery(api.face.getAvatarsForUser, skipAuth ? "skip" : {});
 
   useEffect(() => {
     if (!avatars || avatars.length === 0) return;
@@ -38,7 +43,14 @@ export function useAvatarPreloading() {
  * Useful when you know you'll need a specific avatar soon (e.g., in a transmission).
  */
 export function useCastMemberAvatarPreload(castMember: CastMember) {
-  const avatar = useQuery(api.face.getAvatar, { castMember });
+  // Judge mode (or any signed-out render) must not fire authenticated queries.
+  const { isAuthenticated } = useConvexAuth();
+  const demoActive = useDemoTimelineActive();
+  const skipAuth = demoActive || !isAuthenticated;
+  const avatar = useQuery(
+    api.face.getAvatar,
+    skipAuth ? "skip" : { castMember },
+  );
 
   useEffect(() => {
     if (avatar?.url) {

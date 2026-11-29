@@ -33,7 +33,6 @@ import {
 import {
   buildLocalPrompt,
   getSystemPrompt,
-  localFallbackTransmission,
   parseLocalTransmission,
   type LocalTransmissionResult,
   type TransmissionLLMOptions,
@@ -50,13 +49,24 @@ const CLOUD_MODEL_FREE =
   process.env.EXPO_PUBLIC_FIREBASE_CLOUD_MODEL_FREE ?? "gemini-3.5-flash-lite";
 
 /**
- * Cloud model for the Awakened tier — the quality path. `gemini-3.8-flash`
- * is the current frontier-class fast model (Gemini 2.5 Pro auto-reroutes
- * here on 2026-12-01). Overridable via env so model names can move
- * without a release.
+ * Cloud model for the Awakened tier — the quality path. `gemini-3-flash-preview`
+ * is the reliable Gemini 3 frontier model (verified 200s; the flagship
+ * `gemini-3.8-flash` answers a ~8s HTTP 500 under load, so it sits one step
+ * down in the degrade chain rather than at the front). Overridable via env
+ * so model names can move without a release.
  */
 const CLOUD_MODEL_PREMIUM =
-  process.env.EXPO_PUBLIC_FIREBASE_CLOUD_MODEL_PREMIUM ?? "gemini-3.8-flash";
+  process.env.EXPO_PUBLIC_FIREBASE_CLOUD_MODEL_PREMIUM ??
+  "gemini-3-flash-preview";
+
+/**
+ * First degrade for the Awakened lane. `gemini-3.8-flash` is still a quality
+ * step above the free lane's lite model when it is not answering transient
+ * HTTP 500s — the paid request degrades, it does not silently become free.
+ */
+const CLOUD_MODEL_PREMIUM_FALLBACK =
+  process.env.EXPO_PUBLIC_FIREBASE_CLOUD_MODEL_PREMIUM_FALLBACK ??
+  "gemini-3.8-flash";
 
 const TRANSMISSION_JSON_SCHEMA = {
   type: "object",
@@ -87,6 +97,8 @@ interface JSONJobOptions {
   systemPrompt: string;
   /** JSON schema for structured output (cloud responseSchema + on-device responseConstraint). */
   schema: Record<string, unknown>;
+  /** Override the tier's cloud model — used by the premium degrade chain. */
+  cloudModel?: string;
   maxOutputTokens?: number;
   temperature?: number;
 }
@@ -142,7 +154,7 @@ function getHybridModel(
             model: cloudModel,
             systemInstruction: opts.systemPrompt,
             generationConfig: {
-              maxOutputTokens: opts.maxOutputTokens ?? 700,
+              maxOutputTokens: opts.maxOutputTokens ?? 2048,
               temperature: opts.temperature ?? 0.8,
               ...(structured ? { responseMimeType: "application/json" } : {}),
             },
@@ -344,7 +356,7 @@ export async function answerWord(input: {
     mode: InferenceMode.ONLY_IN_CLOUD,
     cloudModel: CLOUD_MODEL_FREE,
     text: true,
-    maxOutputTokens: 120,
+    maxOutputTokens: 256,
     temperature: 0.9,
   };
 
@@ -435,9 +447,31 @@ export interface FirebaseTransmissionResult extends LocalTransmissionResult {
 }
 
 /**
+ * A failed generation, surfaced as itself.
+ *
+ * This exists because the honest answer to "the model did not write a
+ * letter" is never a letter. Until now a failure — or a response the parser
+ * could not read — silently filed the scripted fallback, which meant a
+ * template wore the letter's costume and the inference receipt could not
+ * tell the difference. Callers catch this and show the failure instead:
+ * the day states plainly that nothing arrived, with a way to try again.
+ */
+export class FirebaseInferenceError extends Error {
+  readonly surface: InferenceSurface;
+  constructor(message: string, surface: InferenceSurface) {
+    super(message);
+    this.name = "FirebaseInferenceError";
+    this.surface = surface;
+  }
+}
+
+/**
  * Generate a transmission through Firebase AI Logic (hybrid).
- * Returns parsed result + the inference source, or the scripted fallback
- * (with `inferenceSource` undefined) on failure.
+ * Returns parsed result + the inference source.
+ *
+ * Throws `FirebaseInferenceError` when every lane fails or the model's
+ * answer cannot be parsed — a canned template must never impersonate the
+ * model's letter, so there is no scripted fallback here.
  */
 export async function generateFirebaseTransmission(
   options: TransmissionLLMOptions & { premium?: boolean },
@@ -461,36 +495,149 @@ export async function generateFirebaseTransmission(
     }
   }
 
+  // The Awakened lane degrades through cheaper cloud models before it gives
+  // up: the flagship's transient 500s are retried on the preview model, then
+  // the free lane's lite model — each attempt is its own telemetry record.
+  const cloudModels = premium
+    ? [CLOUD_MODEL_PREMIUM, CLOUD_MODEL_PREMIUM_FALLBACK, CLOUD_MODEL_FREE]
+    : [CLOUD_MODEL_FREE];
+
+  let lastError: unknown;
+  for (const cloudModel of cloudModels) {
+    try {
+      const { text, source } = await generateJSON(
+        {
+          premium,
+          surface: "transmission",
+          systemPrompt,
+          schema: TRANSMISSION_JSON_SCHEMA,
+          cloudModel,
+        },
+        fullPrompt,
+      );
+      const parsed = parseLocalTransmission(text);
+      if (parsed) {
+        return { ...parsed, inferenceSource: source };
+      }
+      lastError = new FirebaseInferenceError(
+        `The letter arrived unreadable (source=${source ?? "unreported"}).`,
+        "transmission",
+      );
+      // A truncated/unparseable reply is a model fault, not a terminal one:
+      // Gemini-3 thinking models can consume the output budget on reasoning
+      // tokens and cut JSON mid-string. Record the failure and continue to
+      // the next model in the degrade chain — a working model may be next.
+      console.warn(
+        `[FirebaseAI] JSON parse failed on ${cloudModel} (source=${source}) — degrading to next lane`,
+      );
+      continue;
+    } catch (error) {
+      lastError = error;
+    }
+  }
+
+  // Last honest degrade: the device itself, when a native path exists.
+  const onDeviceText = await generateOnDeviceText(fullPrompt, systemPrompt);
+  if (onDeviceText) {
+    const parsed = parseLocalTransmission(onDeviceText);
+    if (parsed) return { ...parsed, inferenceSource: ON_DEVICE };
+  }
+
+  throw lastError instanceof FirebaseInferenceError
+    ? lastError
+    : new FirebaseInferenceError(
+        lastError instanceof Error
+          ? lastError.message
+          : "Every inference lane failed.",
+        "transmission",
+      );
+}
+
+// ─── The confession boundary ─────────────────────────────────────────────────
+//
+// The `avoiding` answer is the most private thing onboarding asks for. It is
+// used to seed prompts — but it is never itself sent anywhere. This surface is
+// designed, not defaulted: `ONLY_ON_DEVICE` or nothing, and "nothing" says so.
+
+const CONFESSION_SYSTEM_PROMPT = `You are the reader's future self.
+They have admitted, privately, the thing they are avoiding. Reflect it back the way someone answers a confession: one plain sentence, warm, no advice, no question, no judgment. Maximum 14 words. Reply with the sentence only.`;
+
+/**
+ * Reflect the user's `avoiding` confession — strictly on-device, always.
+ *
+ * This is an explicit privacy boundary, not a degraded path: the confession
+ * is never offered to a cloud model, so `PREFER_*` is not an option here.
+ * When the device cannot serve it, the function says the confession was
+ * *held* — kept on this machine — rather than failing or falling back.
+ */
+export async function reflectConfessionLocally(
+  confession: string,
+): Promise<
+  { status: "reflected"; line: string } | { status: "held_local"; reason: string }
+> {
+  const held = (): { status: "held_local"; reason: string } => {
+    recordInference({
+      surface: "confession",
+      tier: "free",
+      requested: InferenceMode.ONLY_ON_DEVICE,
+      latencyMs: 0,
+      ok: true,
+      detail:
+        "Held strictly on-device — never sent to cloud (Nano unavailable here)",
+    });
+    return {
+      status: "held_local",
+      reason: "Kept on this machine — never sent to the cloud.",
+    };
+  };
+
+  const text = confession.trim();
+  if (!text) {
+    return {
+      status: "held_local",
+      reason: "Nothing was set down to hold.",
+    };
+  }
+
+  const status = await probeOnDevice();
+  if (status !== "available") return held();
+
   try {
-    const { text, source } = await generateJSON(
-      {
-        premium,
-        surface: "transmission",
-        systemPrompt,
-        schema: TRANSMISSION_JSON_SCHEMA,
-      },
-      fullPrompt,
-    );
-    const parsed = parseLocalTransmission(text);
-    if (parsed) {
-      return { ...parsed, inferenceSource: source };
+    if (Platform.OS === "web") {
+      const { text: generated } = await generateJSON(
+        {
+          premium: false,
+          surface: "confession",
+          systemPrompt: CONFESSION_SYSTEM_PROMPT,
+          mode: InferenceMode.ONLY_ON_DEVICE,
+          text: true,
+          maxOutputTokens: 80,
+        },
+        `What they are avoiding: "${text}"`,
+      );
+      const line = cleanLine(generated);
+      if (line) return { status: "reflected", line };
+      return held();
     }
-    console.warn(
-      `[FirebaseAI] JSON parse failed (source=${source}), using fallback`,
+    const generated = await generateOnDeviceText(
+      `What they are avoiding: "${text}"`,
+      CONFESSION_SYSTEM_PROMPT,
     );
-    return localFallbackTransmission(context, castMember);
-  } catch (error) {
-    console.warn(
-      "[FirebaseAI] cloud generation failed, degrading to on-device:",
-      error,
-    );
-    // Premium degrade path: on-device Nano when cloud is unreachable.
-    const onDeviceText = await generateOnDeviceText(fullPrompt, systemPrompt);
-    if (onDeviceText) {
-      const parsed = parseLocalTransmission(onDeviceText);
-      if (parsed) return { ...parsed, inferenceSource: ON_DEVICE };
+    const line = generated ? cleanLine(generated) : null;
+    if (line) {
+      recordInference({
+        surface: "confession",
+        tier: "free",
+        requested: InferenceMode.ONLY_ON_DEVICE,
+        lane: "on_device",
+        latencyMs: 0,
+        ok: true,
+      });
+      return { status: "reflected", line };
     }
-    return localFallbackTransmission(context, castMember);
+    return held();
+  } catch {
+    return held();
   }
 }
 

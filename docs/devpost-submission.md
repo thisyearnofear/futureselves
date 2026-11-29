@@ -19,10 +19,27 @@
 | Project name | Future Selves |
 | Tagline | `The subscription tier IS the inference mode.` |
 | Platform category | **Web** (Chrome) |
-| Hosted project URL | ‹https://…› |
+| Hosted project URL | https://futureselves.vercel.app |
 | Demo video | ‹https://youtube.com/…› (public, ≤3 min, English) |
 | Repository | https://github.com/thisyearnofear/futureselves (MIT) |
 | Existing app? | **Yes** — pre-existing code, significantly extended Nov 11–30. Disclosure below. |
+
+## 30-second Judge Quickstart
+
+No signup, no install — Chrome on desktop:
+
+1. Open **https://futureselves.vercel.app/?demo=day30** (or click **"Step into
+   Day 30"** on the landing page). You land inside Maya's lived-in Day-30
+   timeline — Sunday letter, six-voice constellation, seven-letter archive,
+   memory ledger.
+2. In the judge bar, toggle **Free (`PREFER_ON_DEVICE`) ↔ Awakened
+   (`PREFER_IN_CLOUD`)** — the entitlement rewires the inference lane live.
+3. Click **"Write live letter"**, give today one word, and a real letter is
+   generated in front of you.
+4. Read the **Inference Receipt** beneath the `P.S.` — exact lane, model,
+   latency, and `CONFESSION HELD LOCAL · 0 BYTES SENT`.
+5. Tap **Inspect ›** to open `InferenceLanePanel`: every request's asked-lane
+   vs. served-lane, model id, latency, App Check and Prompt API status.
 
 ## Built with
 
@@ -44,7 +61,7 @@ architecture where the billing tier *is* the inference lane:
 | Tier | Lane | Effect |
 |---|---|---|
 | Free | `PREFER_ON_DEVICE` — Gemini Nano via Chrome's Prompt API | ~zero marginal cost, works offline, nothing leaves the machine |
-| Awakened | `PREFER_IN_CLOUD` — `gemini-3.8-flash` | better prose, and unlocks the live-voice conversation |
+| Awakened | `PREFER_IN_CLOUD` — `gemini-3-flash-preview` (degrades `gemini-3.8-flash` → `gemini-3.5-flash-lite`) | better prose, and unlocks the live-voice conversation |
 
 One SDK, one call site (`getGenerativeModel(ai, { mode })`), two lanes, and
 `response.inferenceSource` tells the user which one served them — persisted on
@@ -181,6 +198,23 @@ fully-on-device build.
    `docs/design.md` gained a rule per pass and `docs/craft-pass.md` passes 14–22
    are the record, including what was **not** proved.
 
+12. The Nov 29 judge-facing pass: **"Step into Day 30" judge mode**
+   (`lib/demo-timeline.ts`, `?demo=day30`) with a full seeded 30-day archive,
+   constellation, and memory ledger, plus a live Free ↔ Awakened lane switch
+   (`lib/tier-override.ts`) wired into the real `useIsAwakened` gate; an honest
+   **Inference Receipt** beneath every letter (`transmission-player.tsx`) and a
+   visible failure card (`FirebaseInferenceError`) replacing the silent
+   template fallback; an explicit **`ONLY_ON_DEVICE` confession privacy
+   boundary** (`reflectConfessionLocally` in `lib/firebase-ai.ts`) — reflected
+   locally when Nano is ready, held strictly on-device with 0 bytes sent when
+   Nano is unavailable; the Awakened cloud fallback chain
+   (`gemini-3-flash-preview` → `gemini-3.8-flash` → `gemini-3.5-flash-lite`)
+   with 2048-token thinking headroom, a WAV-passthrough fix for
+   `gemini-3.8-flash-tts` (`lib/tts-wav.ts`), a Spark `ensureAvatar` guard, SPA
+   rewrites in `vercel.json`, and web `/archive` + `AvatarReveal` fixes; and the
+   2:09 1920×1080 `#BuildHybridAI` demo film rendered at
+   `video/hybrid-ai-demo/renders/hybrid-ai-demo_2026-11-29_21-50-19.mp4`.
+
 Commits are in the repo history; `git log --since=2026-11-11` is the receipt.
 
 ## Challenges
@@ -227,6 +261,12 @@ Commits are in the repo history; `git log --since=2026-11-11` is the receipt.
 
 ## Video: shot list (≤3 min, 16:9, English, public on YouTube)
 
+> **Rendered film ready (2026-11-29):**
+> `video/hybrid-ai-demo/renders/hybrid-ai-demo_2026-11-29_21-50-19.mp4` — 2:09,
+> 1920×1080, 30fps, VO + captions. Awaiting YouTube upload; paste the public
+> link into the `Demo video` field above. The shot list below is the earlier
+> live-capture plan, kept for reference if a re-shoot is wanted.
+
 Record with the model **pre-downloaded** and a clean Chrome profile. Two takes.
 
 **Before you hit record:** confirm prod's backend is at least commit `afce3d1`.
@@ -244,7 +284,7 @@ Recipe and the human check: `docs/deploying.md`.
 | 0:35 | Transmission arrives; **"On your device"** pill | "Gemini Nano, through Firebase AI Logic's hybrid SDK — on the device, not the cloud." |
 | 0:50 | **Tap the pill** → inference panel: provider, App Check, Prompt API, Nano `available`, and the request row reading `on device` | "The SDK tells you which lane served each request — and I log it. This is that log. On device, 1.2 seconds, zero bytes over the wire." |
 | 1:10 | DevTools → **Offline** → receive again → it still works | "Same request, no network." |
-| 1:25 | Paywall → subscribe → receive → **"Firebase"** pill, visibly better prose | "Awakened moves the same call to gemini-3.8-flash. One boolean, two lanes." |
+| 1:25 | Paywall → subscribe → receive → **"Firebase"** pill, visibly better prose | "Awakened moves the same call to gemini-3-flash-preview. One boolean, two lanes." |
 | 1:50 | Tap pill again: log now shows the cloud row, model id, latency | "The entitlement *is* the inference mode." |
 | 2:05 | **"Speak back"** — live voice with the future self (Awakened, web) | "Awakened also unlocks this: an actual conversation with the voice." |
 | 2:35 | Architecture card: one `getGenerativeModel` call, two modes, `inferenceSource` persisted | "One SDK, one call site, and the free tier's unit economics are a property of the architecture." |

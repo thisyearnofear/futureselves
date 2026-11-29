@@ -12,8 +12,9 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Platform } from "react-native";
-import { useQuery, useMutation } from "convex/react";
+import { useConvexAuth, useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
+import { useDemoTimelineActive } from "@/lib/demo-timeline";
 import type {
   Archetype,
   CastMember,
@@ -99,11 +100,22 @@ export function FutureselfSettingsSheet({
   const [isPresentingPaywall, setIsPresentingPaywall] = useState(false);
   const [isRestoring, setIsRestoring] = useState(false);
 
-  const entitlementStatus = useQuery(api.revenuecat.getEntitlementStatus);
+  // Judge mode (or any signed-out render) must not fire authenticated queries.
+  const { isAuthenticated } = useConvexAuth();
+  const demoActive = useDemoTimelineActive();
+  const skipAuth = demoActive || !isAuthenticated;
+
+  const entitlementStatus = useQuery(
+    api.revenuecat.getEntitlementStatus,
+    skipAuth ? "skip" : {},
+  );
   const syncEntitlement = useMutation(api.revenuecat.syncEntitlementFromClient);
   const isAwakened = entitlementStatus?.tier === "premium";
 
-  const avatars = useQuery(api.face.getAvatarsForUser);
+  const avatars = useQuery(
+    api.face.getAvatarsForUser,
+    skipAuth ? "skip" : {},
+  );
   const personalizedCastMembers = useMemo(() => {
     if (!avatars) return new Set<CastMember>();
     return new Set(

@@ -1,3 +1,5 @@
+> **Archived (Aug 2026 — separate Build Small hackathon).** This directory is historical and is NOT part of the Firebase #BuildHybridAI 2026 submission (which lives in apps/default/ and uses Firebase AI Logic).
+
 # Build Small — Submission handoff
 
 **Status: ready to push. The app is in a state I would bet on.**

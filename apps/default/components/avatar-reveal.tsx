@@ -11,10 +11,11 @@ import Animated, {
   Easing,
 } from "react-native-reanimated";
 import { Image } from "expo-image";
-import { useQuery } from "convex/react";
+import { useConvexAuth, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { CastMember } from "@/lib/futureself";
 import { COLORS } from "@/lib/design-tokens";
+import { useDemoTimelineActive } from "@/lib/demo-timeline";
 import { StaticNoiseView } from "./static-noise-view";
 
 const DEGRADED_CAST_MEMBERS = new Set(["the_ghost", "the_dissolver"]);
@@ -48,7 +49,14 @@ interface AvatarRevealProps {
 }
 
 export function AvatarReveal({ castMember, size = 200 }: AvatarRevealProps) {
-  const avatar = useQuery(api.face.getAvatar, { castMember });
+  // Judge mode (or any signed-out render) must not fire authenticated queries.
+  const { isAuthenticated } = useConvexAuth();
+  const demoActive = useDemoTimelineActive();
+  const skipAuth = demoActive || !isAuthenticated;
+  const avatar = useQuery(
+    api.face.getAvatar,
+    skipAuth ? "skip" : { castMember },
+  );
   const isDegraded = DEGRADED_CAST_MEMBERS.has(castMember);
   const isNoImage = NO_IMAGE_CAST_MEMBERS.has(castMember);
   const hasFallback = castMember in FALLBACK_AVATARS;
@@ -126,7 +134,12 @@ export function AvatarReveal({ castMember, size = 200 }: AvatarRevealProps) {
         ]}
       />
       {imageSource ? (
-        <Animated.View entering={ZoomIn.duration(500).springify().damping(12).stiffness(80)}>
+        <Animated.View
+          entering={ZoomIn.duration(500).springify().damping(12).stiffness(80)}
+          // The wrapper owns the frame — an absolutely-positioned Image inside a
+          // 0x0 entering view offsets every portrait down-right by 50% on web.
+          style={{ width: size, height: size, borderRadius, overflow: "hidden" }}
+        >
           <Image
             source={imageSource}
             style={[
@@ -184,9 +197,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(100, 100, 120, 0.08)",
     borderColor: "rgba(100, 100, 120, 0.12)",
   },
-  avatarImage: {
-    position: "absolute",
-  },
+  avatarImage: {},
   avatarDegraded: {
     opacity: 0.5,
   },

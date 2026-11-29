@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
   Platform,
+  Pressable,
   ScrollView,
   Text,
   View,
@@ -62,11 +63,24 @@ import { isFirebaseMode, isLocalMode } from "@/lib/ai";
 import { generateLocalTransmission } from "@/lib/local-llm";
 import {
   answerWord,
+  FirebaseInferenceError,
   generateFirebaseTransmission,
+  reflectConfessionLocally,
 } from "@/lib/firebase-ai";
 import { generateAvatarImageBytes } from "@/lib/firebase-image";
 import { mendLetter } from "@/lib/letter-mends";
 import { useIsAwakened } from "@/lib/revenuecat";
+import {
+  demoCancelGenerating,
+  demoCommitGeneratedTransmission,
+  demoRecordChoice,
+  demoSaveResponse,
+  demoSetGenerating,
+  demoStageFreshTransmission,
+  exitDemoTimeline,
+} from "@/lib/demo-timeline";
+import { openInferencePanel } from "@/lib/inference-telemetry";
+import { setTierOverride, useTierOverride } from "@/lib/tier-override";
 import { useSpeechRecognition } from "@/hooks/use-speech-recognition";
 import { QVAC_MODELS } from "@/hooks/use-qvac-prewarm";
 
@@ -75,6 +89,8 @@ interface FutureselfHomeProps {
   dateKey: string;
   reminderPreferences: ReminderPreferences;
   saveReminderPreferences: (preferences: ReminderPreferences) => Promise<void>;
+  /** Judge mode: seeded Day-30 store, same screens and same live inference. */
+  demoMode?: boolean;
 }
 
 const choiceCopy: Record<Choice, string> = {
@@ -135,6 +151,7 @@ export function FutureselfHome({
   dateKey,
   reminderPreferences,
   saveReminderPreferences,
+  demoMode = false,
 }: FutureselfHomeProps) {
   const router = useRouter();
   const { signOut } = useAuthActions();
@@ -228,6 +245,19 @@ export function FutureselfHome({
     line: string;
     source?: string;
   } | null>(null);
+  // The `avoiding` confession's privacy receipt: reflected on-device or held
+  // local — never sent to cloud (see `reflectConfessionLocally`).
+  const [confessionPrivacy, setConfessionPrivacy] = useState<{
+    status: "reflected" | "held_local";
+    line?: string;
+    reason?: string;
+  } | null>(null);
+  // A failed inference is shown as a failure — never a canned letter filed
+  // under the model's name (docs/design.md § The letter).
+  const [inferenceError, setInferenceError] =
+    useState<FirebaseInferenceError | null>(null);
+  // Judge mode / web lane switch: session tier override ("free" | "awakened").
+  const tierOverride = useTierOverride();
   // Sentences the letter took back before filing (see `lib/letter-mends.ts`).
   // Session-only on purpose: the archive holds the letter as filed, and a
   // revision is a fact about the moment it arrived.
@@ -343,7 +373,9 @@ export function FutureselfHome({
   const isMilestone = streakMilestones.includes(currentStreak);
 
   useEffect(() => {
-    if (isMilestone && hasTransmissionToday && !milestoneShownRef.current) {
+    // Judge mode lands on a seeded Day-30 streak — the milestone overlay would
+    // block the chamber on arrival, so it stays quiet there.
+    if (isMilestone && hasTransmissionToday && !milestoneShownRef.current && !demoMode) {
       milestoneShownRef.current = true;
       const timer = setTimeout(() => setShowMilestone(true), 600);
       return () => clearTimeout(timer);
@@ -383,6 +415,10 @@ export function FutureselfHome({
         void generateAvatar({ castMember }).catch(() => {});
         return;
       }
+      // Spark-plan guard: `gemini-3.1-flash-image` requires billing, so the
+      // avatar lane stays dark unless it is explicitly enabled. Without this
+      // the mount effect fires a doomed billable call on every first render.
+      if (process.env.EXPO_PUBLIC_ENABLE_AI_AVATARS !== "true") return;
       try {
         const prompt = await convexClient.query(api.face.getAvatarPrompt, {
           castMember,
@@ -693,6 +729,7 @@ export function FutureselfHome({
   async function runTransmission(options: { word?: string; note?: string }) {
     const trimmedWord = options.word?.trim() ?? "";
     setError(null);
+    setInferenceError(null);
     setChoiceOutcome(null);
     // A new letter means a new answer to wait for; never show last night's.
     setWordAnswer(null);
@@ -701,9 +738,18 @@ export function FutureselfHome({
     // Track the local stub so we can clean it up if the on-device LLM
     // throws between beginLocalTransmission and attachLocalText.
     let startedLocalStub: Id<"transmissions"> | null = null;
+    const castMember = forcedCastMember ?? "future_self";
     try {
       setStruckSentences([]);
-      if (trimmedWord) {
+      // Judge mode writes to the demo store — the letter itself still comes
+      // from the real Firebase AI Logic path below.
+      if (demoMode) {
+        demoSetGenerating(
+          castMember,
+          trimmedWord || state.todayCheckIn?.word || "threshold",
+          options.note?.trim() || undefined,
+        );
+      } else if (trimmedWord) {
         await saveCheckIn({
           dateKey,
           word: trimmedWord,
@@ -730,7 +776,57 @@ export function FutureselfHome({
             // Silence is correct here — the letter is the thing being made.
           });
       }
-      if ((isLocalMode() || isFirebaseMode()) && state.persona) {
+      // The `avoiding` confession is reflected strictly on-device — never
+      // sent to cloud. The receipt reports which of the two honest outcomes
+      // happened: a reflection written here, or the confession held local.
+      if (isFirebaseMode() && state.persona?.avoiding?.trim()) {
+        void reflectConfessionLocally(state.persona.avoiding)
+          .then((result) => setConfessionPrivacy(result))
+          .catch(() => {
+            // The confession lane must never surface as an error — it was
+            // already held local by definition of not being attempted.
+          });
+      }
+      const liveContext = (() => {
+        const base = buildLocalGenerationContext(state);
+        if (!trimmedWord && !options.note?.trim()) return base;
+        return {
+          ...base,
+          checkIn: {
+            word: trimmedWord || base.checkIn?.word || "threshold",
+            note: options.note?.trim() || base.checkIn?.note,
+          },
+        };
+      })();
+      if (demoMode && state.persona) {
+        const generated = await generateFirebaseTransmission({
+          personaId: state.persona.id,
+          castMember,
+          context: liveContext,
+          localNow: new Date().toLocaleString(),
+          premium: isAwakened,
+        });
+        const mended = mendLetter(generated.text);
+        setStruckSentences(mended.struck);
+        demoCommitGeneratedTransmission(
+          {
+            title: generated.title,
+            text: mended.text,
+            actionPrompt: generated.actionPrompt,
+            cliffhanger: generated.cliffhanger,
+            inferenceSource:
+              "inferenceSource" in generated &&
+              typeof generated.inferenceSource === "string"
+                ? generated.inferenceSource
+                : null,
+          },
+          castMember,
+        );
+      } else if (
+        !demoMode &&
+        (isLocalMode() || isFirebaseMode()) &&
+        state.persona
+      ) {
         // Client-side path: generate text on-device (QVAC) or through
         // Firebase AI Logic's hybrid lane, attach via public authMutation.
         startedLocalStub = await beginLocalTransmission({
@@ -741,7 +837,7 @@ export function FutureselfHome({
           ? await generateFirebaseTransmission({
               personaId: state.persona.id,
               castMember: forcedCastMember ?? "future_self",
-              context: buildLocalGenerationContext(state),
+              context: liveContext,
               localNow: new Date().toLocaleString(),
               premium: isAwakened,
             })
@@ -791,7 +887,15 @@ export function FutureselfHome({
           // Swallow — the user-facing error from caughtError is the real signal.
         }
       }
+      if (demoMode) {
+        demoCancelGenerating();
+      }
       setCelebrateNextTransmission(false);
+      // An inference failure is shown as a failure — with retry and the live
+      // lane log — never as a template quietly filed under the model's name.
+      if (caughtError instanceof FirebaseInferenceError) {
+        setInferenceError(caughtError);
+      }
       setError(
         caughtError instanceof Error
           ? caughtError.message
@@ -840,12 +944,19 @@ export function FutureselfHome({
 
     try {
       setIsSavingResponse(true);
-      await saveTransmissionResponse({
-        transmissionId: state.todayTransmission.id as Id<"transmissions">,
-        dateKey,
-        reaction: payload.reaction,
-        replyNote: payload.replyNote?.trim() || undefined,
-      });
+      if (demoMode) {
+        demoSaveResponse({
+          reaction: payload.reaction,
+          replyNote: payload.replyNote?.trim() || undefined,
+        });
+      } else {
+        await saveTransmissionResponse({
+          transmissionId: state.todayTransmission.id as Id<"transmissions">,
+          dateKey,
+          reaction: payload.reaction,
+          replyNote: payload.replyNote?.trim() || undefined,
+        });
+      }
       if (Platform.OS !== "web") {
         if (payload.reaction === "did_it" || payload.reaction === "keep_close") {
           void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -887,6 +998,12 @@ export function FutureselfHome({
 
   async function handleYesterdayResponse(reaction: "did_it" | "not_quite" | "keep_close") {
     if (!yesterdayTransmission?.id) return;
+    // The demo store only models "today" as writable — archive letters keep
+    // their seeded responses, so the moment just dismisses in judge mode.
+    if (demoMode) {
+      setYesterdayMomentDismissed(true);
+      return;
+    }
     try {
       setIsSavingResponse(true);
       await saveTransmissionResponse({
@@ -923,13 +1040,17 @@ export function FutureselfHome({
     setError(null);
 
     try {
-      const result = await recordChoice({
-        dateKey,
-        choice,
-        prompt: state.todayTransmission.actionPrompt,
-        targetThreadId: selectedThreadId ?? undefined,
-      });
-      setChoiceOutcome(result.outcome);
+      const outcome = demoMode
+        ? demoRecordChoice(choice)
+        : (
+            await recordChoice({
+              dateKey,
+              choice,
+              prompt: state.todayTransmission.actionPrompt,
+              targetThreadId: selectedThreadId ?? undefined,
+            })
+          ).outcome;
+      setChoiceOutcome(outcome);
       // Weight, not reward: a low thud and an impact haptic on commit. Selection
       // haptics stay reserved for scrolling between options.
       playCue("commit");
@@ -1044,6 +1165,66 @@ export function FutureselfHome({
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
       >
+        {/*
+          Judge mode chrome: a quiet bar naming the preview, switching the
+          inference lane exactly as a real tier switch would (the entitlement
+          IS the inference mode), and one tap back to a live chamber.
+        */}
+        {demoMode ? (
+          <View style={styles.judgeBar}>
+            <View style={styles.judgeBarHeader}>
+              <Text style={styles.judgeBarTitle}>Day 30 preview</Text>
+              <View style={styles.judgeBarSegment}>
+                {(["free", "awakened"] as const).map((tier) => {
+                  const active = (tierOverride ?? "free") === tier;
+                  return (
+                    <Pressable
+                      key={tier}
+                      onPress={() => setTierOverride(tier)}
+                      style={[
+                        styles.judgeBarSegmentButton,
+                        active && styles.judgeBarSegmentActive,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.judgeBarSegmentText,
+                          active && styles.judgeBarSegmentTextActive,
+                        ]}
+                      >
+                        {tier === "free" ? "Free · On-device" : "Awakened · Cloud"}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+            <View style={styles.judgeBarRow}>
+              <Pressable
+                onPress={demoStageFreshTransmission}
+                style={styles.judgeBarButton}
+              >
+                <Ionicons name="create-outline" size={14} color="#BFC6DE" />
+                <Text style={styles.judgeBarButtonText}>Write live letter</Text>
+              </Pressable>
+              <Pressable
+                onPress={openInferencePanel}
+                style={styles.judgeBarButton}
+              >
+                <Ionicons name="pulse-outline" size={14} color="#BFC6DE" />
+                <Text style={styles.judgeBarButtonText}>Inference log</Text>
+              </Pressable>
+              <Pressable
+                onPress={exitDemoTimeline}
+                style={styles.judgeBarButton}
+              >
+                <Ionicons name="exit-outline" size={14} color="#BFC6DE" />
+                <Text style={styles.judgeBarButtonText}>Exit</Text>
+              </Pressable>
+            </View>
+          </View>
+        ) : null}
+
         <HeroSection
           divergenceScore={persona?.timelineDivergenceScore ?? 0}
           forcedCastMember={forcedCastMember}
@@ -1077,8 +1258,44 @@ export function FutureselfHome({
           hasTransmission={hasTransmissionToday}
         />
 
+        {/*
+          A failed generation states itself plainly: which lane was asked,
+          why nothing arrived, retry and the log. The letter never silently
+          substitutes a canned template for AI output.
+        */}
+        {inferenceError ? (
+          <View style={styles.inferenceErrorCard}>
+            <Text style={styles.inferenceErrorTitle}>
+              The line could not write just now
+            </Text>
+            <Text style={styles.inferenceErrorBody}>
+              {inferenceError.message} — no letter was filed, so nothing below
+              pretends to be the model's words.
+            </Text>
+            <View style={styles.inferenceErrorActions}>
+              <Pressable
+                onPress={() => void handleReceive()}
+                style={styles.judgeBarButton}
+              >
+                <Ionicons name="refresh-outline" size={14} color="#BFC6DE" />
+                <Text style={styles.judgeBarButtonText}>Try again</Text>
+              </Pressable>
+              <Pressable
+                onPress={openInferencePanel}
+                style={styles.judgeBarButton}
+              >
+                <Ionicons name="pulse-outline" size={14} color="#BFC6DE" />
+                <Text style={styles.judgeBarButtonText}>
+                  Inspect inference log
+                </Text>
+              </Pressable>
+            </View>
+          </View>
+        ) : null}
+
         {state.todayTransmission ? (
           <TransmissionSection
+            confessionPrivacy={confessionPrivacy}
             isSavingResponse={isSavingResponse}
             onSaveResponse={handleSaveTransmissionResponse}
             onShare={handleShare}

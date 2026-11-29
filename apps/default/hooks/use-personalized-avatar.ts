@@ -1,7 +1,8 @@
 import { Platform } from "react-native";
-import { useQuery } from "convex/react";
+import { useConvexAuth, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { CastMember } from "@/lib/futureself";
+import { useDemoTimelineActive } from "@/lib/demo-timeline";
 
 export interface UsePersonalizedAvatarResult {
   avatarUrl: string | null;
@@ -19,7 +20,14 @@ const NOT_PERSONALIZABLE: ReadonlySet<CastMember> = new Set([
 export function usePersonalizedAvatar(
   castMember: CastMember,
 ): UsePersonalizedAvatarResult {
-  const avatar = useQuery(api.face.getAvatar, { castMember });
+  // Judge mode (or any signed-out render) must not fire authenticated queries.
+  const { isAuthenticated } = useConvexAuth();
+  const demoActive = useDemoTimelineActive();
+  const skipAuth = demoActive || !isAuthenticated;
+  const avatar = useQuery(
+    api.face.getAvatar,
+    skipAuth ? "skip" : { castMember },
+  );
 
   if (Platform.OS === "web" || NOT_PERSONALIZABLE.has(castMember)) {
     return { avatarUrl: null, storageId: null, isPersonalized: false, isAvailable: false };

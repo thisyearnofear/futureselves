@@ -72,9 +72,9 @@ if (trialToken) {
   }
 } else {
   console.warn(
-    "⚠️  No EXPO_PUBLIC_ORIGIN_TRIAL_TOKEN set — Chrome will report LanguageModel as " +
-      "undefined on this origin and every request will fall back to the cloud lane. " +
-      "On-device still works on localhost.",
+    "⚠️  No EXPO_PUBLIC_ORIGIN_TRIAL_TOKEN set — fine on modern Chrome, where " +
+      "the Prompt API ships GA without a token; the env var is only needed for " +
+      "older origin-trial builds. On-device still works on localhost either way.",
   );
 }
 

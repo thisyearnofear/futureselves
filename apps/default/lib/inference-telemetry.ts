@@ -27,6 +27,7 @@ export type InferenceSurface =
   | "transmission"
   | "synthesis"
   | "acknowledgement"
+  | "confession"
   | "tts"
   | "image";
 
@@ -103,6 +104,25 @@ function subscribe(listener: () => void): () => void {
 /** Live records, newest first. Re-renders the panel as requests complete. */
 export function useInferenceRecords(): InferenceRecord[] {
   return useSyncExternalStore(subscribe, getInferenceRecords, getInferenceRecords);
+}
+
+/** The newest record for one surface, or null when it has not run yet. */
+export function getLatestRecordForSurface(
+  surface: InferenceSurface,
+): InferenceRecord | null {
+  return records.find((record) => record.surface === surface) ?? null;
+}
+
+/**
+ * The record behind the settled letter's receipt: the newest transmission
+ * request this session. Reactive, so the receipt updates the moment the
+ * request that wrote today's letter completes.
+ */
+export function useLatestTransmissionRecord(): InferenceRecord | null {
+  const record = useInferenceRecords().find(
+    (r) => r.surface === "transmission",
+  );
+  return record ?? null;
 }
 
 // ─── Panel visibility ─────────────────────────────────────────────────────────

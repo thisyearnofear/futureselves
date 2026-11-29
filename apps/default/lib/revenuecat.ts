@@ -21,6 +21,7 @@ import Purchases, {
   type CustomerInfo,
   type PurchasesPackage,
 } from "react-native-purchases";
+import { useTierOverride } from "@/lib/tier-override";
 
 export const AWAKENED_ENTITLEMENT_ID = "awakened";
 
@@ -134,7 +135,12 @@ export function useCustomerInfo(): UseCustomerInfoResult {
 
 /** Convenience hook for call sites that only care about the boolean. */
 export function useIsAwakened(): boolean {
-  return useCustomerInfo().isAwakened;
+  // A session-declared tier (lib/tier-override.ts — the judge/demo switch)
+  // wins over the live entitlement so the inference lane can be exercised
+  // without a purchase. `null` means the real entitlement decides.
+  const override = useTierOverride();
+  const isAwakened = useCustomerInfo().isAwakened;
+  return override !== null ? override === "awakened" : isAwakened;
 }
 
 export interface PurchaseResult {

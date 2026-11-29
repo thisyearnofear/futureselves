@@ -17,6 +17,7 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -35,11 +36,13 @@ import {
   type InferenceRecord,
   type LaneEnvironment,
 } from "@/lib/inference-telemetry";
+import { setTierOverride, useTierOverride } from "@/lib/tier-override";
 
 const SURFACE_LABELS: Record<InferenceRecord["surface"], string> = {
   transmission: "Daily transmission",
   synthesis: "Weekly synthesis",
   acknowledgement: "The word, answered",
+  confession: "Private confession (local only)",
   tts: "Voice",
   image: "Avatar",
 };
@@ -49,15 +52,18 @@ function humanize(value: string): string {
   return value.replace(/_/g, " ");
 }
 
-function laneColor(lane?: InferenceLane, ok = true): string {
-  if (!ok) return COLORS.error;
-  if (lane === "on_device") return COLORS.success;
-  if (lane === "in_cloud") return "#A0B4D0";
+function laneColor(record: InferenceRecord): string {
+  if (!record.ok) return COLORS.error;
+  // A held-local confession is an intentional privacy boundary, not a gap.
+  if (record.surface === "confession" && !record.lane) return COLORS.success;
+  if (record.lane === "on_device") return COLORS.success;
+  if (record.lane === "in_cloud") return "#A0B4D0";
   return COLORS.subtle;
 }
 
 function laneLabel(record: InferenceRecord): string {
   if (!record.ok) return "failed";
+  if (record.surface === "confession" && !record.lane) return "held local";
   if (record.lane === "on_device") return "on device";
   if (record.lane === "in_cloud") return "cloud";
   return "unreported";
@@ -99,7 +105,7 @@ function EnvironmentRow({
 }
 
 function RequestRow({ record }: { record: InferenceRecord }) {
-  const color = laneColor(record.lane, record.ok);
+  const color = laneColor(record);
   return (
     <View style={styles.requestRow}>
       <View style={styles.requestTop}>
@@ -117,10 +123,61 @@ function RequestRow({ record }: { record: InferenceRecord }) {
         {clockTime(record.at)}
       </Text>
       {record.detail ? (
-        <Text style={styles.requestDetail} numberOfLines={2}>
+        <Text
+          style={[
+            styles.requestDetail,
+            { color: record.ok ? COLORS.subtle : COLORS.error },
+          ]}
+          numberOfLines={2}
+        >
           {record.detail}
         </Text>
       ) : null}
+    </View>
+  );
+}
+
+/**
+ * The tier is the lane — so the switch lives where the evidence is.
+ * Web only: it sets the session-declared tier (`lib/tier-override.ts`)
+ * that the real `useIsAwakened` gate reads, flipping the next request
+ * between `PREFER_ON_DEVICE` and `PREFER_IN_CLOUD`.
+ */
+function TierSwitch() {
+  const override = useTierOverride();
+  const active = override ?? "free";
+  return (
+    <View style={styles.tierBlock}>
+      <Text style={styles.tierLabel}>Inference tier</Text>
+      <View style={styles.tierRow}>
+        {(
+          [
+            { tier: "free" as const, label: "Free · PREFER_ON_DEVICE" },
+            { tier: "awakened" as const, label: "Awakened · PREFER_IN_CLOUD" },
+          ]
+        ).map((option) => {
+          const selected = active === option.tier;
+          return (
+            <Pressable
+              key={option.tier}
+              onPress={() => setTierOverride(option.tier)}
+              style={[styles.tierOption, selected && styles.tierOptionActive]}
+            >
+              <Text
+                style={[
+                  styles.tierOptionText,
+                  selected && styles.tierOptionTextActive,
+                ]}
+              >
+                {option.label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      <Text style={styles.tierHint}>
+        Declared for this session — the next request takes the real gate&apos;s lane.
+      </Text>
     </View>
   );
 }
@@ -169,6 +226,7 @@ export function InferenceLanePanel() {
           </View>
 
           <ScrollView contentContainerStyle={styles.body}>
+            {Platform.OS === "web" ? <TierSwitch /> : null}
             <View style={styles.envBlock}>
               <EnvironmentRow
                 label="Provider"
@@ -232,7 +290,9 @@ export function InferenceLanePanel() {
                     tone={env.originTrial === "present" ? "good" : "neutral"}
                     hint={
                       env.originTrial === "absent"
-                        ? "Fine on localhost with the Chrome flag; required for real origins"
+                        ? env.promptAPI === "present"
+                          ? "Prompt API is already available in this Chrome build — no token needed"
+                          : "Fine on localhost with the Chrome flag; required for real origins"
                         : undefined
                     }
                   />
@@ -317,6 +377,47 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderColor: COLORS.mist,
   },
+  tierBlock: {
+    gap: 6,
+    paddingBottom: SPACE.xs,
+  },
+  tierLabel: {
+    color: COLORS.muted,
+    fontSize: FONT_SIZE.caption,
+    fontWeight: "600",
+  },
+  tierRow: {
+    flexDirection: "row",
+    gap: SPACE.xs,
+  },
+  tierOption: {
+    flex: 1,
+    alignItems: "center",
+    paddingVertical: 8,
+    paddingHorizontal: SPACE.xs,
+    borderRadius: RADIUS.cardSmall,
+    borderWidth: 1,
+    borderColor: COLORS.mistLine,
+    backgroundColor: COLORS.mistSoft,
+  },
+  tierOptionActive: {
+    borderColor: COLORS.goldBorder,
+    backgroundColor: COLORS.goldTint,
+  },
+  tierOptionText: {
+    color: COLORS.subtle,
+    fontSize: FONT_SIZE.eyebrow,
+    fontWeight: "700",
+    letterSpacing: 0.4,
+  },
+  tierOptionTextActive: {
+    color: COLORS.gold,
+  },
+  tierHint: {
+    color: COLORS.subtle,
+    fontSize: FONT_SIZE.eyebrow,
+    lineHeight: 14,
+  },
   envRow: {
     flexDirection: "row",
     alignItems: "flex-start",
@@ -385,7 +486,6 @@ const styles = StyleSheet.create({
     lineHeight: 15,
   },
   requestDetail: {
-    color: COLORS.error,
     fontSize: FONT_SIZE.eyebrow,
     lineHeight: 15,
   },

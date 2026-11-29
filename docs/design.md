@@ -109,6 +109,14 @@ recipe: `components/letter.tsx` — never re-style a letter locally.
   reader and the body is a defect (`docs/competitive-landscape.md`, "read fast,
   feel slow"). What a teaser was really gating — the write-back card — follows
   the letter instead of hiding it.
+- **The letter carries an inference receipt.** Beneath the `P.S.`, one hairline
+  and one quiet line reports where the letter was written — `Written on this
+  machine · Gemini Nano · 0 bytes sent` on the on-device lane, `Written via
+  Firebase · {model} · {lane}` in cloud, and a confession line (`Confession
+  held local · 0 bytes sent`) when a confession was set down. Tapping it opens
+  the inference log. When every lane fails, the letter states the failure
+  plainly — a failure card with retry — and never substitutes a canned
+  template for AI output.
 - **The parts are named, not decorated.** The voice is introduced by a small
   caps label (`a voice message` → `the voice, again` once heard) and the body by
   `transcript`, each on the letter's axis with a hairline running out to the

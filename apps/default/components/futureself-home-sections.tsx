@@ -425,6 +425,12 @@ interface TransmissionSectionProps {
   wordAnswer: { line: string; source?: string } | null;
   /** Sentences struck from the model's output before filing — shown in gold. */
   struck?: string[];
+  /** Whether the confession was reflected on-device or held local. */
+  confessionPrivacy?: {
+    status: "reflected" | "held_local";
+    line?: string;
+    reason?: string;
+  } | null;
   onSaveResponse: (payload: {
     reaction?: "landed" | "not_quite" | "did_it" | "keep_close";
     replyNote?: string;
@@ -460,6 +466,7 @@ export function TransmissionSection({
   isSavingResponse,
   wordAnswer,
   struck,
+  confessionPrivacy,
   onSaveResponse,
 }: TransmissionSectionProps) {
   return (
@@ -489,6 +496,7 @@ export function TransmissionSection({
           />
         ) : null}
         <TransmissionPlayer
+          confessionPrivacy={confessionPrivacy}
           isSavingResponse={isSavingResponse}
           onSaveResponse={onSaveResponse}
           struck={struck}

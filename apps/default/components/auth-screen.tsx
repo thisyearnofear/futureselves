@@ -35,6 +35,7 @@ import {
   SPACE,
   TYPE,
 } from "@/lib/design-tokens";
+import { enterDemoTimeline } from "@/lib/demo-timeline";
 
 const TAGLINE_FULL = "Hear from the future version of your life.";
 
@@ -178,6 +179,7 @@ export function AuthScreen() {
         {/* ── Single CTA ── */}
         <Animated.View
           entering={isWeb ? undefined : FadeInUp.delay(1200).duration(600)}
+          style={styles.ctaStack}
         >
           <Pressable
             disabled={isBusy}
@@ -198,6 +200,22 @@ export function AuthScreen() {
           </Pressable>
           <Text style={styles.ctaSubtext}>
             No sign-up — a few questions, and the first letter arrives
+          </Text>
+          {/* Judge mode entry: a lived-in Day-30 timeline for the
+              #BuildHybridAI demo — the real screens and live inference,
+              zero signup. */}
+          <Pressable
+            onPress={enterDemoTimeline}
+            style={({ pressed }) => [
+              styles.demoButton,
+              pressed && styles.pressed,
+            ]}
+          >
+            <Ionicons name="sparkles-outline" size={14} color={COLORS.gold} />
+            <Text style={styles.demoButtonText}>Step into Day 30</Text>
+          </Pressable>
+          <Text style={styles.demoCaption}>
+            Skip onboarding — explore 30 days of history and test live hybrid inference
           </Text>
         </Animated.View>
 
@@ -448,6 +466,34 @@ const styles = StyleSheet.create({
     color: COLORS.ink,
     fontSize: 17,
     fontWeight: "700",
+  },
+  demoButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    marginTop: 14,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: COLORS.mistLine,
+  },
+  demoButtonText: {
+    color: COLORS.gold,
+    fontSize: FONT_SIZE.caption,
+    fontWeight: "600",
+    letterSpacing: LETTER_SPACING.eyebrow,
+  },
+  demoCaption: {
+    marginTop: 8,
+    color: COLORS.subtle,
+    fontSize: FONT_SIZE.eyebrow,
+    textAlign: "center",
+    maxWidth: 320,
+    lineHeight: FONT_SIZE.eyebrow * 1.5,
+  },
+  ctaStack: {
+    alignItems: "center",
   },
   ctaSubtext: {
     color: COLORS.subtle,

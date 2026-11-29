@@ -22,12 +22,19 @@ import { WeeklyReflectionSection } from "@/components/futureself-home-sections";
 import { useWeeklySynthesis } from "@/hooks/use-weekly-synthesis";
 import { useIsAwakened } from "@/lib/revenuecat";
 import { ScreenGrain } from "@/components/ui/night-grain";
+import { useDemoGameState, useDemoTimelineActive } from "@/lib/demo-timeline";
 
 export default function ArchiveScreen() {
   const router = useRouter();
   const [dateKey] = useState(() => getLocalDateKey());
   const [archiveFilter, setArchiveFilter] = useState<MemoryArchiveFilter>("all");
-  const state = useQuery(api.game.getState, { dateKey });
+  const demoActive = useDemoTimelineActive();
+  const demoState = useDemoGameState();
+  const queriedState = useQuery(
+    api.game.getState,
+    demoActive ? "skip" : { dateKey },
+  );
+  const state = demoActive ? demoState : queriedState;
   const { pinnedSignalIds, togglePinnedSignal, isLoaded } = useSavedSignalPins();
   const isAwakened = useIsAwakened();
   // The week's reading is asked for here now, not on Today (pass 10): the Sunday

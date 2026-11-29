@@ -25,11 +25,12 @@
 import { StyleSheet, View } from "react-native";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { Image } from "expo-image";
-import { useQuery } from "convex/react";
+import { useConvexAuth, useQuery } from "convex/react";
 import type { SharedValue } from "react-native-reanimated";
 import { api } from "@/convex/_generated/api";
 import type { CastMember } from "@/lib/futureself";
 import { COLORS } from "@/lib/design-tokens";
+import { useDemoTimelineActive } from "@/lib/demo-timeline";
 import { StaticNoiseView } from "./static-noise-view";
 
 const DEGRADED_CAST_MEMBERS = new Set(["the_ghost", "the_dissolver"]);
@@ -125,7 +126,14 @@ interface MorphLayerProps {
  * are neither the current "from" nor "to" state sit at opacity 0.
  */
 function MorphLayer({ castMember, index, size, fromIndex, toIndex, blend }: MorphLayerProps) {
-  const avatar = useQuery(api.face.getAvatar, { castMember });
+  // Judge mode (or any signed-out render) must not fire authenticated queries.
+  const { isAuthenticated } = useConvexAuth();
+  const demoActive = useDemoTimelineActive();
+  const skipAuth = demoActive || !isAuthenticated;
+  const avatar = useQuery(
+    api.face.getAvatar,
+    skipAuth ? "skip" : { castMember },
+  );
 
   const animatedStyle = useAnimatedStyle(() => {
     const isFrom = index === fromIndex.value;

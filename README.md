@@ -1,10 +1,10 @@
 # Future Selves
 
-<p align="center">
-  <img src="https://img.shields.io/badge/QVAC-Unleash_Edge_AI-6B4C9A?style=for-the-badge&logo=data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSIxMCIgc3Ryb2tlPSIjRjdEMzhCIiBzdHJva2Utd2lkdGg9IjIiLz48cGF0aCBkPSJNMTIgNnY2bDQgMiIgc3Ryb2tlPSIjRjdEMzhCIiBzdHJva2Utd2lkdGg9IjIiLz48L3N2Zz4=" alt="QVAC" /></a>
-</p>
-
 > **🏆 Firebase #BuildHybridAI 2026** — on-device *and* cloud inference through Firebase AI Logic
+>
+> **Live:** https://futureselves.vercel.app
+>
+> **30-second Judge Quickstart:** Click **"Step into Day 30"** — no signup. Toggle **Free ↔ Awakened** in the judge bar (the tier switch IS the inference-mode switch), tap **"Write live letter"** to generate a real letter through AI Logic, then read the **Inference Receipt** beneath the P.S. and open the **Inference log** to inspect asked-lane vs served-lane per request.
 > Free users' transmissions generate **on the device** (Gemini Nano via Chrome's Prompt API); Awakened subscribers get the **cloud-hosted** frontier model. The subscription tier decides the inference lane — see [`docs/firebase-hybrid-ai.md`](docs/firebase-hybrid-ai.md).
 >
 > *Previously submitted to the QVAC "Unleash Edge AI" hackathon (fully on-device via [QVAC](https://qvac.tether.io)) — that build is preserved but dormant, see [Submission build](#submission-build-historical-qvac).*

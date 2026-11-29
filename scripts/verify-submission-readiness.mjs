@@ -146,10 +146,10 @@ check("Devpost draft has no unfilled placeholders", false, () => {
   const path = "docs/devpost-submission.md";
   if (!existsSync(join(root, path))) return { ok: false, detail: `${path} missing` };
   const draft = read(path);
-  // `‹…›` in the status note is prose ("fill the four placeholders"), not one.
-  const open = (draft.match(/‹[^›]+›/g) ?? []).filter(
-    (m) => !m.includes("…") && !m.includes("youtube"),
-  );
+  // `‹…›` in the status note is prose ("fill the four placeholders"), not one —
+  // only the exact literal is excluded, so real placeholders like `‹https://…›`
+  // and `‹https://youtube.com/…›` are honestly reported as unfilled.
+  const open = (draft.match(/‹[^›]+›/g) ?? []).filter((m) => m !== "‹…›");
   return {
     ok: open.length === 0,
     detail: open.length === 0 ? "complete" : `fill: ${open.join(", ")}`,

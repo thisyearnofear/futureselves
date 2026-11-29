@@ -21,6 +21,7 @@ import {
 } from "firebase/ai";
 import { getFirebaseAI } from "@/lib/firebase";
 import { recordInference } from "@/lib/inference-telemetry";
+import { bytesToBase64, inlineAudioToWavBytes } from "@/lib/tts-wav";
 import type { CastMember } from "@/lib/futureself";
 
 /**
@@ -56,50 +57,9 @@ export interface SpeechResult {
   source: "ai_logic" | "unavailable";
 }
 
-// ─── PCM → WAV ────────────────────────────────────────────────────────────────
-// Gemini TTS returns raw 16-bit PCM (e.g. audio/L16;rate=24000). Wrap it in a
-// RIFF header so <audio> elements can play it.
-
-function base64ToBytes(b64: string): Uint8Array {
-  const bin = atob(b64);
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  return bytes;
-}
-
-function bytesToBase64(bytes: Uint8Array): string {
-  let bin = "";
-  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-  return btoa(bin);
-}
-
-function pcmToWavBytes(pcmB64: string, sampleRate: number): Uint8Array {
-  const pcm = base64ToBytes(pcmB64);
-  const header = new ArrayBuffer(44);
-  const v = new DataView(header);
-  const writeStr = (off: number, s: string) => {
-    for (let i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i));
-  };
-  writeStr(0, "RIFF");
-  v.setUint32(4, 36 + pcm.length, true);
-  writeStr(8, "WAVE");
-  writeStr(12, "fmt ");
-  v.setUint32(16, 16, true); // fmt chunk size
-  v.setUint16(20, 1, true); // PCM
-  v.setUint16(22, 1, true); // mono
-  v.setUint32(24, sampleRate, true);
-  v.setUint32(28, sampleRate * 2, true); // byte rate
-  v.setUint16(32, 2, true); // block align
-  v.setUint16(34, 16, true); // bits per sample
-  writeStr(36, "data");
-  v.setUint32(40, pcm.length, true);
-  const wav = new Uint8Array(44 + pcm.length);
-  wav.set(new Uint8Array(header));
-  wav.set(pcm, 44);
-  return wav;
-}
-
 // ─── Gemini TTS via AI Logic ──────────────────────────────────────────────────
+// The byte rules (already-WAV passthrough vs PCM wrapping) live in the pure
+// `lib/tts-wav.ts` so they are unit-testable.
 
 /**
  * Synthesize speech through Firebase AI Logic (premium path), returning
@@ -136,8 +96,6 @@ export async function synthesizeGeminiSpeechBytes(
     );
     const inline = part?.type === "inlineData" ? part.inlineData : undefined;
     if (!inline?.data) return null;
-    const rateMatch = /rate=(\d+)/.exec(inline.mimeType ?? "");
-    const rate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
     recordInference({
       surface: "tts",
       tier: "awakened",
@@ -147,7 +105,7 @@ export async function synthesizeGeminiSpeechBytes(
       latencyMs: Date.now() - startedAt,
       ok: true,
     });
-    return pcmToWavBytes(inline.data, rate);
+    return inlineAudioToWavBytes(inline.data, inline.mimeType);
   } catch (e) {
     console.warn("[FirebaseTTS] Gemini TTS failed:", e);
     recordInference({

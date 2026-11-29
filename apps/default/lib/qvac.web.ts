@@ -67,3 +67,42 @@ export function useQVACChat(_modelId?: string): UseQVACChatResult {
   const complete = useCallback(async () => null, []);
   return { complete, isReady: false };
 }
+
+export interface UseLocalEmbeddingsResult {
+  embed: (text: string) => Promise<Float32Array | null>;
+  isReady: boolean;
+}
+
+export function useLocalEmbeddings(_modelId?: string): UseLocalEmbeddingsResult {
+  const embed = useCallback(async () => null, []);
+  return { embed, isReady: false };
+}
+
+export function cosineSimilarity(a: Float32Array, b: Float32Array): number {
+  if (a.length !== b.length) return 0;
+  let dot = 0;
+  let normA = 0;
+  let normB = 0;
+  for (let i = 0; i < a.length; i++) {
+    dot += a[i]! * b[i]!;
+    normA += a[i]! * a[i]!;
+    normB += b[i]! * b[i]!;
+  }
+  const denom = Math.sqrt(normA) * Math.sqrt(normB);
+  return denom === 0 ? 0 : dot / denom;
+}
+
+export interface UseLoRAAdapterResult {
+  attach: (params: {
+    baseModelId: string;
+    adapterSrc: string;
+  }) => Promise<string | null>;
+  detach: (adapterId: string) => Promise<void>;
+  isAvailable: boolean;
+}
+
+export function useLoRAAdapter(): UseLoRAAdapterResult {
+  const attach = useCallback(async () => null, []);
+  const detach = useCallback(async () => {}, []);
+  return { attach, detach, isAvailable: false };
+}

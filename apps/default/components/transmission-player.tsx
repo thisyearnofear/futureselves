@@ -44,13 +44,14 @@ import {
   LetterTitle,
 } from "@/components/letter";
 import { WaveformScrubber } from "@/components/waveform";
-import { COLORS, TYPE } from "@/lib/design-tokens";
+import { COLORS, HAIRLINE, TYPE } from "@/lib/design-tokens";
 import { revealDelayMs } from "@/lib/reveal-timing";
 import { mendNote } from "@/lib/letter-mends";
 import { isFirebaseMode, isLocalMode } from "@/lib/ai";
 import {
   openInferencePanel,
   readLaneEnvironment,
+  useLatestTransmissionRecord,
 } from "@/lib/inference-telemetry";
 import { useReduceMotion } from "@/hooks/use-reduce-motion";
 import { useLocalTTS } from "@/lib/qvac";
@@ -211,6 +212,16 @@ interface TransmissionPlayerProps {
    * as filed, and a mend is a fact about the moment it arrived.
    */
   struck?: string[];
+  /**
+   * Where the confession went — the receipt reports the boundary honestly.
+   * `reflectConfessionLocally` either reflected it on-device or held it
+   * local; either way zero bytes left the machine.
+   */
+  confessionPrivacy?: {
+    status: "reflected" | "held_local";
+    line?: string;
+    reason?: string;
+  } | null;
   onSaveResponse: (payload: {
     reaction?: "landed" | "not_quite" | "did_it" | "keep_close";
     replyNote?: string;
@@ -222,6 +233,7 @@ export function TransmissionPlayer({
   isSavingResponse,
   wordAnswer,
   struck,
+  confessionPrivacy,
   onSaveResponse,
 }: TransmissionPlayerProps) {
   const [isReplyOpen, setIsReplyOpen] = useState(Boolean(transmission.response?.replyNote));
@@ -467,6 +479,14 @@ export function TransmissionPlayer({
                   <Text style={styles.postscriptText}>{transmission.cliffhanger}</Text>
                 </View>
               </AnimatedReanimated.View>
+              {/* The inference receipt — one honest line under the letter
+                  (docs/design.md § The letter): which lane wrote it, which
+                  model, and whether any bytes left the machine. Tapping it
+                  opens the session log, where the same claim is per-request. */}
+              <InferenceReceipt
+                confessionPrivacy={confessionPrivacy}
+                source={transmission.inferenceSource}
+              />
             </>
           ) : null}
         </>
@@ -599,6 +619,78 @@ export function TransmissionPlayer({
 }
 
 // ─── Arrival Sequence ────────────────────────────────────────────────────────
+
+/**
+ * The receipt under the letter — one quiet line of evidence.
+ *
+ * The hybrid split is the claim this build is submitted on; the receipt is
+ * where the claim is kept honest at the artifact itself. It states the lane
+ * that wrote the letter and whether any bytes left the machine, never a
+ * promise: a letter with no live source says it is archived, and a failure
+ * is shown as a failure by the chamber, not disguised as a template.
+ */
+function InferenceReceipt({
+  source,
+  confessionPrivacy,
+}: {
+  source: string | null;
+  confessionPrivacy?: {
+    status: "reflected" | "held_local";
+    line?: string;
+    reason?: string;
+  } | null;
+}) {
+  const latestRecord = useLatestTransmissionRecord();
+  const isAwakened = useIsAwakened();
+
+  let line: string;
+  if (source === "on_device") {
+    line = "Written on this machine · Gemini Nano · 0 bytes sent";
+  } else if (source === "in_cloud") {
+    const model =
+      latestRecord?.model ??
+      (isAwakened ? "gemini-3.8-flash" : "gemini-3.5-flash-lite");
+    const latency =
+      latestRecord && latestRecord.latencyMs > 0
+        ? ` · ${(latestRecord.latencyMs / 1000).toFixed(1)}s`
+        : "";
+    line = `Written via Firebase · ${model} · ${
+      isAwakened ? "Awakened cloud lane" : "cloud fallback"
+    }${latency}`;
+  } else {
+    line = "Archived transmission · tap to inspect live lane";
+  }
+
+  const confessionLine = confessionPrivacy
+    ? confessionPrivacy.status === "reflected" && confessionPrivacy.line
+      ? `Confession reflected on this machine · "${confessionPrivacy.line}"`
+      : "Confession held local · 0 bytes sent"
+    : null;
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Inference receipt. Open the inference log."
+      onPress={openInferencePanel}
+      style={({ pressed }) => [
+        styles.letterMeasure,
+        styles.receipt,
+        pressed && styles.pressed,
+      ]}
+    >
+      <View style={styles.receiptRule} />
+      <View style={styles.receiptRow}>
+        <View style={styles.receiptCopy}>
+          <Text style={styles.receiptText}>{line}</Text>
+          {confessionLine ? (
+            <Text style={styles.receiptText}>{confessionLine}</Text>
+          ) : null}
+        </View>
+        <Text style={styles.receiptLink}>Inspect ›</Text>
+      </View>
+    </Pressable>
+  );
+}
 
 interface ArrivalSequenceProps {
   status: TransmissionState["status"];
@@ -2111,6 +2203,40 @@ const styles = StyleSheet.create({
     height: 1,
     width: 28,
     backgroundColor: "rgba(247,211,139,0.35)",
+  },
+  // Same vocabulary as the P.S.: a hairline and quiet marks on the measure —
+  // evidence, not a chip (docs/design.md § The letter).
+  receipt: {
+    marginTop: 10,
+  },
+  receiptRule: {
+    height: 1,
+    width: "100%",
+    backgroundColor: HAIRLINE,
+  },
+  receiptRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
+    gap: 12,
+    paddingTop: 8,
+  },
+  receiptCopy: {
+    flex: 1,
+    gap: 3,
+  },
+  receiptText: {
+    color: "#8C93AE",
+    fontSize: 10.5,
+    letterSpacing: 1.2,
+    lineHeight: 15,
+    textTransform: "uppercase",
+  },
+  receiptLink: {
+    color: "#8C93AE",
+    fontSize: 10.5,
+    letterSpacing: 1.2,
+    textTransform: "uppercase",
   },
   mendWrap: {
     width: "100%",

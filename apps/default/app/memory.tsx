@@ -13,6 +13,7 @@ import type { CastMember } from "@/lib/futureself";
 import { BottomNav } from "@/components/bottom-nav";
 import { COLORS, HAIRLINE, TYPE } from "@/lib/design-tokens";
 import { ScreenGrain } from "@/components/ui/night-grain";
+import { useDemoMemoryLedger, useDemoTimelineActive } from "@/lib/demo-timeline";
 
 /**
  * memory.tsx — "what the line remembers".
@@ -36,7 +37,13 @@ import { ScreenGrain } from "@/components/ui/night-grain";
 export default function MemoryScreen() {
   const router = useRouter();
   const [dateKey] = useState(() => getLocalDateKey());
-  const ledger = useQuery(api.memory.getMemoryLedger, {});
+  const demoActive = useDemoTimelineActive();
+  const demoLedger = useDemoMemoryLedger();
+  const queriedLedger = useQuery(
+    api.memory.getMemoryLedger,
+    demoActive ? "skip" : {},
+  );
+  const ledger = demoActive ? demoLedger : queriedLedger;
   // Kept for parity with the home screen's date-keyed queries; this screen
   // reads history rather than today, so it does not depend on the value.
   void dateKey;
