@@ -7,24 +7,20 @@
  * 1. Open Graph / Twitter tags, so links to the site preview properly.
  * 2. The Chrome Origin-Trial meta tag, when a token is supplied.
  *
- * ## Why the Origin-Trial tag exists at all
+ * ## Why the Origin-Trial tag still exists
  *
- * The on-device lane (`PREFER_ON_DEVICE`, Gemini Nano via the Prompt API) is a
- * Chrome *experimental* feature. Flags work on `localhost` with no ceremony, but
- * a real origin such as `futureselves.vercel.app` only gets `LanguageModel`
- * defined if it serves an Origin-Trial token. Without it the app does not crash
- * or warn — `LanguageModel` is simply undefined, the SDK silently falls back,
- * and every request reports `inferenceSource: "in_cloud"`. The single claim this
- * project is submitted on becomes invisible, and nothing in the UI looks broken.
- *
- * Provide the token and it is injected automatically:
+ * Current desktop Chrome exposes the base Prompt API on the open web with no
+ * token. This hook is kept only for older Chrome/origin-trial builds: if a token
+ * is supplied, it is injected automatically:
  *
  *   EXPO_PUBLIC_ORIGIN_TRIAL_TOKEN="<long token from the trial console>"
  *
  * It is a public string (it ships in the HTML), but it is scoped to one origin
  * and expires, so it lives in the environment rather than in source. A header
  * works too (`Origin-Trial` in `vercel.json`); this keeps the token in one place
- * and needs no dashboard edit.
+ * and needs no dashboard edit. Absence of the token is not a failure on current
+ * Chrome; Nano availability is now bounded by hardware, disk, network, browser
+ * setting, and enterprise policy.
  */
 
 const fs = require("fs");
@@ -54,8 +50,8 @@ if (!html.includes("og:title")) {
   console.log("ℹ️  OG meta tags already present");
 }
 
-// Origin Trial — Chrome's Prompt API (on-device Gemini Nano) needs this to exist
-// on any origin that is not localhost.
+// Origin Trial — legacy escape hatch for older Chrome builds. Current Chrome
+// exposes the base Prompt API on the open web without this tag.
 const trialToken = (process.env.EXPO_PUBLIC_ORIGIN_TRIAL_TOKEN || "").trim();
 if (trialToken) {
   if (html.includes('http-equiv="origin-trial"')) {
@@ -67,7 +63,7 @@ if (trialToken) {
     );
     changed = true;
     console.log(
-      "✅ Origin-Trial meta injected — on-device Gemini Nano can now fire on this origin",
+      "✅ Legacy Origin-Trial meta injected for older Chrome builds",
     );
   }
 } else {

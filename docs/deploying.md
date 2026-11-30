@@ -292,8 +292,10 @@ every visitor got the legacy pipeline while local builds were perfect.
 Both are now facts in source: `apps/default/lib/firebase-config.ts` holds the
 public web config (identifiers, not credentials — App Check and rules are the
 access control), `getAIProvider()` reads it, and `turbo.json` declares `globalEnv`
-so nothing is stripped silently. The App Check debug token stays in the
-environment because that one *is* a credential.
+so nothing is stripped silently. The App Check debug token is a credential and
+must stay out of Vercel/production env; production web code ignores it even if
+it is present, so it cannot replace the registered reCAPTCHA Enterprise provider
+or be embedded in the public bundle.
 
 Verify a deployed build's mode the same way as its backend URL — probe the bundle:
 
@@ -304,6 +306,9 @@ curl -s https://futureselves.vercel.app/_expo/static/js/web/<that-file> \
 ```
 
 A bundle without that string is not a hybrid build, whatever the dashboard says.
+If a local debug token exists, also verify it did not leak into the production
+bundle (`grep -F "$EXPO_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN" <that-file>` must
+find nothing).
 
 ## Post-deploy check (human, five minutes)
 
@@ -313,6 +318,8 @@ app".
 
 | Check | What it proves | Fails if |
 |---|---|---|
+| Direct `/archive`, `/memory`, `/constellation` while signed out | deep links render the entry scene rather than a blank root | a protected Convex query fires before auth state is known |
+| Direct `/archive?demo=day30` | demo deep links render the seeded archive without Convex | judge mode accidentally falls through to authenticated queries |
 | Archive → **What the line remembers** | `memory.getMemoryLedger` exists and reads the ledger | the ledger query is missing (exactly what was broken on 2026-11-24) |
 | Open a letter on a day *after* you wrote back | `continuity.epigraphQuote`/`epigraphLabel` are computed and returned | the client shows a letter with no epigraph ever — validator rejected the field |
 | Answer the move, reload the page | `todayChoice` is in the state return; the close stays closed | the page asks you to answer again |
@@ -321,6 +328,15 @@ app".
 | RevenueCat webhook matrix (§6) | route, secret and entitlement sync path are live | 500 = paused deployment; 401 with the right secret = scheme/secret mismatch |
 
 ## Deploy record
+
+**2026-11-30 — deep-link entrance + App Check hardening (`a8a66b9`).** Direct
+signed-out entry to `/archive`, `/memory` and `/constellation` now renders the
+entry scene rather than crashing on protected Convex reads; `?demo=day30` deep
+links render their seeded surfaces. Production web builds now ignore the App
+Check debug-token env var, and the inference panel reports rejected reCAPTCHA
+attestation instead of merely reporting that a key is configured. Verified live:
+signed-out `/archive` rendered the entrance, all three demo deep links rendered,
+and the deployed bundle hash matched the locally exported production build.
 
 **2026-11-24 (later) — prod rebuilt as `kindly-corgi-249`.** Old prod
 `useful-fly-881` was paused and orphaned (not owned by this account, owning plan

@@ -4,9 +4,9 @@
  * Opens from the transmission pill. Shows, for this session:
  * - which lane each AI Logic request actually took (`on_device` vs `in_cloud`),
  *   what we asked for, the model, and the latency;
- * - the three environment facts that silently decide whether on-device can
- *   fire at all — provider mode, App Check credential, Prompt API presence,
- *   and whether an Origin-Trial meta tag is present.
+ * - the environment facts that silently decide whether a lane can fire at
+ *   all — provider mode, App Check credential/attestation failure, Prompt API
+ *   presence, and Nano availability.
  *
  * This is diagnostics, not analytics: nothing is persisted, nothing leaves
  * the device, and no prompt or response content is recorded. Keeping it

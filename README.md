@@ -4,8 +4,8 @@
 >
 > **Live:** https://futureselves.vercel.app
 >
-> **30-second Judge Quickstart:** Click **"Step into Day 30"** — no signup. Toggle **Free ↔ Awakened** in the judge bar (the tier switch IS the inference-mode switch), tap **"Write live letter"** to generate a real letter through AI Logic, then read the **Inference Receipt** beneath the P.S. and open the **Inference log** to inspect asked-lane vs served-lane per request.
-> Free users' transmissions generate **on the device** (Gemini Nano via Chrome's Prompt API); Awakened subscribers get the **cloud-hosted** frontier model. The subscription tier decides the inference lane — see [`docs/firebase-hybrid-ai.md`](docs/firebase-hybrid-ai.md).
+> **30-second Judge Quickstart:** Click **"Step into Day 30"** — no signup. Toggle **Free · Device first ↔ Awakened · Cloud first** in the judge bar (the tier switch chooses the preferred inference mode), tap **"Write live letter"** to generate a real letter through AI Logic, then read the **Inference Receipt** beneath the P.S. and open the **Inference log** to inspect asked-lane vs served-lane per request.
+> The Free lane is **device first**: when Chrome makes Gemini Nano available, transmissions generate **on the device**; otherwise the app degrades honestly to the cloud lane and the receipt says so. Awakened subscribers get the **cloud-hosted** frontier model first. The subscription tier decides the preferred inference lane — see [`docs/firebase-hybrid-ai.md`](docs/firebase-hybrid-ai.md).
 >
 > *Previously submitted to the QVAC "Unleash Edge AI" hackathon (fully on-device via [QVAC](https://qvac.tether.io)) — that build is preserved but dormant, see [Submission build](#submission-build-historical-qvac).*
 
@@ -36,11 +36,11 @@ getGenerativeModel(getFirebaseAI(), {
 
 Every response reports `response.inferenceSource` (`"on_device"` / `"in_cloud"`), which is persisted on the transmission row and shown to the user as a pill — so the hybrid split is visible per request, not just claimed in a README.
 
-**Tapping the pill opens the inference log** (`lib/inference-telemetry.ts` + `components/inference-lane-panel.tsx`): every request this session, the lane that actually served it versus the lane requested, the model, the latency, and the environment facts that silently decide whether on-device can fire — provider mode, App Check credential, Chrome Prompt API presence, Nano availability, Origin-Trial meta. It is in-memory only: nothing is persisted and no prompt or response content is recorded.
+**Tapping the pill opens the inference log** (`lib/inference-telemetry.ts` + `components/inference-lane-panel.tsx`): every request this session, the lane that actually served it versus the lane requested, the model, the latency, and the environment facts that silently decide whether on-device can fire — provider mode, App Check credential/attestation failure, Chrome Prompt API presence, and Nano availability. It is in-memory only: nothing is persisted and no prompt or response content is recorded.
 
 `npm run verify:submission` runs the pre-flight for the hackathon entry (licence, README runtime evidence, hybrid call site, no retired model ids, no ungated third-party AI path, Devpost placeholders).
 
-**Run it in firebase mode:** set `EXPO_PUBLIC_AI_PROVIDER=firebase` plus the five `EXPO_PUBLIC_FIREBASE_*` identifiers and an App Check debug token (see `.env.example`), then `npx expo start --web`. On Chrome desktop ≥139, enable `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input` — on a real origin you need an `Origin-Trial` token instead, because the Prompt API is still gated in Chrome stable.
+**Run it in firebase mode:** set `EXPO_PUBLIC_AI_PROVIDER=firebase` plus the five `EXPO_PUBLIC_FIREBASE_*` identifiers (see `.env.example`), then `npx expo start --web`. The production web App Check key is committed; a debug token is optional for development/native and is ignored in production web bundles. On current desktop Chrome (148+) the Prompt API is exposed on the open web — no flag or Origin-Trial token — but Nano availability still depends on hardware, free disk, network, enterprise policy, and Chrome's on-device-AI setting.
 
 ## Start here
 

@@ -84,7 +84,7 @@ A read-only audit on 2026-11-23 found two non-AI-Logic generative paths still re
 
 The hybrid split is the entry. If it isn't observable in the artifact, the submission reads as "a Gemini app" no matter how good the code is. Three requirements, all mandatory:
 
-1. **`EXPO_PUBLIC_AI_PROVIDER=firebase` in the deployed build.** `lib/ai.ts` returns `cloud` on web without it, so the Firebase lane never executes. Set it in the Vercel project env plus the five Firebase identifiers, then confirm on a cold visit. **Do not set `EXPO_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN` in production/Vercel**: if present it takes precedence over the production reCAPTCHA Enterprise provider and is embedded in the client bundle. Keep that token local-only.
+1. **`EXPO_PUBLIC_AI_PROVIDER=firebase` in the deployed build.** `lib/ai.ts` returns `cloud` on web without it, so the Firebase lane never executes. Set it in the Vercel project env plus the five Firebase identifiers, then confirm on a cold visit. **Do not set `EXPO_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN` in production/Vercel**: production web code now ignores it even if present, but keeping it out of hosted env avoids caching confusion and removes the risk of a future regression embedding a credential. Keep that token local-only.
 2. **The Chrome Prompt API on the hosted origin.** *Updated 2026-11-29:* modern desktop Chrome (verified on Chrome 156/158) exposes `LanguageModel` as GA — **no Origin-Trial meta token is required anymore**, so the earlier trial-registration step is obsolete. The honest boundary now is hardware: machines with insufficient VRAM/RAM report `unavailable`, and `PREFER_ON_DEVICE` degrades cleanly to the cloud fallback — visible per-request in the lane panel — while the personal confession stays `ONLY_ON_DEVICE` (`held local`, 0 bytes sent) regardless.
 3. **The `inferenceSource` pill on every transmission** — already implemented (`transmission-player.tsx`), and it is the honest proof: "On your device" (green) vs "Firebase" (cloud).
 
@@ -245,12 +245,13 @@ QVAC path; the client call site moved from `internal.game.*` to
 
 `EXPO_PUBLIC_FIREBASE_API_KEY / _AUTH_DOMAIN / _PROJECT_ID / _APP_ID /
 _MESSAGING_SENDER_ID` — client-safe identifiers, protected by App Check.
-`EXPO_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN` (dev). The production App Check
-key is **committed**, not an env var: `FIREBASE_APPCHECK_SITE_KEY` in
-`lib/firebase-config.ts` (a reCAPTCHA **Enterprise** key id, provisioned
-2026-11-24 — see *App Check* above). Both `EXPO_PUBLIC_*` names still work as
-overrides. `EXPO_PUBLIC_FIREBASE_CLOUD_MODEL_FREE / _PREMIUM` — optional model
-overrides.
+`EXPO_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN` (development/native only;
+production web ignores it). The production App Check key is **committed**, not
+an env var: `FIREBASE_APPCHECK_SITE_KEY` in `lib/firebase-config.ts` (a
+reCAPTCHA **Enterprise** key id, provisioned 2026-11-24 — see *App Check*
+above). `EXPO_PUBLIC_FIREBASE_APPCHECK_SITE_KEY` is only a fallback if that
+committed constant is empty. `EXPO_PUBLIC_FIREBASE_CLOUD_MODEL_FREE / _PREMIUM`
+are optional model overrides.
 
 ## Inference audit (all-AI-through-AI-Logic)
 
@@ -320,7 +321,8 @@ Open — blocking:
 Open — non-blocking:
 
 - [x] **Per-request inference panel** — `lib/inference-telemetry.ts` + `components/inference-lane-panel.tsx`, opened by tapping the transmission pill. Shows the lane that actually served each request (asked vs. served), model, latency, and the environment facts that silently decide whether on-device can fire at all: provider mode, App Check credential/attestation failure, Prompt API presence, and Nano availability. In-memory only — no persistence, no content recorded
-- [x] **Production App Check** — registered under Fraud Defense with a reCAPTCHA Enterprise key; live transmission verified `inferenceSource: "in_cloud"` (2026-11-24). Classic reCAPTCHA v3 is no longer registrable for new web apps. See *App Check* section above
+- [x] **Production App Check** — registered under Fraud Defense with a reCAPTCHA Enterprise key; a live transmission was verified `inferenceSource: "in_cloud"` on 2026-11-24, and on 2026-11-30 the Enterprise token exchange returned HTTP 200 from a normal-user-agent headed Chrome run. Attestation remains browser-risk-scored: datacenter/headless automation can fail even when project registration is correct. Classic reCAPTCHA v3 is no longer registrable for new web apps. See *App Check* section above
+- [x] **Production App Check hardening + deep-link entrances** — 2026-11-30 (`a8a66b9`): production web ignores any debug-token env var, the panel surfaces rejected reCAPTCHA attestation, and signed-out/demo deep links to `/archive`, `/memory`, `/constellation` render instead of blanking on protected Convex reads. Verified on the deployed site
 - [ ] Android App Check (Play Integrity) — out of scope for a Web-only submission; the Android app still reads "Not registered"
 - [ ] Google quota form for billing-required image models (`gemini-3.1-flash-image`, `gemini-nano-banana-2.1`) — sprint deadlines were Nov 18 / **Nov 25**. If not granted, keep avatar generation out of the demo path
 - [ ] Server prompt templates (protects prompt IP, centralises model-name churn)
@@ -335,13 +337,15 @@ Closed by decision, not by work:
 
 **Target: submit Nov 27, not Nov 30.** Everything after the 27th becomes
 buffer, and a submission filed early can still be edited up to the deadline —
-an unfiled one scores nothing. If the origin trial or the Vercel env slips,
-submit anyway with cloud-only and say so in the write-up: a working entry in
-the right mode beats a perfect entry that misses the window.
+an unfiled one scores nothing. If Prompt API availability or the Vercel env
+slips, submit anyway with cloud-only and say so in the write-up: a working
+entry in the right mode beats a perfect entry that misses the window. (The
+origin-trial concern named in the original plan later became obsolete when the
+Prompt API shipped GA on current Chrome.)
 
 | Day | Work | Why this order |
 |---|---|---|
-| **Nov 23** | Vercel env → firebase mode; origin-trial registration + header; quota form; TTS model fix | Nothing else matters if the judge sees a cloud pill |
+| **Nov 23** | Vercel env → firebase mode; Prompt API registration research; quota form; TTS model fix | Nothing else matters if the judge sees a cloud pill |
 | **Nov 24** | ~~Close the rules leaks~~ **done Nov 23** — pulled forward | Pass/fail gate at Stage One |
 | **Nov 25** | ~~Web readiness + inference panel~~ **done Nov 23** — pulled forward. Use the slot for the smoke test instead | Turns the worst failure mode (silent hang) into a demo asset |
 | **Nov 26** | Devpost text is drafted in `docs/devpost-submission.md` — fill four placeholders, paste, save as draft. Then prove the deployed build on a second machine | Filing early is the whole point; a saved draft is one click from done |
@@ -357,9 +361,9 @@ Full shot-by-shot with narration lines lives in `docs/devpost-submission.md`.
 The beats, in order:
 
 1. **0:00–0:20** — the problem: a daily ritual means per-user inference cost that repeats forever; users are confessing things they'd never type into a chatbot.
-2. **0:20–1:10** — free tier: onboarding → check-in word → transmission arrives with the green **"On your device"** pill. Say the number: marginal cost ≈ 0, nothing leaves the machine.
-3. **1:10–1:25** — **tap the pill**: the inference panel. Provider `firebase`, App Check present, Prompt API present, Nano `available`, and one request row reading **on device** with its latency. This is the proof shot — it converts a claim into a measurement, and it also proves the fallback *didn't* fire.
-4. **1:25–1:50** — DevTools → Offline → receive again → it still works. The beat no other entry will have.
+2. **0:20–1:10** — free tier: onboarding → check-in word → transmission arrives with the green **"On your device"** pill on hardware where Nano is available. Say the number: marginal cost ≈ 0, nothing leaves the machine. If the recording machine reports Nano `unavailable`, do not fake this beat — show the honest cloud receipt and keep the VO's "when it can be" hedge.
+3. **1:10–1:25** — **tap the pill**: the inference panel. Provider `firebase`, App Check present, Prompt API present, Nano availability, and — on hardware where Nano is actually available — one request row reading **on device** with its latency. This is the proof shot when the machine supports it: it converts a claim into a measurement, and it also proves the fallback *didn't* fire. On insufficient hardware, do not fake the row; the panel should honestly show `unavailable` plus the cloud-served request.
+4. **1:25–1:50** — DevTools → Offline → receive again → it still works, but only on a machine where the on-device row was real. The beat no other entry will have; skip it rather than implying cloud fallback is offline inference.
 5. **1:50–2:15** — paywall → **"Firebase"** pill, visibly better prose; tap the pill again to show the same log now reading `cloud` with the model id. "The entitlement IS the inference mode."
 6. **2:15–2:45** — Awakened-only "Speak back": live voice conversation with the future self (Gemini Live API).
 7. **2:45–3:00** — one SDK, one call site, two lanes, and the billing tier decides which.

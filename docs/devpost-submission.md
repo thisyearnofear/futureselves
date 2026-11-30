@@ -34,8 +34,9 @@ No signup, no install — Chrome on desktop:
    Day 30"** on the landing page). You land inside Maya's lived-in Day-30
    timeline — Sunday letter, six-voice constellation, seven-letter archive,
    memory ledger.
-2. In the judge bar, toggle **Free (`PREFER_ON_DEVICE`) ↔ Awakened
-   (`PREFER_IN_CLOUD`)** — the entitlement rewires the inference lane live.
+2. In the judge bar, toggle **Free · Device first (`PREFER_ON_DEVICE`) ↔
+   Awakened · Cloud first (`PREFER_IN_CLOUD`)** — the entitlement rewires the
+   preferred inference lane live; the receipt still reports which lane served.
 3. Click **"Write live letter"**, give today one word, and a real letter is
    generated in front of you.
 4. Read the **Inference Receipt** beneath the `P.S.` — exact lane, model,
@@ -62,16 +63,16 @@ architecture where the billing tier *is* the inference lane:
 
 | Tier | Lane | Effect |
 |---|---|---|
-| Free | `PREFER_ON_DEVICE` — Gemini Nano via Chrome's Prompt API | ~zero marginal cost, works offline, nothing leaves the machine |
+| Free | `PREFER_ON_DEVICE` — Gemini Nano via Chrome's Prompt API | when Nano is available: ~zero marginal cost, works offline, nothing leaves the machine; otherwise the cloud fallback is honestly receipted |
 | Awakened | `PREFER_IN_CLOUD` — `gemini-3-flash-preview` (degrades `gemini-3.8-flash` → `gemini-3.5-flash-lite`) | better prose, and unlocks the live-voice conversation |
 
 One SDK, one call site (`getGenerativeModel(ai, { mode })`), two lanes, and
 `response.inferenceSource` tells the user which one served them — persisted on
 the row and shown as a pill: **"On your device"** or **"Firebase."** Tap the
 pill and you get the session's inference log: every request, the lane that
-actually served it, the model, the latency, and whether App Check, the Prompt
-API and the origin trial are in place. The claim is checkable, per request,
-not a line in a README.
+actually served it, the model, the latency, and whether App Check attestation
+and the Prompt API are available. The claim is checkable, per request, not a
+line in a README.
 
 ## How I used Firebase AI Logic
 
@@ -213,8 +214,12 @@ fully-on-device build.
    (`gemini-3-flash-preview` → `gemini-3.8-flash` → `gemini-3.5-flash-lite`)
    with 2048-token thinking headroom, a WAV-passthrough fix for
    `gemini-3.8-flash-tts` (`lib/tts-wav.ts`), a Spark `ensureAvatar` guard, SPA
-   rewrites in `vercel.json`, and web `/archive` + `AvatarReveal` fixes; and the
-   2:09 1920×1080 `#BuildHybridAI` demo film rendered at
+   rewrites in `vercel.json`, and web `/archive` + `AvatarReveal` fixes; the
+   Nov 30 follow-up (`a8a66b9`) fixed signed-out and `?demo=day30` deep links
+   so they render an entrance/seeded surface instead of blanking, kept
+   production web on reCAPTCHA Enterprise even if a debug-token env var is
+   present, and made rejected App Check attestation visible in the inference
+   panel; and the 2:09 1920×1080 `#BuildHybridAI` demo film rendered at
    `video/hybrid-ai-demo/renders/hybrid-ai-demo_2026-11-29_21-50-19.mp4`.
 
 Commits are in the repo history; `git log --since=2026-11-11` is the receipt.
@@ -228,10 +233,13 @@ Commits are in the repo history; `git log --since=2026-11-11` is the receipt.
   hybrid claim I couldn't stand behind on two platforms — the rules prefer an
   outstanding single-platform app to a shaky multi-platform one, and a native
   bridge is the documented fast follow.
-- **Flags don't work off localhost.** The Prompt API needs an Origin-Trial
-  token on a real origin; without it `LanguageModel` is undefined and
-  `PREFER_ON_DEVICE` silently becomes cloud-only. Diagnosing that silent
-  fallback is what produced the environment block in the lane panel.
+- **The Prompt API's real gate moved.** While building, the open question was
+  flags and origin-trial tokens; by current desktop Chrome the base API is GA
+  with no token, and the honest boundary is hardware, free disk, enterprise
+  policy, and Chrome's on-device-AI setting. Those machines report
+  `LanguageModel.availability() === "unavailable"`, so `PREFER_ON_DEVICE`
+  degrades to cloud. Diagnosing that silent fallback is what produced the
+  environment block in the lane panel.
 - **Structured output across two very different models.** Nano wants a
   `responseConstraint`; Gemini wants `responseMimeType: application/json`.
   Keeping one parser meant constraining both sides and testing the repair path
@@ -282,10 +290,10 @@ Recipe and the human check: `docs/deploying.md`.
 |---|---|---|
 | 0:00 | Title card: "Future Selves — the subscription tier is the inference mode" | — |
 | 0:08 | The problem: a daily ritual means inference cost that repeats forever. Cut to the app's daily loop | "Most AI apps pay per user, once. This one pays per user, every single day." |
-| 0:20 | Onboarding → check-in word → **Receive** | "Free users get the same ritual, generated on their own machine." |
-| 0:35 | Transmission arrives; **"On your device"** pill | "Gemini Nano, through Firebase AI Logic's hybrid SDK — on the device, not the cloud." |
-| 0:50 | **Tap the pill** → inference panel: provider, App Check, Prompt API, Nano `available`, and the request row reading `on device` | "The SDK tells you which lane served each request — and I log it. This is that log. On device, 1.2 seconds, zero bytes over the wire." |
-| 1:10 | DevTools → **Offline** → receive again → it still works | "Same request, no network." |
+| 0:20 | Onboarding → check-in word → **Receive** | "Free users get the same ritual, device-first — generated on their own machine when Chrome makes Nano available." |
+| 0:35 | Transmission arrives; **"On your device"** pill when Nano is available | "Gemini Nano, through Firebase AI Logic's hybrid SDK — on the device when the machine can serve it, with the receipt proving which lane actually wrote." |
+| 0:50 | **Tap the pill** → inference panel: provider, App Check, Prompt API, Nano availability, and — on supported hardware — the request row reading `on device` | "The SDK tells you which lane served each request — and I log it. This is that log. On device, 1.2 seconds, zero bytes over the wire." |
+| 1:10 | DevTools → **Offline** → receive again → it still works, only when the on-device row was real | "Same request, no network." |
 | 1:25 | Paywall → subscribe → receive → **"Firebase"** pill, visibly better prose | "Awakened moves the same call to gemini-3-flash-preview. One boolean, two lanes." |
 | 1:50 | Tap pill again: log now shows the cloud row, model id, latency | "The entitlement *is* the inference mode." |
 | 2:05 | **"Speak back"** — live voice with the future self (Awakened, web) | "Awakened also unlocks this: an actual conversation with the voice." |
