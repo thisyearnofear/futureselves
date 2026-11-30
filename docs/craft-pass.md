@@ -965,3 +965,49 @@ The rows are still rectangular shells rather than a true overlapping drawer;
 the related-signals module inside an opened row still uses the older reporting
 visual language; and the weekly card has not yet been re-staged. Those are
 later Night Desk passes, not silent completions claimed here.
+
+# Craft pass 24 — Today opens on the object, not the explanation
+
+> `components/futureself-home-sections.tsx` (`HeroSection`). Rules ratified in
+> `docs/design.md` § Positioning and § Motion budget.
+
+## Baseline — the first screen narrated the ritual before staging it
+
+The Day-30 hero opened as a bordered dashboard card: a status pill, a truncated
+north-star pill, the product thesis, a second explanatory sentence, then a
+nested voice row with a 44px circular avatar and another instruction. Before
+the letter or the act, the screen had already spent roughly forty interface
+words saying what the scene could have shown.
+
+## Change
+
+- The hero is no longer a card. Its border, panel fill, padding bulk and heavy
+  shadow are removed so the night background becomes the desk rather than a
+  framed dashboard. The divergence band is now a fine thread, not a glowing
+  card edge.
+- Tonight's canonical object is the first large visual act: 112px, square in
+  the object-portrait treatment introduced by the archive pilot, seated in a
+  restrained warm pool rather than a generic glowing orb.
+- The voice is named in one factual line: `FUTURE SELF · answering
+  “threshold”`. When no letter exists, the same line becomes `waiting for your
+  first word` or `the line is quiet`; the old What/Why/How primer block and the
+  nested voice-card are gone.
+- The thesis and instruction are compressed to two short lines: `A letter from
+  a self who made it.` and `One word. One letter. One choice.` The hero now
+  stays inside the Night Desk copy budget even with the north-star pill and
+  utility marks present.
+
+## Verification
+
+- `npx tsc --noEmit -p apps/default/tsconfig.json`: clean.
+- `npm run build`: clean production web export.
+- Browser-checked `/` in Day-30 judge mode at desktop and mobile widths: the
+  object renders large and legible, the compressed copy fits, and the hero no
+  longer reads as a bordered card.
+
+## Remaining debts deliberately left in place
+
+The north-star pill still truncates awkwardly, the judge bar is not yet part
+of the Night Desk visual grammar, and the Sunday letter still begins with a
+conventional section header. The receive/wait/arrival states below the hero
+are Passes 2–3, not completed here.

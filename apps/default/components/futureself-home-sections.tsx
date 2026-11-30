@@ -233,11 +233,63 @@ interface NextUnlock {
   castMember?: string;
 }
 
+const nightDeskHeroStyles = StyleSheet.create({
+  hero: {
+    backgroundColor: "transparent",
+    borderWidth: 0,
+    boxShadow: "none",
+    overflow: "visible",
+    paddingHorizontal: 8,
+    paddingTop: 20,
+    paddingBottom: 10,
+  },
+  objectStage: {
+    width: 150,
+    height: 150,
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 2,
+    marginBottom: -2,
+  },
+  objectHalo: {
+    position: "absolute",
+    width: 150,
+    height: 150,
+    borderRadius: 75,
+    backgroundColor: COLORS.goldTint,
+  },
+  bandTint: {
+    height: 1,
+    opacity: 0.55,
+  },
+  voiceLine: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 7,
+    maxWidth: 420,
+  },
+  voiceName: {
+    color: COLORS.gold,
+    fontSize: 11,
+    fontWeight: "700",
+    letterSpacing: 1.2,
+    lineHeight: 16,
+    textTransform: "uppercase",
+  },
+  voiceFact: {
+    color: COLORS.muted,
+    fontSize: 13,
+    lineHeight: 18,
+  },
+});
+
 interface HeroSectionProps {
   // No `hasTransmissionToday`: the hero states the product, never the day's
   // state. The arc below it is the only state reporter (pass 10).
   // First-principles fix (Nov 2026): the hero still states the product, but it
-  // also names tonight's speaker — face + name + one plain story line — so no
+  // also names tonight's speaker — object + name + one plain fact line — so no
   // screen is ever a stranger talking about nothing (docs/design.md § Every beat shows its speaker).
   persona: PersonaState | null;
   isDebugMode: boolean;
@@ -249,9 +301,8 @@ interface HeroSectionProps {
   /** Tonight's seed word, quoted back in plain language. */
   todayWord?: string | null;
   /**
-   * True only while the line has no letters at all. The What/Why/How primer is
-   * a first-run explainer; gating it on "no letter *today*" re-taught the
-   * product to a returning reader every single morning.
+   * True only while the line has no letters at all. First run changes the one
+   * factual line under the object; it does not add an explainer block.
    */
   isFirstRun?: boolean;
   onDebugTap: () => void;
@@ -295,12 +346,13 @@ export function HeroSection({
   return (
     <Animated.View
       entering={Platform.OS === "web" ? undefined : FadeInUp.duration(260)}
-      style={[styles.hero, band > 0 && { borderColor: `${bandColor}55` }]}
+      style={[styles.hero, nightDeskHeroStyles.hero, band > 0 && { borderColor: `${bandColor}55` }]}
     >
       {/* The hero's top edge is the timeline itself — it tints with the band. */}
       <View
         style={[
           styles.heroBandTint,
+          nightDeskHeroStyles.bandTint,
           { backgroundColor: band > 0 ? bandColor : "rgba(247,211,138,0.5)" },
         ]}
       />
@@ -366,34 +418,31 @@ export function HeroSection({
         arc is the only state reporter now; this is what the thing *is*, every
         time you open it.
       */}
-      <Text style={styles.heroTitle}>A letter from a self who made it.</Text>
-      <Text style={styles.heroCopy}>One word a day, and the line answers.</Text>
-      {isFirstRun ? (
-        <View style={styles.primerRow}>
-          <View style={styles.primerFaces}>
-            <AvatarReveal castMember="future_self" size={32} />
-            <AvatarReveal castMember="future_partner" size={32} />
-            <AvatarReveal castMember="future_mentor" size={32} />
-          </View>
-          <Text style={styles.primerCopy}>
-            What: a short letter from your future, about today. Why: so tomorrow isn&apos;t decided by fog. How: give one word, hear it back, make one choice.
-          </Text>
-        </View>
-      ) : null}
-      {todayCastMember ? (
-        <View style={styles.heroVoiceRow}>
-          <AvatarReveal castMember={todayCastMember} size={44} />
-          <View style={styles.heroVoiceCopy}>
-            <Text style={styles.heroVoiceName}>{formatCastMember(todayCastMember)} is on the line tonight</Text>
-            <Text style={styles.heroVoiceStory}>
-              {todayWord?.trim()
-                ? `Answering your word \u201C${todayWord.trim()}\u201D — hear it, then make one choice.`
-                : "Hear tonight's letter, then make one choice. Tomorrow follows up."}
-            </Text>
-          </View>
-        </View>
-      ) : null}
+      <View style={nightDeskHeroStyles.objectStage}>
+        <View style={nightDeskHeroStyles.objectHalo} />
+        <AvatarReveal
+          castMember={todayCastMember ?? "future_self"}
+          size={112}
+          shape="object"
+        />
+      </View>
+      <View style={nightDeskHeroStyles.voiceLine}>
+        <Text style={nightDeskHeroStyles.voiceName}>
+          {formatCastMember(todayCastMember ?? "future_self")}
+        </Text>
+        <Text style={nightDeskHeroStyles.voiceFact}>
+          {todayWord?.trim()
+            ? `answering “${todayWord.trim()}”`
+            : todayCastMember
+              ? "on the line tonight"
+              : isFirstRun
+                ? "waiting for your first word"
+                : "the line is quiet"}
+        </Text>
+      </View>
 
+      <Text style={styles.heroTitle}>A letter from a self who made it.</Text>
+      <Text style={styles.heroCopy}>One word. One letter. One choice.</Text>
       {isDebugMode && forcedCastMember ? (
         <View style={styles.demoLockPill}>
           <Ionicons name="radio-outline" size={14} color="#F7D38B" />

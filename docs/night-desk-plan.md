@@ -498,7 +498,10 @@ Measurement targets:
   physical letter rows, compact ink-stamp lane receipts, an 820px measure, and
   a reduced hero. Recorded as craft pass 23. The deeper drawer behavior,
   related-signals restaging, and weekly-card treatment remain open.
-- **Passes 2–6 — not started.**
+- **Pass 2 — first half complete.** The Today hero now opens on the voice
+  object, outside the old bordered card, with compressed copy. Recorded as
+  craft pass 24. Receive/wait/arrival staging below the hero remains open.
+- **Passes 3–6 — not started.**
 
 ## Recommended sequencing
 
