@@ -913,3 +913,55 @@ resolved to the settled letter: the body stayed on `Your first transmission is
 in motion.` for 40+ seconds. The arrival waits on audio; when the audio path
 does not answer, the ceremony has no exit. Not caused by this pass, and not
 fixed by it — recorded here because a judged demo runs exactly this path.
+
+# Craft pass 23 — the archive becomes correspondence
+
+> `app/archive.tsx`, `components/memory-archive-section.tsx`, and a small
+> `shape="object"` extension to `components/avatar-reveal.tsx`. Rules ratified
+> in `docs/design.md` § Positioning, § Memory, and § Motion budget.
+
+## Baseline — the archive explained the drawer before showing it
+
+Before this pass, the archive's opening surface carried roughly forty words of
+orientation before the first letter: a title, a helper sentence, a duplicated
+count, the memory-link explanation, and the archive section's own explanatory
+copy. The rows then repeated `Transmission 01`, `Tap to reopen`, small circular
+avatars, and full-sentence inference receipts. It was legible, but it behaved
+like a database table with atmosphere around it.
+
+## Change
+
+- The archive screen now sits in an 820px measure instead of stretching across
+  desktop windows. The hero is one line of fact (`7 letters kept`), one action
+  (`Reopen one.`), and a right-hand cluster of the voices' objects. On narrow
+  screens the objects scale down rather than overflowing.
+- `AvatarReveal` can render the canonical cast images as square object
+  portraits (`shape="object"`) rather than cropping every object into an
+  avatar coin. Circular rendering remains the default everywhere else.
+- Archived rows are physical correspondence first: paper grain across the
+  whole row, a fold hairline, the voice's object at readable size, a small
+  gold seal, a postmark line, a serif title, and the cliffhanger in italic
+  serif. Pinned rows lift slightly; opening a row deepens the paper and shows
+  the filed letter in the letter's typography.
+- Lane provenance is now a compact ink stamp: `DEVICE · GEMINI NANO · 240MS ·
+  0 BYTES` or `CLOUD · GEMINI 3.8 FLASH · 1.4S`. It remains visible on every
+  seeded judge letter without turning each row into a telemetry sentence.
+- The separate pinned/recent summary pills are gone; their counts live in the
+  filter chips themselves. `Tap to reopen`, `Transmission 01`, and the helper
+  subtitle were removed or compressed.
+
+## Verification
+
+- `npx tsc --noEmit -p apps/default/tsconfig.json`: clean.
+- `npm run build`: clean production web export.
+- Browser-checked the production export at desktop and mobile widths in
+  `/archive?demo=day30`: the object cluster stays inside the hero, the lane
+  stamps remain readable, and the expanded/collapsed rows render without the
+  paper texture stopping halfway across the row.
+
+## Remaining debts deliberately left in place
+
+The rows are still rectangular shells rather than a true overlapping drawer;
+the related-signals module inside an opened row still uses the older reporting
+visual language; and the weekly card has not yet been re-staged. Those are
+later Night Desk passes, not silent completions claimed here.

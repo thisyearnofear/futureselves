@@ -46,9 +46,10 @@ const FALLBACK_AVATARS: Partial<Record<CastMember, number>> = {
 interface AvatarRevealProps {
   castMember: CastMember;
   size?: number;
+  shape?: "circle" | "object";
 }
 
-export function AvatarReveal({ castMember, size = 200 }: AvatarRevealProps) {
+export function AvatarReveal({ castMember, size = 200, shape = "circle" }: AvatarRevealProps) {
   // Judge mode (or any signed-out render) must not fire authenticated queries.
   const { isAuthenticated } = useConvexAuth();
   const demoActive = useDemoTimelineActive();
@@ -98,7 +99,8 @@ export function AvatarReveal({ castMember, size = 200 }: AvatarRevealProps) {
   // bundled Night Letters objects ARE the voices. A Convex-generated portrait
   // is opt-in personalization and never outranks the canon; it only fills the
   // (currently empty) case of a cast member with no canonical object.
-  const borderRadius = size / 2;
+  const borderRadius = shape === "object" ? Math.max(8, size * 0.14) : size / 2;
+  const glowRadius = shape === "object" ? borderRadius + 8 : (size + 16) / 2;
   const imageSource = hasFallback
     ? FALLBACK_AVATARS[castMember]!
     : avatar?.url
@@ -121,7 +123,7 @@ export function AvatarReveal({ castMember, size = 200 }: AvatarRevealProps) {
           {
             width: size + 16,
             height: size + 16,
-            borderRadius: (size + 16) / 2,
+            borderRadius: glowRadius,
           },
           glowStyle,
         ]}

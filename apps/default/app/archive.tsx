@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -27,6 +27,9 @@ import { useDemoGameState, useDemoTimelineActive } from "@/lib/demo-timeline";
 
 export default function ArchiveScreen() {
   const router = useRouter();
+  const { width: windowWidth } = useWindowDimensions();
+  const archiveObjectSize = windowWidth < 520 ? 54 : 76;
+  const archiveObjectOverlap = windowWidth < 520 ? -6 : -8;
   const [dateKey] = useState(() => getLocalDateKey());
   const [archiveFilter, setArchiveFilter] = useState<MemoryArchiveFilter>("all");
   const demoActive = useDemoTimelineActive();
@@ -90,29 +93,48 @@ export default function ArchiveScreen() {
       <StatusBar style="light" />
       <SafeAreaView style={{ flex: 1 }}>
         <ScrollView
-          contentContainerStyle={[styles.archiveScreenContent, { paddingTop: 60 }]}
+          contentContainerStyle={[
+            styles.archiveScreenContent,
+            { paddingTop: 60, width: "100%", maxWidth: 820, alignSelf: "center" },
+          ]}
           contentInsetAdjustmentBehavior="automatic"
           showsVerticalScrollIndicator={false}
         >
-          <View style={styles.archiveHero}>
-            <Text style={styles.archiveEyebrow}>Memory archive</Text>
-            <Text style={styles.archiveTitle}>Keep the line close.</Text>
-            <Text style={styles.archiveBody}>
-              Pinned transmissions stay near the surface. Every saved line remains easy to reopen.
-            </Text>
-            {/* Totals are small print under the title — the letters below are
-                the content, stat tiles over them are the thing § Memory
-                forbids by name. */}
-            <Text style={styles.archiveBody}>
-              {transmissions.length} letter{transmissions.length === 1 ? "" : "s"} kept
-              {pinnedCount > 0 ? ` · ${pinnedCount} pinned` : ""}
-            </Text>
+          <View
+            style={[
+              styles.archiveHero,
+              {
+                flexDirection: "row",
+                flexWrap: "wrap",
+                alignItems: "center",
+                justifyContent: "space-between",
+              },
+            ]}
+          >
+            <View style={{ flex: 1, minWidth: 220, gap: 14 }}>
+              <Text style={styles.archiveEyebrow}>Memory archive</Text>
+              <Text style={styles.archiveTitle}>
+                {transmissions.length} letter{transmissions.length === 1 ? "" : "s"} kept
+              </Text>
+              <Text style={styles.archiveBody}>
+                {pinnedCount > 0 ? `${pinnedCount} kept close.` : "Reopen one."}
+              </Text>
+            </View>
             {transmissions.length > 0 ? (
-              <View style={styles.archiveFacesRow}>
+              <View style={[styles.archiveFacesRow, { flexShrink: 0, marginTop: 0 }]}>
                 {Array.from(new Map(transmissions.map((t) => [t.castMember, t])).keys())
                   .slice(0, 5)
-                  .map((castMember) => (
-                    <AvatarReveal key={castMember} castMember={castMember as CastMember} size={40} />
+                  .map((castMember, index) => (
+                    <View
+                      key={castMember}
+                      style={index === 0 ? undefined : { marginLeft: archiveObjectOverlap }}
+                    >
+                      <AvatarReveal
+                        castMember={castMember as CastMember}
+                        size={archiveObjectSize}
+                        shape="object"
+                      />
+                    </View>
                   ))}
               </View>
             ) : null}
@@ -124,9 +146,7 @@ export default function ArchiveScreen() {
           >
             <View style={{ flex: 1 }}>
               <Text style={styles.archiveMemoryLinkTitle}>What the line remembers</Text>
-              <Text style={styles.archiveMemoryLinkBody}>
-                Your notes back, the threads it is still carrying, and every voice that has spoken.
-              </Text>
+              <Text style={styles.archiveMemoryLinkBody}>Notes, threads, voices.</Text>
             </View>
             <Text style={styles.archiveMemoryLinkChevron}>›</Text>
           </Pressable>
@@ -140,7 +160,6 @@ export default function ArchiveScreen() {
           />
 
           <MemoryArchiveSection
-            expandedByDefault
             filter={archiveFilter}
             onFilterChange={setArchiveFilter}
             onTogglePin={togglePinnedSignal}

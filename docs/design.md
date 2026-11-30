@@ -28,6 +28,14 @@ evaluated in a bounded window, the entrance's primary action is the path that
 demonstrates the product without depending on device capability, network quality,
 or bot scoring. Full onboarding remains available, but as the quieter path.
 
+**The Night Desk is one place, not a set of panels.** Today is the desk, the
+archive is its drawer, memory is its marginalia, and the constellation is the
+sky above it. Visual state carries meaning before explanatory copy: an object,
+a seal, a thread, or a change in light should say what a helper sentence was
+only repeating. Copy budgets are part of the rule — no more than 45 interface
+words before today's act, 12 words in an archive or memory header, and one
+sentence in an empty state before the action.
+
 Anti-patterns we are deliberately moving away from (the "generic AI app" read):
 
 - Dark card + faint white border + rounded corners, repeated down the page
@@ -199,6 +207,12 @@ time, so the product needed a place where they are browsable — `app/memory.tsx
 - **A door, not a statistic.** The archive's entry point is a quiet row with a
   serif line and a chevron. Anything that looks like a KPI card belongs in a
   different product.
+
+- **The archive is correspondence, not a table.** An archived transmission is a
+  physical letter first: the object of its voice, a date like postage, and a
+  quiet stamp for provenance. Rows may open into the letter, but they must not
+  read as database records with avatars attached. Pinned letters are closer or
+  raised; opening one is opening correspondence.
 - **The empty state names what is missing, not what to buy.** "The line starts
   remembering the moment you answer your first letter."
 
@@ -282,7 +296,11 @@ chairs — the things that witness correspondence.
 ## Motion budget
 
 One living scene per screen (the constellation sky on Today), plus entrance
-choreography. Everything else is static.
+choreography. Everything else is static. Motion has three verbs and no others:
+**gather** while attention or generation collects (slow, asymmetric),
+**land** when an act commits or a letter arrives (one decisive beat), and
+**settle** when the voice or day recedes (a longer decay). If a movement is not
+one of those verbs, it is decoration and does not ship.
 
 - Entrance: `DURATION.normal/slow` with `EASE.out`, staggered by role (see below).
 - Ambient loops allowed: constellation glows, aurora drift, audio waveform (only

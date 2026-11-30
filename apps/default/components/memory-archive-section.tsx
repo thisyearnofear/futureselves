@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useState } from "react";
-import { FlatList, Pressable, Text, View } from "react-native";
+import { FlatList, Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import Animated, { FadeInUp, FadeIn } from "react-native-reanimated";
 import type { CastMember, TransmissionState } from "@/lib/futureself";
@@ -7,7 +7,7 @@ import { formatCastMember } from "@/lib/futureself";
 import { AvatarReveal } from "@/components/avatar-reveal";
 import { useRelatedSignals } from "@/hooks/use-related-signals";
 import { styles } from "@/components/futureself-home.styles";
-import { COLORS, FONT_SIZE } from "@/lib/design-tokens";
+import { COLORS, TYPE } from "@/lib/design-tokens";
 
 export type MemoryArchiveFilter = "all" | "pinned" | "recent";
 
@@ -63,10 +63,10 @@ export function MemoryArchiveSection({
 
   const headerCopy =
     filter === "pinned"
-      ? "Transmissions you chose to keep in reach."
+      ? "Kept close."
       : filter === "recent"
-        ? "Recent lines that have not been pinned yet."
-        : "The line remembers what it already said. Reopen a transmission, or pin one that should stay close.";
+        ? "Still near the surface."
+        : "Reopen a letter.";
 
   return (
     <Animated.View entering={FadeInUp.duration(260)} style={styles.memoryCard}>
@@ -76,8 +76,8 @@ export function MemoryArchiveSection({
             <Ionicons name="bookmark-outline" size={15} color="#F7D38B" />
           </View>
           <View style={styles.memoryCopy}>
-            <Text style={styles.sectionTitle}>Archive</Text>
-            <Text style={styles.sectionCopy}>{headerCopy}</Text>
+            <Text style={[styles.sectionTitle, { textAlign: "left" }]}>Archive</Text>
+            <Text style={[styles.sectionCopy, { textAlign: "left" }]}>{headerCopy}</Text>
           </View>
         </View>
         {showHeaderCta && onOpenArchive ? (
@@ -89,19 +89,6 @@ export function MemoryArchiveSection({
             <Ionicons name="arrow-forward-outline" size={15} color="#F7D38B" />
           </Pressable>
         ) : null}
-      </View>
-
-      <View style={styles.memorySummaryRow}>
-        <View style={styles.memorySummaryPill}>
-          <Ionicons name="bookmark" size={13} color="#F7D38B" />
-          <Text style={styles.memorySummaryText}>
-            {pinnedCount} pinned
-          </Text>
-        </View>
-        <View style={styles.memorySummaryPillMuted}>
-          <Ionicons name="time-outline" size={13} color="#AEB6D4" />
-          <Text style={styles.memorySummaryTextMuted}>{recentOnly.length} recent</Text>
-        </View>
       </View>
 
       <View style={styles.memoryFilterRow}>
@@ -123,7 +110,11 @@ export function MemoryArchiveSection({
                   active && styles.memoryFilterTextActive,
                 ]}
               >
-                {memoryFilter.label}
+                {memoryFilter.key === "pinned"
+                  ? `Pinned ${pinnedCount}`
+                  : memoryFilter.key === "recent"
+                    ? `Recent ${recentOnly.length}`
+                    : memoryFilter.label}
               </Text>
             </Pressable>
           );
@@ -181,6 +172,11 @@ function formatArchiveLatency(latencyMs?: number | null): string {
     : ` · ${(latencyMs / 1000).toFixed(1)}s`;
 }
 
+function shortArchiveModelName(model: string): string {
+  if (/nano/i.test(model)) return "Gemini Nano";
+  return model.replace(/^gemini-/i, "Gemini ").replace(/-/g, " ");
+}
+
 function ArchiveLaneReceipt({
   transmission,
 }: {
@@ -197,11 +193,11 @@ function ArchiveLaneReceipt({
   }
 
   if (transmission.inferenceSource === "on_device") {
-    line = `Written on this device · ${model}${latency} · 0 bytes sent`;
+    line = `device · ${shortArchiveModelName(model)}${latency} · 0 bytes`;
     icon = "hardware-chip-outline";
     color = COLORS.success;
   } else if (transmission.inferenceSource === "in_cloud") {
-    line = `Written in the cloud · ${model}${latency}`;
+    line = `cloud · ${shortArchiveModelName(model)}${latency}`;
     icon = "cloud-outline";
     color = COLORS.muted;
   } else {
@@ -209,24 +205,9 @@ function ArchiveLaneReceipt({
   }
 
   return (
-    <View
-      style={{
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 5,
-      }}
-    >
-      <Ionicons name={icon} size={11} color={color} />
-      <Text
-        numberOfLines={2}
-        style={{
-          flex: 1,
-          color,
-          fontSize: FONT_SIZE.eyebrow,
-          fontWeight: "600",
-          lineHeight: FONT_SIZE.eyebrow * 1.45,
-        }}
-      >
+    <View style={[archiveStyles.laneStamp, { borderColor: color }]}>
+      <Ionicons name={icon} size={10} color={color} />
+      <Text numberOfLines={1} style={[archiveStyles.laneStampText, { color }]}>
         {line}
       </Text>
     </View>
@@ -258,70 +239,60 @@ const MemoryArchiveItem = React.memo(function MemoryArchiveItem({
   return (
     <View
       style={[
-        styles.memoryItem,
-        isPinned && styles.memoryItemPinned,
-        isExpanded && styles.memoryItemExpanded,
+        archiveStyles.letterShell,
+        isPinned && archiveStyles.letterShellPinned,
+        isExpanded && archiveStyles.letterShellExpanded,
       ]}
     >
-      <View style={styles.memoryMetaRow}>
-        <View style={styles.memoryLabelRow}>
-          <Text style={styles.memoryIndex}>
-            {isPinned ? "Pinned" : "Transmission"} {String(index + 1).padStart(2, "0")}
-          </Text>
-          {isPinned ? (
-            <View style={styles.memoryPinnedBadge}>
-              <Ionicons name="bookmark" size={11} color="#101320" />
-              <Text style={styles.memoryPinnedBadgeText}>close</Text>
-            </View>
-          ) : null}
-        </View>
-        <View style={styles.memoryMetaRight}>
-          <Text style={styles.memoryDate}>{formatDateKey(transmission.dateKey)}</Text>
-          <Ionicons
-            name={isExpanded ? "chevron-up-outline" : "chevron-down-outline"}
-            size={16}
-            color="#8F96B4"
-          />
-        </View>
-      </View>
-      <View style={styles.memoryTitleRow}>
-        <AvatarReveal castMember={transmission.castMember as CastMember} size={40} />
-        <View style={styles.memoryTitleCopy}>
-          <Text style={styles.memoryVoice}>{formatCastMember(transmission.castMember)}</Text>
-          <Text style={styles.memoryTitle}>{transmission.title}</Text>
-        </View>
-        <Pressable
-          onPress={() => onTogglePin(transmission.id)}
-          style={({ pressed }) => [
-            styles.memoryPinButton,
-            isPinned && styles.memoryPinButtonPinned,
-            pressed && styles.pressed,
-          ]}
-        >
-          <Ionicons
-            name={isPinned ? "bookmark" : "bookmark-outline"}
-            size={15}
-            color={isPinned ? "#101320" : "#F7D38B"}
-          />
-        </Pressable>
-      </View>
+      <Image
+        source={require("@/assets/images/paper-swatch.webp")}
+        style={archiveStyles.paperGrain}
+        resizeMode="cover"
+      />
+      <View style={archiveStyles.foldLine} />
       <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${isExpanded ? "Close" : "Open"} letter from ${formatCastMember(transmission.castMember)}`}
         onPress={() => onToggleExpand(transmission.id)}
-        style={styles.memoryPressArea}
+        style={({ pressed }) => [
+          archiveStyles.letterPressArea,
+          pressed && styles.pressed,
+        ]}
       >
-        <ArchiveLaneReceipt transmission={transmission} />
-        <Text numberOfLines={isExpanded ? undefined : 2} style={styles.memoryBody}>
+        <View style={archiveStyles.letterTopRow}>
+          <View style={archiveStyles.objectMark}>
+            <AvatarReveal
+              castMember={transmission.castMember as CastMember}
+              size={58}
+              shape="object"
+            />
+            <View style={archiveStyles.waxSeal}>
+              <Text style={archiveStyles.waxSealText}>F</Text>
+            </View>
+          </View>
+          <View style={archiveStyles.letterCopy}>
+            <Text style={archiveStyles.postmark}>
+              № {String(index + 1).padStart(2, "0")} · {formatDateKey(transmission.dateKey)} ·{" "}
+              {formatCastMember(transmission.castMember)}
+            </Text>
+            <Text numberOfLines={2} style={archiveStyles.letterTitle}>
+              {transmission.title}
+            </Text>
+            <ArchiveLaneReceipt transmission={transmission} />
+          </View>
+        </View>
+
+        <Text numberOfLines={isExpanded ? undefined : 2} style={archiveStyles.cliffhanger}>
           {transmission.cliffhanger}
         </Text>
-        <Text style={styles.memoryExpandHint}>
-          {isExpanded ? "Tap to close." : "Tap to reopen."}
-        </Text>
+
         {isExpanded ? (
-          <View style={styles.memoryExpandedContent}>
-            <Text style={styles.memoryExcerpt}>{getMemoryExcerpt(transmission.text)}</Text>
-            <View style={styles.memoryActionRow}>
-              <Ionicons name="arrow-forward-outline" size={14} color="#F7D38B" />
-              <Text style={styles.memoryAction}>{transmission.actionPrompt}</Text>
+          <View style={archiveStyles.openedLetter}>
+            <Text style={archiveStyles.openedLabel}>The letter, as filed</Text>
+            <Text style={archiveStyles.openedExcerpt}>{transmission.text}</Text>
+            <View style={archiveStyles.actionRow}>
+              <Ionicons name="arrow-forward-outline" size={14} color={COLORS.gold} />
+              <Text style={archiveStyles.actionText}>{transmission.actionPrompt}</Text>
             </View>
             <RelatedSignalsList
               sourceTransmission={transmission}
@@ -329,6 +300,23 @@ const MemoryArchiveItem = React.memo(function MemoryArchiveItem({
             />
           </View>
         ) : null}
+      </Pressable>
+
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={isPinned ? "Unpin this letter" : "Pin this letter close"}
+        onPress={() => onTogglePin(transmission.id)}
+        style={({ pressed }) => [
+          archiveStyles.pinButton,
+          isPinned && archiveStyles.pinButtonPinned,
+          pressed && styles.pressed,
+        ]}
+      >
+        <Ionicons
+          name={isPinned ? "bookmark" : "bookmark-outline"}
+          size={15}
+          color={isPinned ? COLORS.ink : COLORS.gold}
+        />
       </Pressable>
     </View>
   );
@@ -355,11 +343,6 @@ function formatDateKey(dateKey: string) {
     month: "short",
     day: "numeric",
   });
-}
-
-function getMemoryExcerpt(text: string) {
-  if (text.length <= 220) return text;
-  return `${text.slice(0, 217).trimEnd()}...`;
 }
 
 // ─── Related Signals (QVAC embeddings) ───────────────────────────────────────
@@ -430,3 +413,178 @@ function RelatedSignalsList({ sourceTransmission, allTransmissions }: RelatedSig
     </Animated.View>
   );
 }
+
+const archiveStyles = StyleSheet.create({
+  letterShell: {
+    borderRadius: 14,
+    overflow: "hidden",
+    backgroundColor: COLORS.cardBgSubtle,
+    borderWidth: 1,
+    borderColor: COLORS.goldBorder,
+    shadowColor: "#000",
+    shadowOpacity: 0.28,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 10 },
+    elevation: 3,
+  },
+  letterShellPinned: {
+    borderColor: COLORS.gold,
+    transform: [{ translateY: -2 }],
+    shadowOpacity: 0.36,
+    shadowRadius: 20,
+  },
+  letterShellExpanded: {
+    backgroundColor: COLORS.cardBg,
+    borderColor: COLORS.gold,
+  },
+  paperGrain: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    width: "100%",
+    height: "100%",
+    opacity: 0.14,
+  },
+  foldLine: {
+    position: "absolute",
+    top: 0,
+    left: 16,
+    right: 16,
+    height: 1,
+    backgroundColor: COLORS.goldBorder,
+  },
+  letterPressArea: {
+    gap: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 16,
+    paddingRight: 54,
+  },
+  letterTopRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+  },
+  objectMark: {
+    width: 66,
+    height: 66,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  waxSeal: {
+    position: "absolute",
+    right: 0,
+    bottom: 0,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: COLORS.gold,
+    borderWidth: 1,
+    borderColor: COLORS.gold,
+  },
+  waxSealText: {
+    color: COLORS.ink,
+    fontFamily: TYPE.serif,
+    fontSize: 13,
+    lineHeight: 15,
+  },
+  letterCopy: {
+    flex: 1,
+    gap: 5,
+  },
+  postmark: {
+    color: "#8F96B4",
+    fontSize: 10,
+    fontWeight: "700",
+    letterSpacing: 0.9,
+    lineHeight: 14,
+    textTransform: "uppercase",
+  },
+  letterTitle: {
+    color: COLORS.cream,
+    fontFamily: TYPE.serif,
+    fontSize: 22,
+    lineHeight: 26,
+  },
+  laneStamp: {
+    alignSelf: "flex-start",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    maxWidth: "100%",
+    borderWidth: 1,
+    borderRadius: 3,
+    paddingHorizontal: 6,
+    paddingVertical: 3,
+    transform: [{ rotate: "-0.6deg" }],
+  },
+  laneStampText: {
+    flexShrink: 1,
+    fontSize: 9,
+    fontWeight: "700",
+    letterSpacing: 0.7,
+    lineHeight: 12,
+    textTransform: "uppercase",
+  },
+  cliffhanger: {
+    maxWidth: 560,
+    color: "#D9CFBC",
+    fontFamily: TYPE.serifItalic,
+    fontSize: 17,
+    lineHeight: 23,
+  },
+  openedLetter: {
+    gap: 10,
+    marginTop: 4,
+    paddingTop: 14,
+    borderTopWidth: 1,
+    borderColor: COLORS.goldTint,
+  },
+  openedLabel: {
+    color: COLORS.gold,
+    fontSize: 10,
+    fontWeight: "700",
+    letterSpacing: 1.2,
+    lineHeight: 14,
+    textTransform: "uppercase",
+  },
+  openedExcerpt: {
+    maxWidth: 560,
+    color: "#E8E1D3",
+    fontFamily: TYPE.serif,
+    fontSize: 18,
+    lineHeight: 27,
+  },
+  actionRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 8,
+  },
+  actionText: {
+    flex: 1,
+    color: COLORS.gold,
+    fontSize: 13,
+    fontWeight: "700",
+    lineHeight: 19,
+  },
+  pinButton: {
+    position: "absolute",
+    top: 10,
+    right: 10,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: COLORS.goldTint,
+    borderWidth: 1,
+    borderColor: COLORS.goldBorder,
+  },
+  pinButtonPinned: {
+    backgroundColor: COLORS.gold,
+    borderColor: COLORS.gold,
+  },
+});
