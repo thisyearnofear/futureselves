@@ -151,6 +151,20 @@ that production App Check is broken. Do not loosen the project's score
 threshold just to satisfy a bot-like review environment without an explicit
 security decision.
 
+**Both lanes verified live end-to-end on production (2026-11-30, ordinary
+desktop Chrome, `futureselves.vercel.app/?demo=day30`, judge-bar lane
+switch):** the free lane generated and receipted
+`WRITTEN VIA FIREBASE · GEMINI-3.5-FLASH-LITE · CLOUD FALLBACK · 4.2S` — the
+correct honest degrade, since that Chrome reports `LanguageModel` present but
+`availability() === "unavailable"` — and the Awakened lane generated and
+receipted `WRITTEN VIA FIREBASE · GEMINI-3-FLASH-PREVIEW · AWAKENED CLOUD LANE
+· 7.8S`, the flagship first in the degrade chain rather than a fallback.
+Letters arrived grounded in the seeded day. Separately, every generation await
+is now bounded at ninety seconds (`apps/default/lib/inference-timeout.ts`), so
+a lane that never settles rejects into the failure card instead of stranding
+the reader inside the arrival ceremony, and the card names attestation
+failures in plain language when that is what happened.
+
 App Check → Apps → *Future Selves Web* → **Fraud Defense**, which then reads
 `Fraud Defense — ✅ Registered`. The key is committed as
 `FIREBASE_APPCHECK_SITE_KEY` in `lib/firebase-config.ts`, and the SDK uses

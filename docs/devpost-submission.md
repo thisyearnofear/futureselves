@@ -2,7 +2,9 @@
 
 > **Status:** **SUBMITTED** on Devpost — submission `1320140-future-selves`,
 > https://devpost.com/submit-to/31808-buildhybridai-2026/manage/submissions/1320140-future-selves/finalization
-> (editable until the deadline). Updated 2026-11-29: demo video URL pasted
+> (editable until the deadline). **Before the 22:00 UTC deadline: flip the
+> video to public and confirm the final description below is pasted.**
+> Updated 2026-11-29: demo video URL pasted
 > (**https://youtu.be/HkE3m4BL8AA** — currently *unlisted* per Devpost's
 > "public or unlisted" form rule; flip to public before the deadline if no
 > better cut replaces it), description refreshed with the Judge Quickstart,
@@ -226,6 +228,31 @@ fully-on-device build.
    network, or reCAPTCHA score; and the 2:09 1920×1080 `#BuildHybridAI` demo
    film rendered at
    `video/hybrid-ai-demo/renders/hybrid-ai-demo_2026-11-29_21-50-19.mp4`.
+
+13. The Nov 30 resilience-and-evidence close. **The wait now has an exit**:
+   every generation await is bounded at ninety seconds
+   (`lib/inference-timeout.ts`, tested in `client-lib/inference-timeout.test.ts`)
+   and rejects into the same honest failure card as every other lane failure —
+   a promise that never settles can no longer strand a reader inside the
+   arrival ceremony, and the ceremony itself says "still writing — this can
+   take a minute" once its phases end rather than going dead quiet. **Both
+   production lanes were verified live end-to-end on the public URL in ordinary
+   desktop Chrome** on Nov 30: the free lane receipted
+   `GEMINI-3.5-FLASH-LITE · CLOUD FALLBACK · 4.2S` (correctly degrading, since
+   current stable Chrome reports `LanguageModel.availability() === "unavailable"`
+   even where the Prompt API object is present) and the Awakened lane receipted
+   `GEMINI-3-FLASH-PREVIEW · AWAKENED CLOUD LANE · 7.8S`. The App Check
+   attestation failure a reviewer can hit in automated or datacenter
+   environments was reproduced and diagnosed as environmental — reCAPTCHA
+   Enterprise scoring the browser, not a project misconfiguration: the token
+   exchange returns 200 with a valid `recaptcha_enterprise` token on the
+   production domain in a normal browser — and the failure card now says so in
+   plain language instead of showing a raw Firebase string. The visual pass
+   that closed the window (craft passes 23–28, `docs/craft-pass.md`): the
+   archive restaged as correspondence — sealed letter rows with object
+   portraits, postmark dates, and lane provenance as ink stamps — Today opened
+   on the voice object rather than a bordered card, and the constellation,
+   memory, and entrance brought into the same object-portrait language.
 
 Commits are in the repo history; `git log --since=2026-11-11` is the receipt.
 

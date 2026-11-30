@@ -1170,3 +1170,53 @@ The orb style names have been left where they now describe the container/pool
 rather than the removed radio icon; renaming them is cleanup, not behavior. No
 new generated assets were needed for this pass because the canonical object
 cast already covers the entrance, archive, memory, and constellation.
+
+# Craft pass 29 — the wait has an exit
+
+> `lib/inference-timeout.ts`, `components/futureself-home.tsx`,
+> `components/transmission-player.tsx`. Implements an existing rule rather than
+> adding one — `docs/design.md` § Wait states already said a hidden wait is
+> indistinguishable from a hang, and that an unknown duration must be spoken
+> honestly.
+
+## Baseline — the ceremony could not end without an answer
+
+Every generation await was one promise with no clock on it. When the lane
+never settled — a stalled network, an SDK negotiation that never resolved —
+the arrival ceremony's phases finished and the screen went quiet forever: no
+letter, no failure, no way back except leaving. Dead air after the last
+whisper was also the slow-lane experience even when nothing was wrong.
+
+## Change
+
+- **The exit.** `withTimeout` bounds every generation await at ninety seconds
+  (`GENERATION_TIMEOUT_MS`) and rejects into the existing failure surface —
+  the Firebase form carries the lane-log inspector with it. It does not cancel
+  the underlying work: a letter that lands after the deadline is still filed,
+  because late mail is mail and the mutations are idempotent.
+- **The truth while waiting.** Once the ceremony's phases end and the letter
+  has not landed, the measure now says *"Still writing — this can take a
+  minute."* — the sentence the design rule already prescribed — instead of
+  dead air.
+- **Attestation failures are named.** When App Check is what failed, the
+  failure card says what that means — automation and proxied networks are
+  turned away; ordinary desktop Chrome passes — because production was
+  verified working on both lanes in a normal browser the same day, and a raw
+  Firebase string would read as a broken build.
+
+## Verification
+
+- `client-lib/inference-timeout.test.ts`: five tests covering fast resolution,
+  fast failure, never-settling rejection, late-resolution discard, and the
+  budget's honesty bounds. 109/109 backend tests pass.
+- `npx tsc --noEmit -p apps/default/tsconfig.json`: clean.
+- Live production verification in ordinary desktop Chrome (the same day):
+  free lane receipted `GEMINI-3.5-FLASH-LITE · CLOUD FALLBACK · 4.2S`,
+  Awakened lane `GEMINI-3-FLASH-PREVIEW · AWAKENED CLOUD LANE · 7.8S`.
+
+## Remaining debts deliberately left in place
+
+If the network itself is dead, `cancelLocalTransmission` can fail too, leaving
+the placeholder row visible beneath the failure card — the retry recycles it,
+and the failure card with its acts is visible either way, so the deeper
+cleanup is deferred rather than silently wrong.
