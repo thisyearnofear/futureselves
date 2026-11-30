@@ -181,28 +181,27 @@ function formatArchiveLatency(latencyMs?: number | null): string {
     : ` · ${(latencyMs / 1000).toFixed(1)}s`;
 }
 
-/**
- * Static provenance for an archived letter. Unlike the live receipt under a
- * newly arrived transmission, this is not a link into the session inference
- * log: the ring buffer cannot contain requests from days ago. Its job is
- * narrower and more honest — preserve which lane wrote this artifact.
- */
 function ArchiveLaneReceipt({
   transmission,
 }: {
   transmission: TransmissionState;
 }) {
   const latency = formatArchiveLatency(transmission.inferenceLatencyMs);
+  const model = transmission.inferenceModel;
   let line: string;
   let icon: "hardware-chip-outline" | "cloud-outline";
   let color: string;
 
+  if (!model) {
+    return null;
+  }
+
   if (transmission.inferenceSource === "on_device") {
-    line = `Written on this device · ${transmission.inferenceModel ?? "Gemini Nano"}${latency} · 0 bytes sent`;
+    line = `Written on this device · ${model}${latency} · 0 bytes sent`;
     icon = "hardware-chip-outline";
     color = COLORS.success;
   } else if (transmission.inferenceSource === "in_cloud") {
-    line = `Written in the cloud · ${transmission.inferenceModel ?? "gemini-3.8-flash"}${latency}`;
+    line = `Written in the cloud · ${model}${latency}`;
     icon = "cloud-outline";
     color = COLORS.muted;
   } else {

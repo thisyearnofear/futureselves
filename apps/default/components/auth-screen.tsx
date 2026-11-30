@@ -181,9 +181,6 @@ export function AuthScreen() {
           entering={isWeb ? undefined : FadeInUp.delay(1200).duration(600)}
           style={styles.ctaStack}
         >
-          {/* Judge mode is the primary entrance while the submission is being
-              evaluated: it demonstrates the product without depending on App
-              Check attestation, Nano availability, or a model download. */}
           <Pressable
             onPress={enterDemoTimeline}
             style={({ pressed }) => [
