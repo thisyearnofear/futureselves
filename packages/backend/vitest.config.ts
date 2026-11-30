@@ -12,6 +12,7 @@ export default defineConfig({
             "@/lib/reveal-timing": resolve(__dirname, "../../apps/default/lib/reveal-timing"),
             "@/lib/letter-mends": resolve(__dirname, "../../apps/default/lib/letter-mends"),
             "@/lib/tts-wav": resolve(__dirname, "../../apps/default/lib/tts-wav"),
+            "@/lib/inference-timeout": resolve(__dirname, "../../apps/default/lib/inference-timeout"),
         },
     },
     test: {

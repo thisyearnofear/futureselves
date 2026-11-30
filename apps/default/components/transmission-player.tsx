@@ -1058,6 +1058,21 @@ function ArrivalSequence({
                   ))}
             </Text>
           </View>
+          {/* The ceremony is bounded but the lane is not. When the phases
+              have finished and the letter is still being written, the wait
+              must keep saying so — dead air here is indistinguishable from a
+              hang (docs/design.md § Wait states: if the duration is unknown,
+              say "this can take a minute" and mean it). The exit itself is
+              the generation timeout in runTransmission; this line is the
+              truth told while it runs. */}
+          {text.length === 0 && status === "generating" ? (
+            <AnimatedReanimated.Text
+              entering={reduceMotion ? undefined : FadeIn.duration(600)}
+              style={styles.stillWritingLine}
+            >
+              Still writing — this can take a minute.
+            </AnimatedReanimated.Text>
+          ) : null}
         </View>
       ) : null}
 
@@ -2022,6 +2037,14 @@ const styles = StyleSheet.create({
     letterSpacing: 1.6,
     textTransform: "uppercase",
     color: "#8C93AE",
+  },
+  stillWritingLine: {
+    marginTop: 18,
+    fontSize: 13,
+    fontStyle: "italic",
+    color: "#8E96B4",
+    textAlign: "center",
+    letterSpacing: 0.2,
   },
   arrivalHint: {
     color: "#5A6180",

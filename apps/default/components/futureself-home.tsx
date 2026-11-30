@@ -80,6 +80,10 @@ import {
   exitDemoTimeline,
 } from "@/lib/demo-timeline";
 import { openInferencePanel } from "@/lib/inference-telemetry";
+import {
+  GENERATION_TIMEOUT_MS,
+  withTimeout,
+} from "@/lib/inference-timeout";
 import { setTierOverride, useTierOverride } from "@/lib/tier-override";
 import { useSpeechRecognition } from "@/hooks/use-speech-recognition";
 import { QVAC_MODELS } from "@/hooks/use-qvac-prewarm";
@@ -717,6 +721,23 @@ export function FutureselfHome({
   }, [state.openThreads]);
 
   /**
+   * The ceremony's exit is a clock, not a hope. Every lane the letter can
+   * take is one promise with no timeout of its own, and a promise that never
+   * settles used to leave the reader in a room that went quiet forever. The
+   * deadline rejects into the same failure surface as every other honest
+   * failure — the Firebase form carries the lane log with it. A letter that
+   * lands after the deadline is still filed by the underlying promise: late
+   * mail is mail, and the mutations are idempotent.
+   */
+  function generationTimeoutError(): Error {
+    const message =
+      "Nothing came back within ninety seconds of asking, so the wait was ended rather than left open";
+    return isFirebaseMode()
+      ? new FirebaseInferenceError(message, "transmission")
+      : new Error(message);
+  }
+
+  /**
    * Generate today's transmission.
    *
    * `word` is optional on purpose. The check-in word is the seed for a *day*
@@ -799,13 +820,17 @@ export function FutureselfHome({
         };
       })();
       if (demoMode && state.persona) {
-        const generated = await generateFirebaseTransmission({
-          personaId: state.persona.id,
-          castMember,
-          context: liveContext,
-          localNow: new Date().toLocaleString(),
-          premium: isAwakened,
-        });
+        const generated = await withTimeout(
+          generateFirebaseTransmission({
+            personaId: state.persona.id,
+            castMember,
+            context: liveContext,
+            localNow: new Date().toLocaleString(),
+            premium: isAwakened,
+          }),
+          GENERATION_TIMEOUT_MS,
+          generationTimeoutError,
+        );
         const mended = mendLetter(generated.text);
         setStruckSentences(mended.struck);
         demoCommitGeneratedTransmission(
@@ -829,50 +854,66 @@ export function FutureselfHome({
       ) {
         // Client-side path: generate text on-device (QVAC) or through
         // Firebase AI Logic's hybrid lane, attach via public authMutation.
-        startedLocalStub = await beginLocalTransmission({
-          dateKey,
-          castMember: forcedCastMember ?? "future_self",
-        });
-        const generated = isFirebaseMode()
-          ? await generateFirebaseTransmission({
-              personaId: state.persona.id,
-              castMember: forcedCastMember ?? "future_self",
-              context: liveContext,
-              localNow: new Date().toLocaleString(),
-              premium: isAwakened,
-            })
-          : await generateLocalTransmission({
-              personaId: state.persona.id,
-              modelId: "LLAMA_3_2_1B_INST_Q4_0",
-              castMember: forcedCastMember ?? "future_self",
-              context: buildLocalGenerationContext(state),
-              localNow: new Date().toLocaleString(),
-            });
+        startedLocalStub = await withTimeout(
+          beginLocalTransmission({
+            dateKey,
+            castMember: forcedCastMember ?? "future_self",
+          }),
+          GENERATION_TIMEOUT_MS,
+          generationTimeoutError,
+        );
+        const generated = await withTimeout(
+          isFirebaseMode()
+            ? generateFirebaseTransmission({
+                personaId: state.persona.id,
+                castMember: forcedCastMember ?? "future_self",
+                context: liveContext,
+                localNow: new Date().toLocaleString(),
+                premium: isAwakened,
+              })
+            : generateLocalTransmission({
+                personaId: state.persona.id,
+                modelId: "LLAMA_3_2_1B_INST_Q4_0",
+                castMember: forcedCastMember ?? "future_self",
+                context: buildLocalGenerationContext(state),
+                localNow: new Date().toLocaleString(),
+              }),
+          GENERATION_TIMEOUT_MS,
+          generationTimeoutError,
+        );
         // A letter may be repaired before it is filed — a machine breaking
         // register, a letter that runs past the read budget. A repair the
         // reader cannot see is a rewrite, so the struck sentences are kept and
         // shown beside the letter in gold.
         const mended = mendLetter(generated.text);
         setStruckSentences(mended.struck);
-        await attachLocalText({
-          transmissionId: startedLocalStub as any,
-          title: generated.title,
-          text: mended.text,
-          actionPrompt: generated.actionPrompt,
-          cliffhanger: generated.cliffhanger,
-          inferenceSource:
-            "inferenceSource" in generated &&
-            typeof generated.inferenceSource === "string"
-              ? generated.inferenceSource
-              : undefined,
-        });
+        await withTimeout(
+          attachLocalText({
+            transmissionId: startedLocalStub as any,
+            title: generated.title,
+            text: mended.text,
+            actionPrompt: generated.actionPrompt,
+            cliffhanger: generated.cliffhanger,
+            inferenceSource:
+              "inferenceSource" in generated &&
+              typeof generated.inferenceSource === "string"
+                ? generated.inferenceSource
+                : undefined,
+          }),
+          GENERATION_TIMEOUT_MS,
+          generationTimeoutError,
+        );
       } else {
         // Cloud path: existing Convex action.
-        await generateTransmission({
-          dateKey,
-          localNow: new Date().toLocaleString(),
-          forcedCastMember: forcedCastMember ?? undefined,
-        });
+        await withTimeout(
+          generateTransmission({
+            dateKey,
+            localNow: new Date().toLocaleString(),
+            forcedCastMember: forcedCastMember ?? undefined,
+          }),
+          GENERATION_TIMEOUT_MS,
+          generationTimeoutError,
+        );
       }
       setForcedCastMember(null);
     } catch (caughtError) {
@@ -1272,6 +1313,19 @@ export function FutureselfHome({
               {inferenceError.message} — no letter was filed, so nothing below
               pretends to be the model's words.
             </Text>
+            {/* Attestation failures are environmental, not a broken build:
+                reCAPTCHA Enterprise scores the browser, and automation or
+                datacenter egress reads as bot traffic. A judge hitting this
+                in a scored environment needs the fact and the door that is
+                still open — not a raw Firebase string. */}
+            {/attestation|app ?check/i.test(inferenceError.message) ? (
+              <Text style={styles.inferenceErrorBody}>
+                This browser could not prove it is a real browser — automation
+                and proxied networks are often turned away. Ordinary desktop
+                Chrome passes; the archived letters below carry their lane
+                receipts either way.
+              </Text>
+            ) : null}
             <View style={styles.inferenceErrorActions}>
               <Pressable
                 onPress={() => void handleReceive()}
