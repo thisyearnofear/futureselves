@@ -1,10 +1,11 @@
 # Night Desk visual pass — implementation plan
 
-> **Status:** proposal, not started. Written 2026-11-30 after a live visual audit
-> of the Day-30 judge path and research into motion, illustration and narrative
-> interface references. This is a post-submission-candidate plan: nothing here
-> should destabilise the live `#BuildHybridAI` judging path without an explicit
-> release decision.
+> **Status:** first sequence landed in craft passes 23–28; deepening passes
+> remain. Written 2026-11-30 after a live visual audit of the Day-30 judge path
+> and research into motion, illustration and narrative interface references.
+> This remains a post-submission-candidate direction: further work should not
+> destabilise the live `#BuildHybridAI` judging path without an explicit release
+> decision.
 >
 > Companion files: `docs/design.md` (the rules any change must first amend),
 > `docs/ux-direction.md` (surface-level UX findings), `docs/imagery-cast.md`
@@ -16,12 +17,13 @@
 
 The app does not lack visual assets. It lacks **visual hierarchy and staging**.
 
-The current live surfaces still explain the product in prose before letting the
-world show it: cards, labels, pills, helper copy and metadata dominate the first
-screen; the object imagery is mostly thumbnail-sized. The archive is even more
-literal: stacked explanatory panels and textual rows.
+The audit found surfaces explaining the product in prose before letting the
+world show it: cards, labels, pills, helper copy and metadata dominated the
+first screen; the object imagery was mostly thumbnail-sized. The archive was
+even more literal: stacked explanatory panels and textual rows. Passes 23–28
+land the first correction; the deeper physical staging below remains the work.
 
-The proposed direction is **The Night Desk**:
+The direction is **The Night Desk**:
 
 > A night desk where letters arrive, objects speak for the voices, and the
 > constellation is the sky above it.

@@ -264,9 +264,11 @@ chairs — the things that witness correspondence.
 - **Imagery is material, never decoration.** Textures (paper grain, ink) may give
   surfaces physicality; nothing illustrative sits behind the letter's measure,
   and nothing generated ever carries the meaning a voice is supposed to carry.
-- **Display rules.** Avatars render in the object's own frame (circle or rounded
-  square at cast sizes), edge-faded into the night palette — never a white-bordered
-  card. Degraded states (the Flatlined) get absence, not a placeholder image.
+- **Display rules.** On Night Desk surfaces — Today, the archive, memory, the
+  constellation, and the entrance — canonical cast imagery renders as rounded-square
+  object portraits, edge-faded into the night palette, never a white-bordered card.
+  Circular rendering is reserved for legacy utility contexts, not the primary voice
+  surfaces. Degraded states (the Flatlined) get absence, not a placeholder image.
 
 ### Materiality (ratified in craft pass 15)
 
@@ -394,19 +396,20 @@ instrument is a bug, not a bonus.
 No screen is ever a stranger talking about nothing. Every beat carries its
 speaker and its story in plain language:
 
-- **Face + name + one story line.** The hero names tonight's voice (avatar 44 +
-  `X is on the line tonight` + `Answering your word "…"`). The choice names the
-  voice that will remember it. Story items show the avatar beside the title —
-  never text alone.
+- **Object + name + one factual line.** The hero names tonight's voice through
+  the canonical object portrait and one compact line (`FUTURE SELF · answering
+  “threshold”` or the honest waiting equivalent). The choice names the voice that
+  will remember it. Story items show the voice's object beside the title — never
+  text alone.
 - **Plain before poetic.** The quoted ask stays verbatim, but underneath it one
   concrete line says what tonight *is*: a turn in the story, what tomorrow will
   follow up on. Riddle copy without a plain line underneath is a defect.
-- **How tonight works, in one line.** The word screen states the whole loop
-  (`1 word tonight → a letter by morning → 1 choice`) so a cold viewer never
-  wonders what to do or why it matters.
+- **How tonight works, in one compressed line.** The hero states the whole loop
+  (`One word. One letter. One choice.`) so a cold viewer knows the ritual without
+  the word screen repeating a process explanation.
 - **Continuity is one strip, above the letter.** Yesterday you wrote back
   (`continuity.epigraphQuote`) → tonight's voice answers → tomorrow follows up
-  on your choice. `StorySoFarStrip` (avatar 28 + one serif line) sits directly
+  on your choice. `StorySoFarStrip` (voice object 28 + one serif line) sits directly
   above the letter; the settled letter quotes the epigraph *before* its title,
   matching the arrival cascade. The moat is that the voice remembers — it must
   be unmissable, never clever.
