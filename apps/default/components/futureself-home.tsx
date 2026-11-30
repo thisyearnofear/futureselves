@@ -1192,7 +1192,7 @@ export function FutureselfHome({
                           active && styles.judgeBarSegmentTextActive,
                         ]}
                       >
-                        {tier === "free" ? "Free · On-device" : "Awakened · Cloud"}
+                        {tier === "free" ? "Free · Device first" : "Awakened · Cloud first"}
                       </Text>
                     </Pressable>
                   );

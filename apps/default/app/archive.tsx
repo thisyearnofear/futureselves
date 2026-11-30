@@ -3,7 +3,7 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useQuery } from "convex/react";
+import { useConvexAuth, useQuery } from "convex/react";
 import { useRouter } from "expo-router";
 import { api } from "@/convex/_generated/api";
 import type { GameState } from "@/lib/futureself";
@@ -22,6 +22,7 @@ import { WeeklyReflectionSection } from "@/components/futureself-home-sections";
 import { useWeeklySynthesis } from "@/hooks/use-weekly-synthesis";
 import { useIsAwakened } from "@/lib/revenuecat";
 import { ScreenGrain } from "@/components/ui/night-grain";
+import { AuthScreen } from "@/components/auth-screen";
 import { useDemoGameState, useDemoTimelineActive } from "@/lib/demo-timeline";
 
 export default function ArchiveScreen() {
@@ -30,9 +31,11 @@ export default function ArchiveScreen() {
   const [archiveFilter, setArchiveFilter] = useState<MemoryArchiveFilter>("all");
   const demoActive = useDemoTimelineActive();
   const demoState = useDemoGameState();
+  const { isAuthenticated, isLoading: isAuthLoading } = useConvexAuth();
+  const shouldQuery = !demoActive && !isAuthLoading && isAuthenticated;
   const queriedState = useQuery(
     api.game.getState,
-    demoActive ? "skip" : { dateKey },
+    shouldQuery ? { dateKey } : "skip",
   );
   const state = demoActive ? demoState : queriedState;
   const { pinnedSignalIds, togglePinnedSignal, isLoaded } = useSavedSignalPins();
@@ -46,7 +49,19 @@ export default function ArchiveScreen() {
     dateKey,
   });
 
-  if (state === undefined || !isLoaded) {
+  if (!demoActive && !isAuthLoading && !isAuthenticated) {
+    return (
+      <LinearGradient colors={["#080A17", "#11162B", "#21172D"]} style={{ flex: 1 }}>
+        <ScreenGrain />
+        <StatusBar style="light" />
+        <SafeAreaView style={{ flex: 1 }}>
+          <AuthScreen />
+        </SafeAreaView>
+      </LinearGradient>
+    );
+  }
+
+  if (state === undefined || !isLoaded || (!demoActive && isAuthLoading)) {
     return (
       <LinearGradient colors={["#080A17", "#11162B", "#21172D"]} style={{ flex: 1 }}>
         <ScreenGrain />

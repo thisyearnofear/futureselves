@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useQuery } from "convex/react";
+import { useConvexAuth, useQuery } from "convex/react";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { api } from "@/convex/_generated/api";
@@ -13,6 +13,7 @@ import type { CastMember } from "@/lib/futureself";
 import { BottomNav } from "@/components/bottom-nav";
 import { COLORS, HAIRLINE, TYPE } from "@/lib/design-tokens";
 import { ScreenGrain } from "@/components/ui/night-grain";
+import { AuthScreen } from "@/components/auth-screen";
 import { useDemoMemoryLedger, useDemoTimelineActive } from "@/lib/demo-timeline";
 
 /**
@@ -39,16 +40,30 @@ export default function MemoryScreen() {
   const [dateKey] = useState(() => getLocalDateKey());
   const demoActive = useDemoTimelineActive();
   const demoLedger = useDemoMemoryLedger();
+  const { isAuthenticated, isLoading: isAuthLoading } = useConvexAuth();
+  const shouldQuery = !demoActive && !isAuthLoading && isAuthenticated;
   const queriedLedger = useQuery(
     api.memory.getMemoryLedger,
-    demoActive ? "skip" : {},
+    shouldQuery ? {} : "skip",
   );
   const ledger = demoActive ? demoLedger : queriedLedger;
   // Kept for parity with the home screen's date-keyed queries; this screen
   // reads history rather than today, so it does not depend on the value.
   void dateKey;
 
-  if (ledger === undefined) {
+  if (!demoActive && !isAuthLoading && !isAuthenticated) {
+    return (
+      <LinearGradient colors={["#080A17", "#11162B", "#21172D"]} style={{ flex: 1 }}>
+        <ScreenGrain />
+        <StatusBar style="light" />
+        <SafeAreaView style={{ flex: 1 }}>
+          <AuthScreen />
+        </SafeAreaView>
+      </LinearGradient>
+    );
+  }
+
+  if (ledger === undefined || (!demoActive && isAuthLoading)) {
     return (
       <LinearGradient colors={["#080A17", "#11162B", "#21172D"]} style={{ flex: 1 }}>
         <ScreenGrain />

@@ -84,7 +84,7 @@ A read-only audit on 2026-11-23 found two non-AI-Logic generative paths still re
 
 The hybrid split is the entry. If it isn't observable in the artifact, the submission reads as "a Gemini app" no matter how good the code is. Three requirements, all mandatory:
 
-1. **`EXPO_PUBLIC_AI_PROVIDER=firebase` in the deployed build.** `lib/ai.ts` returns `cloud` on web without it, so the Firebase lane never executes. Set it in the Vercel project env (plus the five Firebase identifiers and the App Check debug token), then confirm on a cold visit.
+1. **`EXPO_PUBLIC_AI_PROVIDER=firebase` in the deployed build.** `lib/ai.ts` returns `cloud` on web without it, so the Firebase lane never executes. Set it in the Vercel project env plus the five Firebase identifiers, then confirm on a cold visit. **Do not set `EXPO_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN` in production/Vercel**: if present it takes precedence over the production reCAPTCHA Enterprise provider and is embedded in the client bundle. Keep that token local-only.
 2. **The Chrome Prompt API on the hosted origin.** *Updated 2026-11-29:* modern desktop Chrome (verified on Chrome 156/158) exposes `LanguageModel` as GA — **no Origin-Trial meta token is required anymore**, so the earlier trial-registration step is obsolete. The honest boundary now is hardware: machines with insufficient VRAM/RAM report `unavailable`, and `PREFER_ON_DEVICE` degrades cleanly to the cloud fallback — visible per-request in the lane panel — while the personal confession stays `ONLY_ON_DEVICE` (`held local`, 0 bytes sent) regardless.
 3. **The `inferenceSource` pill on every transmission** — already implemented (`transmission-player.tsx`), and it is the honest proof: "On your device" (green) vs "Firebase" (cloud).
 
@@ -137,6 +137,20 @@ curl -X POST \
 ```
 
 The returned key id (a `6L…` string) is the site key. It was entered on
+### App Check attestation is environment-sensitive (verified 2026-11-30)
+
+A datacenter/headless review browser can produce a perfectly valid-looking
+reCAPTCHA Enterprise token and still fail the Firebase exchange with
+`403 App attestation failed`; the downstream AI call then surfaces as
+`401 Firebase App Check token is invalid`. That is reCAPTCHA's risk score at
+work, not necessarily a project misconfiguration. On the same machine, a
+normal user-agent headed Chrome run exchanged the Enterprise token for an App
+Check token successfully (`HTTP 200`, 1-hour TTL). Treat the red failure card
+in automation as a signal to re-check in ordinary desktop Chrome, not as proof
+that production App Check is broken. Do not loosen the project's score
+threshold just to satisfy a bot-like review environment without an explicit
+security decision.
+
 App Check → Apps → *Future Selves Web* → **Fraud Defense**, which then reads
 `Fraud Defense — ✅ Registered`. The key is committed as
 `FIREBASE_APPCHECK_SITE_KEY` in `lib/firebase-config.ts`, and the SDK uses
@@ -305,7 +319,7 @@ Open — blocking:
 
 Open — non-blocking:
 
-- [x] **Per-request inference panel** — `lib/inference-telemetry.ts` + `components/inference-lane-panel.tsx`, opened by tapping the transmission pill. Shows the lane that actually served each request (asked vs. served), model, latency, and the environment facts that silently decide whether on-device can fire at all: provider mode, App Check credential, Prompt API presence, Nano availability, Origin-Trial meta. In-memory only — no persistence, no content recorded
+- [x] **Per-request inference panel** — `lib/inference-telemetry.ts` + `components/inference-lane-panel.tsx`, opened by tapping the transmission pill. Shows the lane that actually served each request (asked vs. served), model, latency, and the environment facts that silently decide whether on-device can fire at all: provider mode, App Check credential/attestation failure, Prompt API presence, and Nano availability. In-memory only — no persistence, no content recorded
 - [x] **Production App Check** — registered under Fraud Defense with a reCAPTCHA Enterprise key; live transmission verified `inferenceSource: "in_cloud"` (2026-11-24). Classic reCAPTCHA v3 is no longer registrable for new web apps. See *App Check* section above
 - [ ] Android App Check (Play Integrity) — out of scope for a Web-only submission; the Android app still reads "Not registered"
 - [ ] Google quota form for billing-required image models (`gemini-3.1-flash-image`, `gemini-nano-banana-2.1`) — sprint deadlines were Nov 18 / **Nov 25**. If not granted, keep avatar generation out of the demo path

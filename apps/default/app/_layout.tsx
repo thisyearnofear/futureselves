@@ -13,6 +13,7 @@ import { InferenceLanePanel } from "@/components/inference-lane-panel";
 import { configureRevenueCat, identifyRevenueCatUser, useCustomerInfo } from "@/lib/revenuecat";
 import { api } from "@/convex/_generated/api";
 import { CONVEX_CLOUD_URL } from "@/lib/convex-endpoint";
+import { useDemoTimelineActive } from "@/lib/demo-timeline";
 
 const convex = new ConvexReactClient(CONVEX_CLOUD_URL, {
     unsavedChangesWarning: false,
@@ -72,7 +73,18 @@ function RevenueCatIdentifier() {
 }
 
 function OnDeviceReadinessUpdater({ onState }: { onState: (state: OnDeviceReadinessState) => void }) {
-    const persona = useQuery(api.game.getState, { dateKey: new Date().toISOString().split("T")[0]! });
+    const { isAuthenticated } = useConvexAuth();
+    const demoActive = useDemoTimelineActive();
+    // `Authenticated` is a rendering boundary, not a query guard: its children
+    // still mount during auth resolution, and judge mode is deliberately
+    // unauthenticated. Skip the Convex read in both cases or a direct deep link
+    // crashes the whole root before the route can render its own entrance.
+    const persona = useQuery(
+        api.game.getState,
+        isAuthenticated && !demoActive
+            ? { dateKey: new Date().toISOString().split("T")[0]! }
+            : "skip",
+    );
     const prewarm = useOnDeviceReadiness({ personaId: persona?.persona?.id ?? null });
     // Bug fix: calling onState (a parent setState) during render caused an
     // infinite render loop because each render constructed a new object

@@ -2,7 +2,7 @@ import { Image, ScrollView, StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useQuery } from "convex/react";
+import { useConvexAuth, useQuery } from "convex/react";
 import { Ionicons } from "@expo/vector-icons";
 import { api } from "@/convex/_generated/api";
 import type { GameState } from "@/lib/futureself";
@@ -18,6 +18,7 @@ import { COLORS } from "@/lib/design-tokens";
 import type { CastMember, ConstellationStar } from "@/lib/futureself";
 import Animated, { FadeIn, FadeInUp, ZoomIn } from "react-native-reanimated";
 import { ScreenGrain } from "@/components/ui/night-grain";
+import { AuthScreen } from "@/components/auth-screen";
 import { useDemoGameState, useDemoTimelineActive } from "@/lib/demo-timeline";
 
 const AURA_DESCRIPTIONS: Record<CastMember, string> = {
@@ -45,13 +46,32 @@ export default function ConstellationPage() {
   const dateKey = getLocalDateKey();
   const demoActive = useDemoTimelineActive();
   const demoState = useDemoGameState();
+  const { isAuthenticated, isLoading: isAuthLoading } = useConvexAuth();
+  const shouldQuery = !demoActive && !isAuthLoading && isAuthenticated;
   const queriedState = useQuery(
     api.game.getState,
-    demoActive ? "skip" : { dateKey },
+    shouldQuery ? { dateKey } : "skip",
   ) as GameState | undefined | null;
   const state = demoActive ? demoState : queriedState;
 
-  if (!state) {
+  if (!demoActive && !isAuthLoading && !isAuthenticated) {
+    return (
+      <LinearGradient colors={["#080A17", "#11162B", "#21172D"]} style={s.bg}>
+        <ScreenGrain />
+        <Image
+          source={require("@/assets/images/night-sky.webp")}
+          style={s.sky}
+          resizeMode="cover"
+        />
+        <StatusBar style="light" />
+        <SafeAreaView style={s.safeArea}>
+          <AuthScreen />
+        </SafeAreaView>
+      </LinearGradient>
+    );
+  }
+
+  if (!state || (!demoActive && isAuthLoading)) {
     return (
       <LinearGradient colors={["#080A17", "#11162B", "#21172D"]} style={s.bg}>
         <ScreenGrain />

@@ -201,6 +201,15 @@ export function InferenceLanePanel() {
   }, [open]);
 
   const handleClose = useCallback(() => closeInferencePanel(), []);
+  // A configured reCAPTCHA key is not a passed attestation: low-scoring
+  // browsers (automation, datacenter egress, some incognito sessions) fail the
+  // exchange and every AI call then returns "App Check token is invalid". Say
+  // that here, because otherwise this panel reads green while every request
+  // underneath it is red.
+  const appCheckRejected = records.some(
+    (record) =>
+      !record.ok && record.detail?.includes("App Check token is invalid"),
+  );
 
   return (
     <Modal
@@ -244,20 +253,22 @@ export function InferenceLanePanel() {
                   env?.appCheck === "debug-token"
                     ? "debug token"
                     : env?.appCheck === "recaptcha"
-                      ? "reCAPTCHA Enterprise"
+                      ? appCheckRejected
+                        ? "reCAPTCHA rejected"
+                        : "reCAPTCHA Enterprise"
                       : "not configured"
                 }
                 tone={
-                  env?.appCheck === "missing"
+                  env?.appCheck === "missing" || appCheckRejected
                     ? "bad"
-                    : env?.appCheck === "debug-token"
-                      ? "good"
-                      : "good"
+                    : "good"
                 }
                 hint={
                   env?.appCheck === "missing"
                     ? "AI Logic rejects unsigned requests — every call will fail"
-                    : undefined
+                    : appCheckRejected
+                      ? "This browser's attestation was rejected. Automation and datacenter egress often score as bots; try ordinary desktop Chrome"
+                      : undefined
                 }
               />
               {env?.platform === "web" ? (
@@ -268,7 +279,7 @@ export function InferenceLanePanel() {
                     tone={env.promptAPI === "present" ? "good" : "warn"}
                     hint={
                       env.promptAPI === "absent"
-                        ? "Cloud lane only. Chrome desktop 139+, or an Origin-Trial token off localhost"
+                        ? "Cloud lane only. Chrome desktop 148+ exposes the Prompt API; other browsers serve cloud"
                         : undefined
                     }
                   />
@@ -283,16 +294,9 @@ export function InferenceLanePanel() {
                           ? "warn"
                           : "neutral"
                     }
-                  />
-                  <EnvironmentRow
-                    label="Origin-Trial meta"
-                    value={env.originTrial === "present" ? "present" : "absent"}
-                    tone={env.originTrial === "present" ? "good" : "neutral"}
                     hint={
-                      env.originTrial === "absent"
-                        ? env.promptAPI === "present"
-                          ? "Prompt API is already available in this Chrome build — no token needed"
-                          : "Fine on localhost with the Chrome flag; required for real origins"
+                      env.availability === "unavailable"
+                        ? "Hardware, free disk, metered network, enterprise policy, or Chrome's On-device AI setting — no origin-trial token is required on current Chrome"
                         : undefined
                     }
                   />

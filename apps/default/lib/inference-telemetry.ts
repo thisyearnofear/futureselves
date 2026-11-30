@@ -165,10 +165,10 @@ export function useInferencePanelOpen(): boolean {
 
 // ─── Lane environment ─────────────────────────────────────────────────────────
 //
-// The three things that decide whether on-device can fire at all. All of them
-// fail silently in production, so the panel reports them explicitly: a build
-// with no App Check credential, or a Chrome without the Prompt API, behaves
-// exactly like a healthy one right up until it never runs on-device.
+// The things that decide whether on-device can fire at all. They fail silently
+// in production, so the panel reports them explicitly: a build with no App Check
+// credential, or a Chrome without the Prompt API, behaves exactly like a healthy
+// one right up until it never runs on-device.
 
 export interface LaneEnvironment {
   provider: string;
@@ -177,8 +177,6 @@ export interface LaneEnvironment {
   promptAPI: "present" | "absent";
   /** `LanguageModel.availability()` result, when it exists. */
   availability?: string;
-  /** Whether an Origin-Trial meta tag is present (required off localhost). */
-  originTrial: "present" | "absent" | "not-web";
   platform: string;
 }
 
@@ -188,9 +186,11 @@ interface LanguageModelGlobal {
 }
 
 export async function readLaneEnvironment(): Promise<LaneEnvironment> {
-  const hasDebugToken = Boolean(
-    process.env.EXPO_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN,
-  );
+  // Mirror `lib/firebase.ts`: debug tokens are development-only. Besides
+  // being the wrong attestation story for production, reading the env var
+  // unguarded would inline the token into every production web bundle.
+  const hasDebugToken =
+    __DEV__ && Boolean(process.env.EXPO_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN);
   // The production key is committed (see `firebase-config.ts`) precisely
   // because a key that only lives in a hosting dashboard silently disappears
   // from deployed builds; an env override still wins.
@@ -201,13 +201,7 @@ export async function readLaneEnvironment(): Promise<LaneEnvironment> {
 
   let promptAPI: LaneEnvironment["promptAPI"] = "absent";
   let availability: string | undefined;
-  let originTrial: LaneEnvironment["originTrial"] = "not-web";
-
   if (Platform.OS === "web" && typeof document !== "undefined") {
-    originTrial = document.querySelector('meta[http-equiv="origin-trial"]')
-      ? "present"
-      : "absent";
-
     const languageModel = (
       globalThis as { LanguageModel?: LanguageModelGlobal }
     ).LanguageModel;
@@ -230,7 +224,6 @@ export async function readLaneEnvironment(): Promise<LaneEnvironment> {
         : "missing",
     promptAPI,
     availability,
-    originTrial,
     platform: Platform.OS,
   };
 }

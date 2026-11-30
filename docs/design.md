@@ -18,6 +18,11 @@ yesterday's cliffhanger rather than a toll gate before any product has been seen
 Rationale: Lifeline's opening message, and the RevenueCat finding that ~50% of
 trial starts happen during onboarding (`docs/design-research.md` §2).
 
+**A deep link is still an entrance.** Direct entry to a member surface unauthenticated
+must render the entry scene (or the Day-30 preview when explicitly requested), never
+a blank root or a backend error. A route that cannot show its content still owes the
+reader a door.
+
 Anti-patterns we are deliberately moving away from (the "generic AI app" read):
 
 - Dark card + faint white border + rounded corners, repeated down the page
@@ -116,7 +121,9 @@ recipe: `components/letter.tsx` — never re-style a letter locally.
   held local · 0 bytes sent`) when a confession was set down. Tapping it opens
   the inference log. When every lane fails, the letter states the failure
   plainly — a failure card with retry — and never substitutes a canned
-  template for AI output.
+  template for AI output. Lane labels name the request (`device first` /
+  `cloud first`), never the outcome; only the receipt may claim where the
+  letter was actually written.
 - **The parts are named, not decorated.** The voice is introduced by a small
   caps label (`a voice message` → `the voice, again` once heard) and the body by
   `transcript`, each on the letter's axis with a hairline running out to the

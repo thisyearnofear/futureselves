@@ -6,10 +6,12 @@
  *
  * ## App Check
  * Firebase AI Logic requires App Check. Two configurations:
- * - `EXPO_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN` set → debug provider path.
- *   Registered server-side per-app; one token works on every platform
- *   because the JS SDK always authenticates against the web appId.
- *   Accepted by the #BuildHybridAI submission rules.
+ * - `EXPO_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN` set in a development build →
+ *   debug provider path. Registered server-side per-app; one token works on
+ *   every platform because the JS SDK always authenticates against the web
+ *   appId. Accepted by the #BuildHybridAI submission rules. Production builds
+ *   deliberately ignore this variable so a stray hosting env cannot silently
+ *   replace the registered production provider or embed the token publicly.
  * - A reCAPTCHA Enterprise site key (committed in `firebase-config.ts`) →
  *   `ReCaptchaEnterpriseProvider`, the production web path. Firebase no longer
  *   accepts classic reCAPTCHA v3 for new App Check web registrations.
@@ -59,7 +61,9 @@ let _app: FirebaseApp | null = null;
 let _ai: AI | null = null;
 
 function initAppCheck(app: FirebaseApp): AppCheck | null {
-  const debugToken = process.env.EXPO_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN;
+  const debugToken = __DEV__
+    ? process.env.EXPO_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN
+    : undefined;
   // reCAPTCHA Enterprise key id (Fraud Defense), not a classic v3 site key:
   // Firebase no longer allows classic reCAPTCHA for new App Check web
   // registrations, so the registered provider on the console is Fraud Defense
@@ -71,7 +75,8 @@ function initAppCheck(app: FirebaseApp): AppCheck | null {
   if (debugToken) {
     // The JS SDK reads this global at provider init; when set it takes the
     // debug exchange path and never touches reCAPTCHA — which also makes it
-    // work in React Native where no reCAPTCHA DOM exists.
+    // work in React Native where no reCAPTCHA DOM exists. The `__DEV__` gate
+    // above keeps this convenience out of production bundles.
     (globalThis as Record<string, unknown>).FIREBASE_APPCHECK_DEBUG_TOKEN =
       debugToken;
   } else if (!siteKey) {

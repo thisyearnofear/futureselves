@@ -18,9 +18,8 @@
  *   `downloadable` we start the download and report progress. This is a
  *   large one-time download, and a hidden one looks like a hang — which is
  *   exactly the failure mode this module exists to prevent.
- *   No Prompt API (Safari, Firefox, no origin-trial token) → "ready",
- *   because those requests are served by the cloud lane and there is no
- *   download to wait for.
+ *   No Prompt API (Safari, Firefox, older Chrome) → "ready", because those
+ *   requests are served by the cloud lane and there is no download to wait for.
  * - other modes → nothing to pre-warm → all "ready".
  *
  * Returns the same `{llm, tts, stt, isReady}` shape as `useQVACPrewarm`
@@ -102,10 +101,11 @@ function useExpoAIReadiness(enabled: boolean): QVACModelState {
 
 /**
  * Chrome's built-in Prompt API (Gemini Nano). The global is not in TS's
- * lib.dom yet and only exists on Chrome desktop ≥139 with the feature
- * enabled — via `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input`
- * on localhost, or an `Origin-Trial` token on a real origin. Typed narrowly
- * here so the rest of the file stays honest about what we actually call.
+ * lib.dom yet. On current desktop Chrome (148+) the base API is exposed on
+ * the open web with no origin-trial token; availability still depends on
+ * hardware, free disk, network, enterprise policy, and Chrome's On-device AI
+ * setting. Typed narrowly here so the rest of the file stays honest about
+ * what we actually call.
  */
 interface PromptAPIAvailabilityResult {
   availability?: () => Promise<string>;
