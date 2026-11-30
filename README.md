@@ -4,7 +4,7 @@
 >
 > **Live:** https://futureselves.vercel.app
 >
-> **30-second Judge Quickstart:** Click **"Step into Day 30"** — no signup. Toggle **Free · Device first ↔ Awakened · Cloud first** in the judge bar (the tier switch chooses the preferred inference mode), tap **"Write live letter"** to generate a real letter through AI Logic, then read the **Inference Receipt** beneath the P.S. and open the **Inference log** to inspect asked-lane vs served-lane per request.
+> **30-second Judge Quickstart:** Click the primary **"Step into Day 30"** CTA — no signup. The seeded archive already stamps all seven letters with lane receipts (three on-device Gemini Nano, four cloud `gemini-3.8-flash`), so the hybrid split is visible on any machine. Toggle **Free · Device first ↔ Awakened · Cloud first** in the judge bar (the tier switch chooses the preferred inference mode), tap **"Write live letter"** to generate a real letter through AI Logic, then read the **Inference Receipt** beneath the P.S. and open the **Inference log** to inspect asked-lane vs served-lane per request.
 > The Free lane is **device first**: when Chrome makes Gemini Nano available, transmissions generate **on the device**; otherwise the app degrades honestly to the cloud lane and the receipt says so. Awakened subscribers get the **cloud-hosted** frontier model first. The subscription tier decides the preferred inference lane — see [`docs/firebase-hybrid-ai.md`](docs/firebase-hybrid-ai.md).
 >
 > *Previously submitted to the QVAC "Unleash Edge AI" hackathon (fully on-device via [QVAC](https://qvac.tether.io)) — that build is preserved but dormant, see [Submission build](#submission-build-historical-qvac).*

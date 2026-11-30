@@ -7,6 +7,7 @@ import { formatCastMember } from "@/lib/futureself";
 import { AvatarReveal } from "@/components/avatar-reveal";
 import { useRelatedSignals } from "@/hooks/use-related-signals";
 import { styles } from "@/components/futureself-home.styles";
+import { COLORS, FONT_SIZE } from "@/lib/design-tokens";
 
 export type MemoryArchiveFilter = "all" | "pinned" | "recent";
 
@@ -172,6 +173,67 @@ export function MemoryArchiveSection({
   );
 }
 
+
+function formatArchiveLatency(latencyMs?: number | null): string {
+  if (!latencyMs || latencyMs <= 0) return "";
+  return latencyMs < 1000
+    ? ` · ${Math.round(latencyMs)}ms`
+    : ` · ${(latencyMs / 1000).toFixed(1)}s`;
+}
+
+/**
+ * Static provenance for an archived letter. Unlike the live receipt under a
+ * newly arrived transmission, this is not a link into the session inference
+ * log: the ring buffer cannot contain requests from days ago. Its job is
+ * narrower and more honest — preserve which lane wrote this artifact.
+ */
+function ArchiveLaneReceipt({
+  transmission,
+}: {
+  transmission: TransmissionState;
+}) {
+  const latency = formatArchiveLatency(transmission.inferenceLatencyMs);
+  let line: string;
+  let icon: "hardware-chip-outline" | "cloud-outline";
+  let color: string;
+
+  if (transmission.inferenceSource === "on_device") {
+    line = `Written on this device · ${transmission.inferenceModel ?? "Gemini Nano"}${latency} · 0 bytes sent`;
+    icon = "hardware-chip-outline";
+    color = COLORS.success;
+  } else if (transmission.inferenceSource === "in_cloud") {
+    line = `Written in the cloud · ${transmission.inferenceModel ?? "gemini-3.8-flash"}${latency}`;
+    icon = "cloud-outline";
+    color = COLORS.muted;
+  } else {
+    return null;
+  }
+
+  return (
+    <View
+      style={{
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 5,
+      }}
+    >
+      <Ionicons name={icon} size={11} color={color} />
+      <Text
+        numberOfLines={2}
+        style={{
+          flex: 1,
+          color,
+          fontSize: FONT_SIZE.eyebrow,
+          fontWeight: "600",
+          lineHeight: FONT_SIZE.eyebrow * 1.45,
+        }}
+      >
+        {line}
+      </Text>
+    </View>
+  );
+}
+
 interface MemoryArchiveItemProps {
   transmission: TransmissionState;
   index: number;
@@ -248,6 +310,7 @@ const MemoryArchiveItem = React.memo(function MemoryArchiveItem({
         onPress={() => onToggleExpand(transmission.id)}
         style={styles.memoryPressArea}
       >
+        <ArchiveLaneReceipt transmission={transmission} />
         <Text numberOfLines={isExpanded ? undefined : 2} style={styles.memoryBody}>
           {transmission.cliffhanger}
         </Text>

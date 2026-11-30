@@ -23,6 +23,11 @@ must render the entry scene (or the Day-30 preview when explicitly requested), n
 a blank root or a backend error. A route that cannot show its content still owes the
 reader a door.
 
+**The path that cannot fail environmentally leads.** When the product is being
+evaluated in a bounded window, the entrance's primary action is the path that
+demonstrates the product without depending on device capability, network quality,
+or bot scoring. Full onboarding remains available, but as the quieter path.
+
 Anti-patterns we are deliberately moving away from (the "generic AI app" read):
 
 - Dark card + faint white border + rounded corners, repeated down the page
@@ -123,7 +128,11 @@ recipe: `components/letter.tsx` — never re-style a letter locally.
   plainly — a failure card with retry — and never substitutes a canned
   template for AI output. Lane labels name the request (`device first` /
   `cloud first`), never the outcome; only the receipt may claim where the
-  letter was actually written.
+  letter was actually written. Archive rows carry that provenance as small
+  print when it is known, because the archive is where a judge or reader can
+  compare lanes side by side. Unlike the live receipt, archive provenance is
+  static: the session inference log cannot contain historical requests, so an
+  archived receipt must not pretend to open evidence it does not have.
 - **The parts are named, not decorated.** The voice is introduced by a small
   caps label (`a voice message` → `the voice, again` once heard) and the body by
   `transcript`, each on the letter's axis with a hairline running out to the

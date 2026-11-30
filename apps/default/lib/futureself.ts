@@ -123,6 +123,10 @@ export interface TransmissionState {
   status: "generating" | "text_ready" | "ready" | "failed";
   /** AI Logic lane that generated this: "on_device" | "in_cloud" | null. */
   inferenceSource: string | null;
+  /** Model that wrote it, when the client knows it (demo/archive provenance). */
+  inferenceModel?: string | null;
+  /** Generation time in milliseconds, when known (demo/archive provenance). */
+  inferenceLatencyMs?: number | null;
   response: TransmissionResponseState | null;
   continuity: TransmissionContinuityState | null;
   memory: TransmissionMemoryState | null;

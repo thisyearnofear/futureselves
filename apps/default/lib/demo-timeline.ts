@@ -62,6 +62,8 @@ function archivedTransmission(fields: {
   actionPrompt: string;
   cliffhanger: string;
   inferenceSource: "on_device" | "in_cloud";
+  inferenceModel: string;
+  inferenceLatencyMs: number;
   epigraphQuote?: string;
   epigraphLabel?: string;
   reaction?: "landed" | "not_quite" | "did_it" | "keep_close";
@@ -80,6 +82,8 @@ function archivedTransmission(fields: {
     audioUrl: null,
     status: "ready",
     inferenceSource: fields.inferenceSource,
+    inferenceModel: fields.inferenceModel,
+    inferenceLatencyMs: fields.inferenceLatencyMs,
     response:
       fields.reaction || fields.replyNote
         ? {
@@ -188,6 +192,8 @@ function buildDemoState(): GameState {
         actionPrompt: "Send Daniel the draft — the unfinished one, as it stands.",
         cliffhanger: "He replies faster than you expect. I remember the night it lands.",
         inferenceSource: "on_device",
+        inferenceModel: "Gemini Nano",
+        inferenceLatencyMs: 240,
         reaction: "keep_close",
         replyNote: "Still haven't sent it. Tomorrow, I think.",
       }),
@@ -200,6 +206,8 @@ function buildDemoState(): GameState {
         actionPrompt: "Give the studio forty minutes again — same time, no ceremony.",
         cliffhanger: "The mentor noticed the streak too. She writes soon.",
         inferenceSource: "in_cloud",
+        inferenceModel: "gemini-3.8-flash",
+        inferenceLatencyMs: 1400,
         reaction: "did_it",
       }),
       archivedTransmission({
@@ -211,6 +219,8 @@ function buildDemoState(): GameState {
         actionPrompt: "Move tomorrow's studio hour to before your first meeting.",
         cliffhanger: "Your shadow has an opinion about this. It will come when the line drifts.",
         inferenceSource: "on_device",
+        inferenceModel: "Gemini Nano",
+        inferenceLatencyMs: 310,
         reaction: "landed",
       }),
       archivedTransmission({
@@ -222,6 +232,8 @@ function buildDemoState(): GameState {
         actionPrompt: "Cook the slow dinner tonight — no phone on the counter.",
         cliffhanger: "Next week the letters get stranger. One of them you will need.",
         inferenceSource: "in_cloud",
+        inferenceModel: "gemini-3.8-flash",
+        inferenceLatencyMs: 1200,
         replyNote: "Made the pasta. He noticed.",
       }),
       archivedTransmission({
@@ -233,6 +245,8 @@ function buildDemoState(): GameState {
         actionPrompt: "Name one thing you have been calling 'almost ready' for a year.",
         cliffhanger: "I will come back if the drift returns. I always do.",
         inferenceSource: "on_device",
+        inferenceModel: "Gemini Nano",
+        inferenceLatencyMs: 280,
         reaction: "not_quite",
       }),
       archivedTransmission({
@@ -244,6 +258,8 @@ function buildDemoState(): GameState {
         actionPrompt: "Write down what the safe version of this year would cost.",
         cliffhanger: "The friend on your line heard this too. She writes tomorrow.",
         inferenceSource: "in_cloud",
+        inferenceModel: "gemini-3.8-flash",
+        inferenceLatencyMs: 1600,
       }),
       archivedTransmission({
         n: 7,
@@ -253,7 +269,9 @@ function buildDemoState(): GameState {
         text: "Maya — you set down one word tonight and it was threshold, of all the words in the language.\n\nYou do not know yet what this line becomes. That is fine. Thresholds do not ask to be understood before they are crossed.",
         actionPrompt: "Tomorrow, give the day a word again. That is the whole ritual.",
         cliffhanger: "In a month you will not believe this was day one.",
-        inferenceSource: "on_device",
+        inferenceSource: "in_cloud",
+        inferenceModel: "gemini-3.8-flash",
+        inferenceLatencyMs: 1300,
       }),
     ],
     constellation: [

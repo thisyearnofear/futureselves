@@ -375,7 +375,7 @@ Two follow-ups came out of the live verification, both now closed:
   must never decide.
 
 Verified against the live site afterwards, in a browser: `futureselves.vercel.app`
-loads, **Begin** signs in anonymously on the new backend, onboarding renders
+loads, **Begin full onboarding** signs in anonymously on the new backend, onboarding renders
 (1/7 → 2/7 after a mutation), and a re-export shows `users +1`, `authAccounts +1`,
 `authSessions +1` — i.e. the write reached the database, not just the UI. That
 anonymous test user is still in prod with no persona attached.

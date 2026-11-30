@@ -181,41 +181,43 @@ export function AuthScreen() {
           entering={isWeb ? undefined : FadeInUp.delay(1200).duration(600)}
           style={styles.ctaStack}
         >
+          {/* Judge mode is the primary entrance while the submission is being
+              evaluated: it demonstrates the product without depending on App
+              Check attestation, Nano availability, or a model download. */}
           <Pressable
-            disabled={isBusy}
-            onPress={handleStartPrologue}
+            onPress={enterDemoTimeline}
             style={({ pressed }) => [
               styles.primaryButton,
               pressed && styles.pressed,
             ]}
           >
-            {isSubmitting ? (
-              <ActivityIndicator color={COLORS.ink} />
-            ) : (
-              <View style={styles.ctaInner}>
-                <Ionicons name="play" size={18} color={COLORS.ink} />
-                <Text style={styles.primaryText}>Begin</Text>
-              </View>
-            )}
+            <View style={styles.ctaInner}>
+              <Ionicons name="sparkles" size={18} color={COLORS.ink} />
+              <Text style={styles.primaryText}>Step into Day 30</Text>
+            </View>
           </Pressable>
           <Text style={styles.ctaSubtext}>
-            No sign-up — a few questions, and the first letter arrives
+            Judge quickstart — lived-in archive, lane receipts, no signup
           </Text>
-          {/* Judge mode entry: a lived-in Day-30 timeline for the
-              #BuildHybridAI demo — the real screens and live inference,
-              zero signup. */}
           <Pressable
-            onPress={enterDemoTimeline}
+            disabled={isBusy}
+            onPress={handleStartPrologue}
             style={({ pressed }) => [
               styles.demoButton,
               pressed && styles.pressed,
             ]}
           >
-            <Ionicons name="sparkles-outline" size={14} color={COLORS.gold} />
-            <Text style={styles.demoButtonText}>Step into Day 30</Text>
+            {isSubmitting ? (
+              <ActivityIndicator color={COLORS.gold} size="small" />
+            ) : (
+              <>
+                <Ionicons name="play" size={14} color={COLORS.gold} />
+                <Text style={styles.demoButtonText}>Begin full onboarding</Text>
+              </>
+            )}
           </Pressable>
           <Text style={styles.demoCaption}>
-            Skip onboarding — explore 30 days of history and test live hybrid inference
+            No sign-up — a few questions, and the first letter arrives
           </Text>
         </Animated.View>
 

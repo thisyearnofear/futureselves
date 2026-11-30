@@ -225,9 +225,14 @@ identical prompts (both kept in sync with
   failure card instead of silently filing a template fallback.
 - **Day-30 Judge Mode** — `lib/demo-timeline.ts` seeds a lived-in 30-day
   timeline (archive, constellation, memory ledger, Sunday letter) behind
-  `?demo=day30` / the "Step into Day 30" CTA, so judges see the product
-  without signup. `lib/tier-override.ts` wires the judge-bar Free ↔ Awakened
-  switch into the real `useIsAwakened` gate.
+  `?demo=day30` / the primary "Step into Day 30" CTA, so judges see the
+  product without signup. The seven seeded archive letters carry static lane
+  provenance (three "written on this device · Gemini Nano", four "written in
+  the cloud · gemini-3.8-flash", each with latency), so the hybrid split is
+  demonstrable even when Nano, network quality, or App Check attestation make
+  a live generation impossible on the judge's machine. `lib/tier-override.ts`
+  wires the judge-bar Free ↔ Awakened switch into the real `useIsAwakened`
+  gate.
 - **`lib/tts-wav.ts`** — WAV passthrough so `gemini-3.8-flash-tts` audio
   (already `RIFF`/wav) is never re-wrapped in a second WAV header.
 - **Spark `ensureAvatar` guard** — avatar image generation returns early

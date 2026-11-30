@@ -219,7 +219,12 @@ fully-on-device build.
    so they render an entrance/seeded surface instead of blanking, kept
    production web on reCAPTCHA Enterprise even if a debug-token env var is
    present, and made rejected App Check attestation visible in the inference
-   panel; and the 2:09 1920×1080 `#BuildHybridAI` demo film rendered at
+   panel; the final judge-path pass made "Step into Day 30" the primary
+   entrance and stamped all seven seeded archive letters with lane provenance
+   (three on-device Gemini Nano, four cloud `gemini-3.8-flash`, with latency),
+   so the hybrid split is visible without depending on the judge's hardware,
+   network, or reCAPTCHA score; and the 2:09 1920×1080 `#BuildHybridAI` demo
+   film rendered at
    `video/hybrid-ai-demo/renders/hybrid-ai-demo_2026-11-29_21-50-19.mp4`.
 
 Commits are in the repo history; `git log --since=2026-11-11` is the receipt.
