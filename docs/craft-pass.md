@@ -1011,3 +1011,162 @@ The north-star pill still truncates awkwardly, the judge bar is not yet part
 of the Night Desk visual grammar, and the Sunday letter still begins with a
 conventional section header. The receive/wait/arrival states below the hero
 are Passes 2–3, not completed here.
+
+# Craft pass 25 — the wait belongs to the object, not an orb
+
+> `components/transmission-player.tsx` and the receive ritual in
+> `components/futureself-home-sections.tsx`.
+
+## Baseline — the ceremony still spoke generic AI
+
+The arrival cascade already had the right physical ingredients — a wax seal, a
+crack of light, lane-honest waiting copy, and a staggered letter reveal — but
+its center was still a breathing gold orb built from two glowing circles. The
+receive ritual also pulsed its microphone halo continuously, even when nothing
+was being said. Both motions asked for attention without representing a state.
+
+## Change
+
+- The arrival cascade now centers the speaking voice's canonical object in the
+  lamp pool. The warm aura remains only during `gathering`, where it represents
+  attention collecting; the generic pulsing orb rings and core are removed.
+- The settled transmission header uses the same square object portrait as the
+  archive instead of cutting the object into a circular avatar. Its supporting
+  copy is reduced to `Writing about your actual day.`
+- The receive ritual's explanatory process line (`1 word tonight → a letter by
+  morning → 1 choice…`) is removed. The act itself already says `Say one word.`
+  and `Future-you does the rest.`
+- The microphone halo no longer breathes forever. It rests at scale 1 and
+  gathers only while speech recognition is active; silence is visually still.
+
+## Verification
+
+- `npx tsc --noEmit -p apps/default/tsconfig.json`: clean.
+- Production web export: clean.
+- Browser-checked the Day-30 receive state after `Write live letter`: the
+  compressed input ritual renders below the hero without the removed process
+  line. The arrival object path is code-verified; a full live arrival still
+  depends on App Check/Firebase availability in the browser environment.
+
+## Remaining debts deliberately left in place
+
+The wax seal asset remains the same white-centered seal used before this pass,
+and the known live-generation hang risk is architectural rather than visual.
+This pass removes the generic orb but does not claim to solve Firebase/App
+Check reliability.
+
+# Craft pass 26 — memory becomes marginalia
+
+> `app/memory.tsx`.
+
+## Baseline — memory explained itself like a report
+
+The memory ledger already had the right ingredients — italic serif notes,
+small-caps thread states, and small-print totals — but it opened with a
+three-line explanatory paragraph and stretched full-width on desktop. Voices
+were still circular avatar thumbnails, visually unrelated to the object cast
+used by the archive and Today.
+
+## Change
+
+- The header is compressed to one line: `Notes, threads, and voices — carried
+  forward.` The screen now sits in a 680px reading measure.
+- Notes back are staged as marginalia: a short gold rule, then the user's own
+  words in italic serif, then the filing metadata. No card or dashboard tile is
+  added.
+- Voices that have spoken now use 48px square object portraits, so memory
+  preserves the same physical cast as the archive, Today, and constellation.
+
+## Verification
+
+- `npx tsc --noEmit -p apps/default/tsconfig.json`: clean.
+- Production web export: clean.
+- Browser-checked `/memory?demo=day30` on the production export: notes read as
+  marginalia, the measure stays narrow, and object portraits render in the
+  voices section.
+
+## Remaining debts deliberately left in place
+
+Threads still use the older left-border treatment, and the empty state remains
+a filled panel. The memory surface is quieter, but it is not yet a fully
+physical pinboard or annotated desk object.
+
+# Craft pass 27 — the constellation keeps the same objects
+
+> `app/constellation.tsx`, `components/timeline-morph-strip.tsx`,
+> `components/morphing-avatar.tsx`, and `components/constellation-map.tsx`.
+
+## Baseline — the sky reverted to avatar coins
+
+The constellation had the strongest environment in the product — the night-sky
+field, procedural star map, timeline morph, and divergence gauge — but its
+voices were circular avatar coins. The morphing strip, star nodes, active voice
+cards, and locked voice cards all visually severed the objects from the cast
+used elsewhere. It also explained the mechanic in prose before letting the sky
+carry it.
+
+## Change
+
+- The constellation header is reduced to `The sky above the same desk.` The
+  timeline instruction is reduced to `Touch a voice.`
+- `MorphingAvatar` now supports the same `shape="object"` treatment as
+  `AvatarReveal`. The timeline morph strip uses it, so the morph is a transition
+  between canonical objects rather than portrait coins.
+- Star-map nodes use object portraits inside softened square halos. Locked
+  voices remain dim symbolic points rather than gaining object presence before
+  they are on the line.
+- Active and locked voice cards use object portraits. Locked-voice hints are
+  compressed to `Already whispering.` or `Drawing closer.`
+- The screen is constrained to a 760px measure on desktop.
+
+## Verification
+
+- `npx tsc --noEmit -p apps/default/tsconfig.json`: clean.
+- Production web export: clean.
+- Browser-checked `/constellation?demo=day30`: the timeline strip, star map,
+  and voice cards use the object language while the night-sky field remains
+  intact.
+
+## Remaining debts deliberately left in place
+
+Some canonical object images still have very dark circular negative space, so
+the object treatment can read subtly at small sizes. The divergence gauge and
+voice-description cards remain report-like; this pass establishes continuity
+rather than redesigning the whole sky.
+
+# Craft pass 28 — the entrance starts with the first object
+
+> `components/auth-screen.tsx`.
+
+## Baseline — the first thing was a radio orb
+
+The entrance already had the right strategic hierarchy — Day-30 first, full
+onboarding second — and the morphing constellation behind it. But the central
+mark was a generic radio orb, while the surrounding cast images were cropped
+into small circles. The first screen therefore introduced the product as an app
+icon rather than as the desk/object world the rest of the Night Desk pass is
+building.
+
+## Change
+
+- The central mark is now the canonical Future Self object: a square object
+  portrait in a restrained warm pool.
+- The rotating constellation portraits use softened square frames instead of
+  circular avatar crops, matching the object language without adding motion or
+  copy.
+- The CTAs and account sheet are unchanged; this is visual continuity, not a
+  change to the judge path or authentication flow.
+
+## Verification
+
+- `npx tsc --noEmit -p apps/default/tsconfig.json`: clean.
+- Production web export: clean.
+- Browser-checked `/` unauthenticated: the entrance renders the object first,
+  the primary Day-30 CTA remains dominant, and the account path is unchanged.
+
+## Remaining debts deliberately left in place
+
+The orb style names have been left where they now describe the container/pool
+rather than the removed radio icon; renaming them is cleanup, not behavior. No
+new generated assets were needed for this pass because the canonical object
+cast already covers the entrance, archive, memory, and constellation.

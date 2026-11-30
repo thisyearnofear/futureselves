@@ -120,9 +120,7 @@ export default function ConstellationPage() {
             <Text style={s.headerTitle}>
               {litStars.length} voice{litStars.length !== 1 ? "s" : ""} on the line
             </Text>
-            <Text style={s.headerCopy}>
-              Each voice is a node in your timeline. Your daily choices shape which ones draw close.
-            </Text>
+            <Text style={s.headerCopy}>The sky above the same desk.</Text>
             {litStars.length <= 1 ? (
               <Text style={s.sparseNote}>
                 The map is sparse on purpose — it charts where your line can
@@ -135,9 +133,7 @@ export default function ConstellationPage() {
           {litStars.length > 0 ? (
             <Animated.View entering={FadeInUp.delay(150).duration(400)} style={s.morphCard}>
               <Text style={s.cardTitle}>Your timeline</Text>
-              <Text style={s.morphCopy}>
-                Tap through your unlocked voices to see how far the line has drifted.
-              </Text>
+              <Text style={s.morphCopy}>Touch a voice.</Text>
               <TimelineMorphStrip stars={litStars} divergenceScore={divergenceScore} size={160} />
             </Animated.View>
           ) : null}
@@ -220,7 +216,7 @@ export default function ConstellationPage() {
 function VoiceCard({ star }: { star: ConstellationStar }) {
   return (
     <View style={s.voiceCard}>
-      <AvatarReveal castMember={star.castMember} size={56} />
+      <AvatarReveal castMember={star.castMember} size={64} shape="object" />
       <Text style={s.voiceName}>{star.label}</Text>
       <Text style={s.voiceMood}>{star.emotionalRegister}</Text>
       <Text style={s.voiceDesc}>{AURA_DESCRIPTIONS[star.castMember]}</Text>
@@ -238,7 +234,7 @@ function LockedVoiceCard({ star }: { star: ConstellationStar }) {
   return (
     <View style={[s.voiceCard, s.voiceCardLocked, isUnchosen && s.voiceCardDark]}>
       <View style={s.lockedAvatarWrap}>
-        <AvatarReveal castMember={star.castMember} size={56} />
+        <AvatarReveal castMember={star.castMember} size={56} shape="object" />
         <View style={s.lockedVeil}>
           <Ionicons
             name={isQuiet ? "moon" : "lock-closed"}
@@ -250,7 +246,7 @@ function LockedVoiceCard({ star }: { star: ConstellationStar }) {
       {isUnchosen ? <Text style={s.darkEyebrow}>Unchosen self</Text> : <Text style={s.darkEyebrow}>Not yet on the line</Text>}
       <Text style={[s.voiceNameLocked, isUnchosen && s.voiceNameDark]}>{star.label}</Text>
       <Text style={s.voiceDescLocked}>{AURA_DESCRIPTIONS[star.castMember]}</Text>
-      <Text style={s.voiceHint}>{isQuiet ? "A whisper of this voice is already here — keep answering." : "Keep answering nightly — this voice draws closer."}</Text>
+      <Text style={s.voiceHint}>{isQuiet ? "Already whispering." : "Drawing closer."}</Text>
     </View>
   );
 }
@@ -283,6 +279,9 @@ const s = StyleSheet.create({
     fontWeight: "700",
   },
   content: {
+    width: "100%",
+    maxWidth: 760,
+    alignSelf: "center",
     padding: 20,
     paddingBottom: 60,
     gap: 16,

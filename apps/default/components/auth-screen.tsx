@@ -158,11 +158,15 @@ export function AuthScreen() {
           })}
         </View>
 
-        {/* ── Orb — still. The constellation behind it is the living scene. ── */}
+        {/* ── The first object — still. The constellation behind it is the living scene. ── */}
         <View style={styles.orbContainer}>
           <View style={styles.orbGlowStatic} />
-          <View style={styles.orb}>
-            <Ionicons name="radio" size={28} color={COLORS.gold} />
+          <View style={styles.objectFrame}>
+            <Image
+              source={CONSTELLATION_AVATARS[0]}
+              style={styles.objectImage}
+              contentFit="cover"
+            />
           </View>
         </View>
 
@@ -394,13 +398,13 @@ const styles = StyleSheet.create({
     position: "absolute",
     width: 56,
     height: 56,
-    borderRadius: 28,
+    borderRadius: 10,
     overflow: "hidden",
   },
   constellationImage: {
     width: 56,
     height: 56,
-    borderRadius: 28,
+    borderRadius: 10,
   },
   orbContainer: {
     width: 80,
@@ -416,14 +420,18 @@ const styles = StyleSheet.create({
     borderRadius: 60,
     backgroundColor: COLORS.goldTint,
   },
-  orb: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    alignItems: "center",
-    justifyContent: "center",
+  objectFrame: {
+    width: 72,
+    height: 72,
+    borderRadius: 12,
+    overflow: "hidden",
     borderWidth: 1,
     borderColor: COLORS.goldBorder,
+    backgroundColor: COLORS.cardBgSubtle,
+  },
+  objectImage: {
+    width: 72,
+    height: 72,
   },
   taglineWrap: {
     alignItems: "center",

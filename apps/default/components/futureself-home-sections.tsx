@@ -741,17 +741,21 @@ export function ReceiveSignalSection({
   const hasSpeechInput = Boolean(onSpeakWord && onStartSpeak && onStopSpeak);
 
   // Pulsing halo around the mic when idle so the user's eye lands on it instead
-  // of the text input. Slows when actively listening.
+  // of the text input. It gathers only while actively listening.
   const micPulse = useSharedValue(1);
   useEffect(() => {
+    if (!isSpeaking) {
+      micPulse.value = withTiming(1, { duration: 240 });
+      return;
+    }
     micPulse.value = withRepeat(
       withSequence(
-        withTiming(isSpeaking ? 1.04 : 1.12, {
-          duration: isSpeaking ? 1100 : 1600,
+        withTiming(1.04, {
+          duration: 1100,
           easing: Easing.inOut(Easing.sin),
         }),
         withTiming(1, {
-          duration: isSpeaking ? 1100 : 1600,
+          duration: 1100,
           easing: Easing.inOut(Easing.sin),
         }),
       ),
@@ -779,9 +783,6 @@ export function ReceiveSignalSection({
           <Text style={styles.sectionCopy}>
             Future-you does the rest.
           </Text>
-          <View style={styles.receiveSteps}>
-            <Text style={styles.receiveStep}>1 word tonight → a letter by morning → 1 choice. The line remembers.</Text>
-          </View>
         </View>
       </View>
 

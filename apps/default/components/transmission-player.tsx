@@ -109,7 +109,7 @@ type ArrivalPhase = "liminal" | "gathering" | "whisper" | "reveal" | "complete";
 
 // Phase durations were 2800/4200/5000 (12s) — that read as "slow loader" not
 // "ceremonial moment". Cut ~60% so the arrival sequence stays under 5s while
-// the orb/aura animation carries the ritual weight.
+// the object, seal, and gathering lamp carry the ritual weight.
 /**
  * Split text into sight-breaths of ~`size` words. One animated node per
  * breath keeps the cascade cheap on web (a 120-word transmission becomes ~30
@@ -321,10 +321,10 @@ export function TransmissionPlayer({
     >
       <NightLamp intensity={0.3} />
       <AnimatedReanimated.View entering={FadeInUp.duration(260)} style={styles.headerWrap}>
-        <AvatarReveal castMember={transmission.castMember} size={180} />
+        <AvatarReveal castMember={transmission.castMember} size={180} shape="object" />
         <View style={styles.headerCopy}>
           <Text style={styles.cast}>{formatCastMember(transmission.castMember)}</Text>
-          <Text style={styles.voiceStory}>A future you, writing about your actual day — hear it, then make one choice.</Text>
+          <Text style={styles.voiceStory}>Writing about your actual day.</Text>
           {/* The title is not set here. It belongs on the letter's own axis,
               in the letter's own type (see `LetterTitle` below): the header is
               about *who is speaking*, and it used to repeat the title in a
@@ -786,39 +786,6 @@ function ArrivalSequence({
     [isCharReveal, revealGroups, text],
   );
 
-  // Breathing orb animation
-  const orbPulse = useSharedValue(1);
-  const orbGlow = useSharedValue(0.3);
-  useEffect(() => {
-    if (phase === "reveal" || phase === "complete") {
-      orbPulse.value = withTiming(1.1, { duration: 400 });
-      orbGlow.value = withTiming(0, { duration: 600 });
-    } else {
-      const speed = phase === "liminal" ? 1400 : 900;
-      orbPulse.value = withRepeat(
-        withSequence(
-          withTiming(0.82, { duration: speed, easing: Easing.inOut(Easing.quad) }),
-          withTiming(1, { duration: speed, easing: Easing.inOut(Easing.quad) }),
-        ),
-        -1,
-        false,
-      );
-      orbGlow.value = withRepeat(
-        withSequence(
-          withTiming(0.55, { duration: 1600, easing: Easing.inOut(Easing.sin) }),
-          withTiming(0.2, { duration: 1600, easing: Easing.inOut(Easing.sin) }),
-        ),
-        -1,
-        true,
-      );
-    }
-  }, [phase, orbPulse, orbGlow]);
-
-  const orbStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: orbPulse.value }],
-    opacity: orbGlow.value,
-  }));
-
   // Aura glow during gathering
   const auraOpacity = useSharedValue(0);
   useEffect(() => {
@@ -978,7 +945,7 @@ function ArrivalSequence({
 
   return (
     <View style={styles.arrivalShell}>
-      {/* Breathing orb */}
+      {/* The voice object gathers in the lamp pool. */}
       <View style={styles.orbContainer}>
         <AnimatedReanimated.View
           style={[
@@ -987,8 +954,7 @@ function ArrivalSequence({
             auraStyle,
           ]}
         />
-        <AnimatedReanimated.View style={[styles.orbOuter, orbStyle]} />
-        <AnimatedReanimated.View style={[styles.orbCore, orbStyle]} />
+        <AvatarReveal castMember={castMember} size={78} shape="object" />
       </View>
 
       {/* The letter arrives sealed (docs/design.md § Materiality): the only
@@ -1937,24 +1903,6 @@ const styles = StyleSheet.create({
     width: 120,
     height: 120,
     borderRadius: 60,
-  },
-  orbOuter: {
-    position: "absolute",
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: "#F7D38B",
-  },
-  orbCore: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: "#F7D38B",
-    shadowColor: "#F7D38B",
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.9,
-    shadowRadius: 14,
-    elevation: 8,
   },
   arrivalLine: {
     color: "#D7DCEE",

@@ -266,6 +266,7 @@ function StarNode({ star, x, y, nodeSize, labelWidth, isNext, onStarPress }: Sta
   const isUnlocked = star.state === "lit" || star.state === "dim";
   const color = STATE_COLORS[star.state];
   const actualNodeSize = isUnlocked ? nodeSize : nodeSize * 0.67;
+  const objectRadius = Math.max(6, actualNodeSize * 0.14);
 
   // Glow pulse for lit stars
   const glowValue = useSharedValue(0.3);
@@ -351,7 +352,7 @@ function StarNode({ star, x, y, nodeSize, labelWidth, isNext, onStarPress }: Sta
             {
               width: actualNodeSize + 20,
               height: actualNodeSize + 20,
-              borderRadius: (actualNodeSize + 20) / 2,
+              borderRadius: objectRadius + 8,
               backgroundColor: color,
             },
             glowStyle,
@@ -372,7 +373,7 @@ function StarNode({ star, x, y, nodeSize, labelWidth, isNext, onStarPress }: Sta
             pressed && styles.starPressed,
           ]}
         >
-          <AvatarReveal castMember={star.castMember} size={actualNodeSize} />
+          <AvatarReveal castMember={star.castMember} size={actualNodeSize} shape="object" />
         </Pressable>
       ) : (
         <View

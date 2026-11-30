@@ -74,6 +74,7 @@ export interface MorphingAvatarProps {
   /** Blend amount in [0, 1] between fromIndex and toIndex, typically useMorphProgress's blend. */
   blend: SharedValue<number>;
   size?: number;
+  shape?: "circle" | "object";
 }
 
 export function MorphingAvatar({
@@ -82,8 +83,9 @@ export function MorphingAvatar({
   toIndex,
   blend,
   size = 200,
+  shape = "circle",
 }: MorphingAvatarProps) {
-  const borderRadius = size / 2;
+  const borderRadius = shape === "object" ? Math.max(8, size * 0.14) : size / 2;
 
   return (
     <View style={[styles.container, { width: size, height: size }]}>
@@ -99,6 +101,7 @@ export function MorphingAvatar({
           fromIndex={fromIndex}
           toIndex={toIndex}
           blend={blend}
+          shape={shape}
         />
       ))}
     </View>
@@ -112,6 +115,7 @@ interface MorphLayerProps {
   fromIndex: SharedValue<number>;
   toIndex: SharedValue<number>;
   blend: SharedValue<number>;
+  shape?: "circle" | "object";
 }
 
 /**
@@ -125,7 +129,7 @@ interface MorphLayerProps {
  * on the first read (shared values don't trigger re-renders). Layers that
  * are neither the current "from" nor "to" state sit at opacity 0.
  */
-function MorphLayer({ castMember, index, size, fromIndex, toIndex, blend }: MorphLayerProps) {
+function MorphLayer({ castMember, index, size, fromIndex, toIndex, blend, shape = "circle" }: MorphLayerProps) {
   // Judge mode (or any signed-out render) must not fire authenticated queries.
   const { isAuthenticated } = useConvexAuth();
   const demoActive = useDemoTimelineActive();
@@ -148,7 +152,7 @@ function MorphLayer({ castMember, index, size, fromIndex, toIndex, blend }: Morp
     };
   });
 
-  const borderRadius = size / 2;
+  const borderRadius = shape === "object" ? Math.max(8, size * 0.14) : size / 2;
   const isNoImage = NO_IMAGE_CAST_MEMBERS.has(castMember);
   const isDegraded = DEGRADED_CAST_MEMBERS.has(castMember);
   const hasFallback = castMember in FALLBACK_AVATARS;

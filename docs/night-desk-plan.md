@@ -498,21 +498,36 @@ Measurement targets:
   physical letter rows, compact ink-stamp lane receipts, an 820px measure, and
   a reduced hero. Recorded as craft pass 23. The deeper drawer behavior,
   related-signals restaging, and weekly-card treatment remain open.
-- **Pass 2 — first half complete.** The Today hero now opens on the voice
+- **Pass 2 — complete as a first staging.** The Today hero opens on the voice
   object, outside the old bordered card, with compressed copy. Recorded as
-  craft pass 24. Receive/wait/arrival staging below the hero remains open.
-- **Passes 3–6 — not started.**
+  craft pass 24. Receive/wait staging is quieter: the process copy is removed
+  and the microphone gathers only while listening. Recorded as part of craft
+  pass 25.
+- **Pass 3 — first physicality pass complete.** The arrival cascade now centers
+  the canonical object rather than a generic glowing orb while preserving the
+  seal, crack, lane truth, and reduced-motion behavior. Recorded as craft pass
+  25. The seal asset and live-generation reliability remain open debts.
+- **Pass 4 — complete as a first marginalia pass.** Memory is narrower, quieter,
+  note-led, and object-continuous. Recorded as craft pass 26.
+- **Pass 5 — complete as a first continuity pass.** The timeline morph, star
+  map, and voice cards use object portraits rather than circular avatars.
+  Recorded as craft pass 27.
+- **Pass 6 — complete as a first entrance pass.** The entry screen opens on the
+  canonical Future Self object and square object constellation. Recorded as
+  craft pass 28.
 
-## Recommended sequencing
+## Remaining work after the first Night Desk sequence
 
-1. Pass 0 — measure and ratify rules
-2. Pass 1 — Archive drawer pilot
-3. Pass 2 — Today scene
-4. Pass 3 — Arrival physicality
-5. Pass 4 — Memory marginalia
-6. Pass 5 — Constellation object-sky
-7. Pass 6 — Entrance/onboarding continuity
+The first sequence is now landed end to end. The next passes should deepen the
+same surfaces rather than opening new ones:
 
-If only a small pilot is approved, build **Pass 1 + the first half of Pass 2**:
-the archive drawer and the Today hero scene. Those two surfaces answer whether
-the Night Desk language works before touching the rest of the product.
+1. Make the archive a truer drawer — overlapping physical letters, restaged
+   related signals, and a quieter weekly card.
+2. Resolve the live-generation reliability question before adding further
+   arrival theatre; the ceremony must never depend on audio succeeding.
+3. Reconsider the white-centered wax seal asset if a more materially convincing
+   seal is commissioned or generated.
+4. Restyle memory threads and the empty state as physical marginalia rather
+   than panels.
+5. Reduce the report-like divergence gauge and voice-description cards once the
+   object continuity has been lived with.

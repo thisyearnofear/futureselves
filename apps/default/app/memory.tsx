@@ -95,11 +95,7 @@ export default function MemoryScreen() {
         >
           <Text style={styles.eyebrow}>What the line remembers</Text>
           <Text style={styles.title}>It hasn&apos;t forgotten.</Text>
-          <Text style={styles.lede}>
-            Every note you write back is carried forward, every thread you open
-            is followed, and every voice that has spoken to you is still here.
-            This is the part that does not reset.
-          </Text>
+          <Text style={styles.lede}>Notes, threads, and voices — carried forward.</Text>
 
           {!hasAnything ? (
             <View style={styles.empty}>
@@ -123,6 +119,7 @@ export default function MemoryScreen() {
                   onPress={() => router.push("/archive" as never)}
                   style={({ pressed }) => [styles.note, pressed && styles.pressed]}
                 >
+                  <View style={styles.noteRule} />
                   <Text style={styles.noteQuote}>{`\u201C${note.note}\u201D`}</Text>
                   <Text style={styles.noteMeta}>
                     {`${formatDate(note.dateKey)} · to ${formatCastMember(note.castMember)} · ${note.title}`}
@@ -168,7 +165,7 @@ export default function MemoryScreen() {
               </View>
               {voices.map((voice) => (
                 <View key={voice.castMember} style={styles.voiceRow}>
-                  <AvatarReveal castMember={voice.castMember as CastMember} size={40} />
+                  <AvatarReveal castMember={voice.castMember as CastMember} size={48} shape="object" />
                   <View style={styles.voiceCopy}>
                     <Text style={styles.voiceName}>
                       {formatCastMember(voice.castMember)}
@@ -212,6 +209,9 @@ function formatDate(dateKey: string): string {
 
 const styles = StyleSheet.create({
   content: {
+    width: "100%",
+    maxWidth: 680,
+    alignSelf: "center",
     paddingHorizontal: 24,
     paddingTop: 40,
     paddingBottom: 120,
@@ -287,6 +287,12 @@ const styles = StyleSheet.create({
   },
   note: {
     marginBottom: 22,
+  },
+  noteRule: {
+    width: 28,
+    height: 1,
+    backgroundColor: COLORS.goldBorder,
+    marginBottom: 10,
   },
   noteQuote: {
     fontFamily: TYPE.serifItalic,

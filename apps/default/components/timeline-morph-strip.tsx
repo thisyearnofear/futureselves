@@ -72,6 +72,7 @@ export function TimelineMorphStrip({ stars, divergenceScore, size = 180 }: Timel
         toIndex={toIndex}
         blend={blend}
         size={size}
+        shape="object"
       />
 
       {visibleStars.length > 1 ? (
