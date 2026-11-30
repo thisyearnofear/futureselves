@@ -2,8 +2,14 @@
 
 > **Status:** **SUBMITTED** on Devpost — submission `1320140-future-selves`,
 > https://devpost.com/submit-to/31808-buildhybridai-2026/manage/submissions/1320140-future-selves/finalization
-> (editable until the deadline). **Before the 22:00 UTC deadline: flip the
-> video to public and confirm the final description below is pasted.**
+> (editable until the deadline). **One manual step remains: flip the YouTube
+> video from unlisted to public before 22:00 UTC** — that switch is on
+> YouTube, not Devpost. Updated 2026-11-30: the live Devpost draft was
+> finalized in the form itself — description gains the archive-receipt judge
+> step, the both-lanes-verified production evidence, and the bounded-wait
+> accomplishment; testing instructions gain the environment note for
+> automated/datacenter reviewers; the disclosure gains item (10). The story
+> below differs from the live draft — the live draft is authoritative.
 > Updated 2026-11-29: demo video URL pasted
 > (**https://youtu.be/HkE3m4BL8AA** — currently *unlisted* per Devpost's
 > "public or unlisted" form rule; flip to public before the deadline if no
