@@ -1,37 +1,21 @@
-# Reshoot brief — app flow after the redesign (pass 16)
+# Reshoot brief — superseded historical note
 
-All six `seg-*.mp4` were recorded Nov 25, before pass 16 landed (Nov 26).
-The live site already serves the redesign (verified: production bundle
-`entry-aeeb0a1e` contains the StorySoFar strip, CHOICE_TOMORROW lines and the
-hero voice row). Re-record on https://futureselves.vercel.app with
-ScreenStudio, 1920×1080, cursor hidden, and drop replacements into `assets/`
-under the same filenames — then re-render, no composition changes needed.
+This file is preserved only as context for the November 25–26 demo cut. It is
+**not** a current capture brief.
 
-Redesign elements that MUST be visible (this is what makes old footage stale):
+The UI it describes predates the Night Desk sequence (craft passes 23–28). Do
+not use it to capture the current product: the old hero voice row, first-run
+primer row, circular portrait language, and process-copy loop have been removed
+or redesigned. Treat `video/futureselves-demo/` as a frozen historical demo
+unless the owner explicitly approves a fresh video pass.
 
-- Hero: face + "X is on the line tonight" + "Answering your word …" (`heroVoiceRow`)
-- First night: three faces + "What: … Why: … How: …" primer (`primerRow`)
-- StorySoFarStrip above every answered letter ("Yesterday you wrote … — tonight X answers")
-- Epigraph quoted BEFORE the letter title (settled view matches arrival)
-- Choice cards with tomorrow-promises ("Tomorrow asks how it went" etc.)
-- Outcome card in plain language naming tomorrow's follow-up
-- Locked Voices: dimmed portraits + one-line stories, not lock icons
-- Archive hero face row; memory "voices that have spoken" with portraits
+If a new product video is needed, write a new capture brief from the current
+Night Desk surfaces rather than resurrecting the shot list below.
 
-## Shots (one per VO beat)
+## Historical context
 
-1. `seg-open.mp4` (~13s) — Tonight's hero with voice row → tap through to the
-   word screen showing the full loop line. VO L2/L3.
-2. `seg-questions.mp4` (~11s) — Onboarding face row ("A future you is listening")
-   → answering the questions. VO L3.
-3. `seg-door.mp4` (~8s) — Typing one word ("tired") → receive → arrival cascade
-   with epigraph first. VO L4.
-4. `seg-letter.mp4` (~12s) — Settled letter: StorySoFar strip → epigraph → title
-   → vignette → transcript. Slow scroll. VO L5.
-5. `seg-choice.mp4` (~14s) — Four choice cards with tomorrow-lines → commit one →
-   hold on the plain-language outcome. VO L6.
-6. `seg-constellation.mp4` (~12s) — Constellation map → Active voices with stories
-   → Approaching with dimmed portraits. VO L8.
-
-Keep each take 2–3s longer than listed; compositions play windows, not full files.
-Do NOT re-record `firstrun.mp4` (archived source in `assets/old-segs/` next time).
+The original brief asked for pass-16-era elements: `heroVoiceRow`, `primerRow`,
+StorySoFar continuity, epigraph-first letters, tomorrow-promises on choice
+cards, portrait-led voices, and archive/memory portraits. Those notes explain
+what the old `seg-*.mp4` captures were trying to prove, but they are no longer
+the visual truth of the app.

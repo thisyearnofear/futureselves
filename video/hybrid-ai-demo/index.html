@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --ground: #080a17;
+        --cream: #f8f0de;
+        --gold: #f7d38b;
+        --mist: #8c93ae;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        margin: 0; width: 1920px; height: 1080px;
+        overflow: hidden; background: var(--ground);
+      }
+      #root { width: 100%; height: 100%; position: relative; }
+      .clip { position: absolute; inset: 0; width: 100%; height: 100%; }
+      [data-composition-src] { position: absolute; inset: 0; width: 100%; height: 100%; }
+      .cap {
+        font-family: "Instrument Serif", serif;
+        font-size: 40px; color: var(--cream);
+        text-align: center; line-height: 1.25;
+        background: rgba(8,10,23,0.72);
+        border-radius: 18px;
+        padding: 14px 36px;
+        max-width: 1560px;
+        text-shadow: 0 2px 24px rgba(0,0,0,0.85);
+      }
+      @font-face {
+        font-family: "Instrument Serif";
+        src: url("assets/InstrumentSerif-Regular.ttf");
+      }
+      @font-face {
+        font-family: "Instrument Serif Italic";
+        src: url("assets/InstrumentSerif-Italic.ttf");
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-width="1920" data-height="1080" data-duration="129">
+      <div id="mount-hook" data-composition-src="compositions/hook.html" data-composition-id="hook" data-start="0" data-duration="9.8" data-track-kind="graphics"></div>
+      <div id="mount-day30" data-composition-src="compositions/day30.html" data-composition-id="day30" data-start="9.8" data-duration="17.2" data-track-kind="graphics"></div>
+      <div id="mount-free-lane" data-composition-src="compositions/free-lane.html" data-composition-id="free-lane" data-start="27.0" data-duration="29.7" data-track-kind="graphics"></div>
+      <div id="mount-inference-panel" data-composition-src="compositions/inference-panel.html" data-composition-id="inference-panel" data-start="56.7" data-duration="25.0" data-track-kind="graphics"></div>
+      <div id="mount-awakened-lane" data-composition-src="compositions/awakened-lane.html" data-composition-id="awakened-lane" data-start="81.7" data-duration="19.0" data-track-kind="graphics"></div>
+      <div id="mount-architecture" data-composition-src="compositions/architecture.html" data-composition-id="architecture" data-start="100.7" data-duration="12.2" data-track-kind="graphics"></div>
+      <div id="mount-endcard" data-composition-src="compositions/endcard.html" data-composition-id="endcard" data-start="112.9" data-duration="16.1" data-track-kind="graphics"></div>
+
+      <!-- captions: verbatim from the VO script, timed to assets/vo.wav (af_heart @1.05, 120.55s)
+           via assets/transcript.json word timestamps (+0.4s VO start offset) -->
+      <div id="cap-01" class="clip" data-start="0.44" data-duration="2.48" data-track-kind="captions" style="z-index:40;background:none;pointer-events:none;inset:auto;left:0;right:0;bottom:64px;top:auto;height:auto;display:flex;justify-content:center;">
+        <div class="cap">Most AI apps pay for inference once.</div>
+      </div>
+      <div id="cap-02" class="clip" data-start="2.96" data-duration="3.49" data-track-kind="captions" style="z-index:40;background:none;pointer-events:none;inset:auto;left:0;right:0;bottom:64px;top:auto;height:auto;display:flex;justify-content:center;">
+        <div class="cap">A daily ritual pays per user, every single day — forever.</div>
+      </div>
+      <div id="cap-03" class="clip" data-start="6.50" data-duration="3.26" data-track-kind="captions" style="z-index:40;background:none;pointer-events:none;inset:auto;left:0;right:0;bottom:64px;top:auto;height:auto;display:flex;justify-content:center;">
+        <div class="cap">In Future Selves, the subscription tier is the inference mode.</div>
+      </div>
+      <div id="cap-04" class="clip" data-start="9.82" data-duration="3.60" data-track-kind="captions" style="z-index:40;background:none;pointer-events:none;inset:auto;left:0;right:0;bottom:64px;top:auto;height:auto;display:flex;justify-content:center;">
+        <div class="cap">Future Selves is a daily voice letter from ten years down the line.</div>
+      </div>
+      <div id="cap-05" class="clip" data-start="13.46" data-duration="2.70" data-track-kind="captions" style="z-index:40;background:none;pointer-events:none;inset:auto;left:0;right:0;bottom:64px;top:auto;height:auto;display:flex;justify-content:center;">
+        <div class="cap">Click Step into Day 30 — no signup required —</div>
+      </div>
+      <div id="cap-06" class="clip" data-start="16.20" data-duration="3.82" data-track-kind="captions" style="z-index:40;background:none;pointer-events:none;inset:auto;left:0;right:0;bottom:64px;top:auto;height:auto;display:flex;justify-content:center;">
+        <div class="cap">and you enter Maya&apos;s lived-in timeline: a Sunday reflection,</div>
+      </div>
+      <div id="cap-07" class="clip" data-start="20.04" data-duration="4.24" data-track-kind="captions" style="z-index:40;background:none;pointer-events:none;inset:auto;left:0;right:0;bottom:64px;top:auto;height:auto;display:flex;justify-content:center;">
+        <div class="cap">six unlocked voices across her constellation, seven archived letters,</div>
+      </div>
+      <div id="cap-08" class="clip" data-start="24.32" data-duration="2.66" data-track-kind="captions" style="z-index:40;background:none;pointer-events:none;inset:auto;left:0;right:0;bottom:64px;top:auto;height:auto;display:flex;justify-content:center;">
+        <div class="cap">and a memory ledger that quotes her own words back.</div>
+      </div>
+      <div id="cap-09" class="clip" data-start="27.02" data-duration="5.36" data-track-kind="captions" style="z-index:40;background:none;pointer-events:none;inset:auto;left:0;right:0;bottom:64px;top:auto;height:auto;display:flex;justify-content:center;">
+        <div class="cap">On the Free tier, every daily letter requests Firebase AI Logic with PREFER ON DEVICE —</div>
+      </div>
+      <div id="cap-10" class="clip" data-start="32.42" data-duration="2.66" data-track-kind="captions" style="z-index:40;background:none;pointer-events:none;inset:auto;left:0;right:0;bottom:64px;top:auto;height:auto;display:flex;justify-content:center;">
+        <div class="cap">Gemini Nano in Chrome when the hardware supports it,</div>
+      </div>
+      <div id="cap-11" class="clip" data-start="35.12" data-duration="3.28" data-track-kind="captions" style="z-index:40;background:none;pointer-events:none;inset:auto;left:0;right:0;bottom:64px;top:auto;height:auto;display:flex;justify-content:center;">
+        <div class="cap">with automatic fallback to Gemini 3.5 Flash Lite.</div>
+      </div>
+      <div id="cap-12" class="clip" data-start="38.40" data-duration="3.60" data-track-kind="captions" style="z-index:40;background:none;pointer-events:none;inset:auto;left:0;right:0;bottom:64px;top:auto;height:auto;display:flex;justify-content:center;">
+        <div class="cap">Tap Write live letter, give today one word — clarity —</div>
+      </div>
+      <div id="cap-13" class="clip" data-start="42.04" data-duration="3.53" data-track-kind="captions" style="z-index:40;background:none;pointer-events:none;inset:auto;left:0;right:0;bottom:64px;top:auto;height:auto;display:flex;justify-content:center;">
+        <div class="cap">and a real letter arrives referencing her thirty-day archive.</div>
+      </div>
+      <div id="cap-14" class="clip" data-start="45.64" data-duration="2.72" data-track-kind="captions" style="z-index:40;background:none;pointer-events:none;inset:auto;left:0;right:0;bottom:64px;top:auto;height:auto;display:flex;justify-content:center;">
+        <div class="cap">Right below the postscript sits the Inference Receipt:</div>
+      </div>
+      <div id="cap-15" class="clip" data-start="48.40" data-duration="3.88" data-track-kind="captions" style="z-index:40;background:none;pointer-events:none;inset:auto;left:0;right:0;bottom:64px;top:auto;height:auto;display:flex;justify-content:center;">
+        <div class="cap">exact lane, model, latency, and a hard privacy guarantee —</div>
+      </div>
+      <div id="cap-16" class="clip" data-start="52.32" data-duration="2.76" data-track-kind="captions" style="z-index:40;background:none;pointer-events:none;inset:auto;left:0;right:0;bottom:64px;top:auto;height:auto;display:flex;justify-content:center;">
+        <div class="cap">her personal confession is held strictly on-device,</div>
+      </div>
+      <div id="cap-17" class="clip" data-start="55.12" data-duration="1.56" data-track-kind="captions" style="z-index:40;background:none;pointer-events:none;inset:auto;left:0;right:0;bottom:64px;top:auto;height:auto;display:flex;justify-content:center;">
+        <div class="cap">zero bytes sent.</div>
+      </div>
+      <div id="cap-18" class="clip" data-start="56.72" data-duration="3.72" data-track-kind="captions" style="z-index:40;background:none;pointer-events:none;inset:auto;left:0;right:0;bottom:64px;top:auto;height:auto;display:flex;justify-content:center;">
+        <div class="cap">Tap Inspect, and the Inference Lane panel proves what actually happened —</div>
+      </div>
+      <div id="cap-19" class="clip" data-start="60.48" data-duration="2.06" data-track-kind="captions" style="z-index:40;background:none;pointer-events:none;inset:auto;left:0;right:0;bottom:64px;top:auto;height:auto;display:flex;justify-content:center;">
+        <div class="cap">never hidden behind a silent template.</div>
+      </div>
+      <div id="cap-20" class="clip" data-start="62.68" data-duration="4.96" data-track-kind="captions" style="z-index:40;background:none;pointer-events:none;inset:auto;left:0;right:0;bottom:64px;top:auto;height:auto;display:flex;justify-content:center;">
+        <div class="cap">Provider: Firebase. App Check enforced. Prompt API status.</div>
+      </div>
+      <div id="cap-21" class="clip" data-start="67.88" data-duration="3.25" data-track-kind="captions" style="z-index:40;background:none;pointer-events:none;inset:auto;left:0;right:0;bottom:64px;top:auto;height:auto;display:flex;justify-content:center;">
+        <div class="cap">Every request logs asked lane versus served lane:</div>
+      </div>
+      <div id="cap-22" class="clip" data-start="71.20" data-duration="3.28" data-track-kind="captions" style="z-index:40;background:none;pointer-events:none;inset:auto;left:0;right:0;bottom:64px;top:auto;height:auto;display:flex;justify-content:center;">
+        <div class="cap">the daily letter, the instant word acknowledgement routed by task,</div>
+      </div>
+      <div id="cap-23" class="clip" data-start="74.48" data-duration="2.75" data-track-kind="captions" style="z-index:40;background:none;pointer-events:none;inset:auto;left:0;right:0;bottom:64px;top:auto;height:auto;display:flex;justify-content:center;">
+        <div class="cap">and the private confession set to ONLY ON DEVICE —</div>
+      </div>
+      <div id="cap-24" class="clip" data-start="77.26" data-duration="2.78" data-track-kind="captions" style="z-index:40;background:none;pointer-events:none;inset:auto;left:0;right:0;bottom:64px;top:auto;height:auto;display:flex;justify-content:center;">
+        <div class="cap">held locally even when Nano is unavailable here,</div>
+      </div>
+      <div id="cap-25" class="clip" data-start="80.04" data-duration="1.53" data-track-kind="captions" style="z-index:40;background:none;pointer-events:none;inset:auto;left:0;right:0;bottom:64px;top:auto;height:auto;display:flex;justify-content:center;">
+        <div class="cap">never sent to the cloud.</div>
+      </div>
+      <div id="cap-26" class="clip" data-start="81.68" data-duration="2.57" data-track-kind="captions" style="z-index:40;background:none;pointer-events:none;inset:auto;left:0;right:0;bottom:64px;top:auto;height:auto;display:flex;justify-content:center;">
+        <div class="cap">Now flip one switch — Free to Awakened.</div>
+      </div>
+      <div id="cap-27" class="clip" data-start="84.32" data-duration="4.64" data-track-kind="captions" style="z-index:40;background:none;pointer-events:none;inset:auto;left:0;right:0;bottom:64px;top:auto;height:auto;display:flex;justify-content:center;">
+        <div class="cap">The same call site moves to PREFER IN CLOUD on Gemini 3 Flash Preview,</div>
+      </div>
+      <div id="cap-28" class="clip" data-start="88.98" data-duration="3.52" data-track-kind="captions" style="z-index:40;background:none;pointer-events:none;inset:auto;left:0;right:0;bottom:64px;top:auto;height:auto;display:flex;justify-content:center;">
+        <div class="cap">synthesizing voice through Gemini 3.8 Flash TTS</div>
+      </div>
+      <div id="cap-29" class="clip" data-start="92.50" data-duration="3.28" data-track-kind="captions" style="z-index:40;background:none;pointer-events:none;inset:auto;left:0;right:0;bottom:64px;top:auto;height:auto;display:flex;justify-content:center;">
+        <div class="cap">and unlocking Speak Back over the Gemini Live API.</div>
+      </div>
+      <div id="cap-30" class="clip" data-start="95.88" data-duration="4.79" data-track-kind="captions" style="z-index:40;background:none;pointer-events:none;inset:auto;left:0;right:0;bottom:64px;top:auto;height:auto;display:flex;justify-content:center;">
+        <div class="cap">Same app, same SDK — the entitlement literally rewires the inference lane.</div>
+      </div>
+      <div id="cap-31" class="clip" data-start="100.72" data-duration="4.08" data-track-kind="captions" style="z-index:40;background:none;pointer-events:none;inset:auto;left:0;right:0;bottom:64px;top:auto;height:auto;display:flex;justify-content:center;">
+        <div class="cap">One Firebase AI Logic call site, three hybrid axes:</div>
+      </div>
+      <div id="cap-32" class="clip" data-start="104.84" data-duration="2.66" data-track-kind="captions" style="z-index:40;background:none;pointer-events:none;inset:auto;left:0;right:0;bottom:64px;top:auto;height:auto;display:flex;justify-content:center;">
+        <div class="cap">by tier, by task, and by privacy boundary —</div>
+      </div>
+      <div id="cap-33" class="clip" data-start="107.54" data-duration="2.50" data-track-kind="captions" style="z-index:40;background:none;pointer-events:none;inset:auto;left:0;right:0;bottom:64px;top:auto;height:auto;display:flex;justify-content:center;">
+        <div class="cap">so the free ritual scales at near-zero cost,</div>
+      </div>
+      <div id="cap-34" class="clip" data-start="110.08" data-duration="2.72" data-track-kind="captions" style="z-index:40;background:none;pointer-events:none;inset:auto;left:0;right:0;bottom:64px;top:auto;height:auto;display:flex;justify-content:center;">
+        <div class="cap">and every claim is inspectable on screen.</div>
+      </div>
+      <div id="cap-35" class="clip" data-start="112.84" data-duration="4.06" data-track-kind="captions" style="z-index:40;background:none;pointer-events:none;inset:auto;left:0;right:0;bottom:64px;top:auto;height:auto;display:flex;justify-content:center;">
+        <div class="cap">Try Maya&apos;s Day 30 timeline live at futureselves.vercel.app.</div>
+      </div>
+      <div id="cap-36" class="clip" data-start="116.90" data-duration="3.22" data-track-kind="captions" style="z-index:40;background:none;pointer-events:none;inset:auto;left:0;right:0;bottom:64px;top:auto;height:auto;display:flex;justify-content:center;">
+        <div class="cap">One word a day, and the line answers.</div>
+      </div>
+      <div id="cap-37" class="clip" data-start="120.16" data-duration="0.79" data-track-kind="captions" style="z-index:40;background:none;pointer-events:none;inset:auto;left:0;right:0;bottom:64px;top:auto;height:auto;display:flex;justify-content:center;">
+        <div class="cap">Future Selves.</div>
+      </div>
+    </div>
+
+    <audio id="bgm" src="assets/bgm.wav" data-start="0" data-volume="0.16"></audio>
+    <audio id="vo" src="assets/vo.wav" data-start="0.4"></audio>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

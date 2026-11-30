@@ -1,0 +1,43 @@
+<template>
+  <style>
+    #root { background: #080a17; overflow: hidden; }
+    .shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    #grade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,10,23,0.4), rgba(8,10,23,0) 26%, rgba(8,10,23,0) 62%, rgba(8,10,23,0.55)); pointer-events: none; }
+    .label {
+      position: absolute; left: 110px; top: 84px;
+      font-family: "Instrument Serif Italic", serif; font-size: 54px; color: #f7d38b;
+      text-shadow: 0 2px 20px rgba(0,0,0,0.9);
+      pointer-events: none; height: auto; width: auto;
+    }
+    #callout {
+      position: absolute; left: 600px; top: 450px; width: 720px; height: 130px;
+      border: 2px solid #f7d38b; border-radius: 18px;
+      box-shadow: 0 0 40px rgba(247,211,139,0.25), inset 0 0 60px rgba(247,211,139,0.06);
+      pointer-events: none;
+    }
+  </style>
+  <div id="root" data-composition-id="awakened-lane">
+    <!-- the awakened letter: PREFER_IN_CLOUD on Gemini 3 Flash Preview -->
+    <img id="letter" class="shot clip" data-layout-allow-overflow data-start="0" data-duration="10.4" src="assets/cap-awakened-letter.png" />
+    <!-- the voice lane: gemini-3.8-flash-tts + speak back over the Live API -->
+    <img id="voice" class="shot clip" data-layout-allow-overflow data-start="10.4" data-duration="8.6" src="assets/cap-awakened-voice.png" />
+    <div id="grade" class="clip" data-start="0" data-duration="19.0"></div>
+    <div id="l1" class="label clip" data-start="0.6" data-duration="9.2">prefer in cloud — gemini 3 flash preview</div>
+    <div id="l2" class="label clip" data-start="10.8" data-duration="7.6">gemini 3.8 flash tts · live api</div>
+    <div id="callout" class="clip" data-start="3.4" data-duration="6.4"></div>
+  </div>
+  <script>
+    const tl = gsap.timeline();
+    // Zoom onto the awakened receipt: GEMINI-3-FLASH-PREVIEW · AWAKENED CLOUD LANE.
+    tl.fromTo("#letter", { opacity: 0, scale: 1.0 }, { opacity: 1, scale: 1.16, duration: 10.4, ease: "none" }, 0);
+    tl.set("#letter", { transformOrigin: "50% 76%" }, 0);
+    tl.fromTo("#voice", { opacity: 0, scale: 1.04 }, { opacity: 1, scale: 1.1, duration: 8.6, ease: "none" }, 10.4);
+    tl.fromTo("#l1", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.6, ease: "power3.out" }, 0.6);
+    tl.to("#l1", { opacity: 0, duration: 0.4 }, 9.4);
+    tl.fromTo("#callout", { opacity: 0 }, { opacity: 1, duration: 0.7, ease: "power2.out" }, 3.4);
+    tl.to("#callout", { opacity: 0, duration: 0.5 }, 9.3);
+    tl.fromTo("#l2", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.6, ease: "power3.out" }, 10.8);
+    tl.to("#l2", { opacity: 0, duration: 0.4 }, 18.0);
+    window.__timelines["awakened-lane"] = tl;
+  </script>
+</template>

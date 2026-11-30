@@ -1,0 +1,41 @@
+<template>
+  <style>
+    #root { background: #080a17; overflow: hidden; }
+    .shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .label {
+      position: absolute; left: 110px; top: 84px;
+      font-family: "Instrument Serif Italic", serif; font-size: 54px; color: #f7d38b;
+      text-shadow: 0 2px 20px rgba(0,0,0,0.9);
+      background: none; pointer-events: none; height: auto; width: auto;
+    }
+    #grade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,10,23,0.42), rgba(8,10,23,0) 26%, rgba(8,10,23,0) 66%, rgba(8,10,23,0.6)); pointer-events: none; }
+  </style>
+  <div id="root" data-composition-id="day30">
+    <!-- landing -> hero -> voices -> archive -> memory : Maya's lived-in day 30 -->
+    <img id="s1" class="shot clip" data-layout-allow-overflow data-start="0" data-duration="4.4" src="assets/cap-landing.png" />
+    <img id="s2" class="shot clip" data-layout-allow-overflow data-start="4.4" data-duration="3.4" src="assets/cap-day30-hero.png" />
+    <img id="s3" class="shot clip" data-layout-allow-overflow data-start="7.8" data-duration="3.2" src="assets/cap-voices.png" />
+    <img id="s4" class="shot clip" data-layout-allow-overflow data-start="11.0" data-duration="3.0" src="assets/cap-archive.png" />
+    <img id="s5" class="shot clip" data-layout-allow-overflow data-start="14.0" data-duration="3.2" src="assets/cap-memory.png" />
+    <div id="grade" class="clip" data-start="0" data-duration="17.2"></div>
+    <div id="l1" class="label clip" data-start="0.6" data-duration="3.4">step into day 30</div>
+    <div id="l2" class="label clip" data-start="8.0" data-duration="2.8">six voices on the line</div>
+    <div id="l3" class="label clip" data-start="11.2" data-duration="5.6">what the line remembers</div>
+  </div>
+  <script>
+    const tl = gsap.timeline();
+    // Landing: gentle push-in toward the "Step into Day 30" entry.
+    tl.fromTo("#s1", { opacity: 0, scale: 1.0 }, { opacity: 1, scale: 1.07, duration: 4.4, ease: "none" }, 0);
+    tl.fromTo("#s2", { opacity: 0, scale: 1.03 }, { opacity: 1, scale: 1.08, duration: 3.4, ease: "none" }, 4.4);
+    tl.fromTo("#s3", { opacity: 0, scale: 1.03 }, { opacity: 1, scale: 1.08, duration: 3.2, ease: "none" }, 7.8);
+    tl.fromTo("#s4", { opacity: 0, scale: 1.03 }, { opacity: 1, scale: 1.08, duration: 3.0, ease: "none" }, 11.0);
+    tl.fromTo("#s5", { opacity: 0, scale: 1.03 }, { opacity: 1, scale: 1.08, duration: 3.2, ease: "none" }, 14.0);
+    tl.fromTo("#l1", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.6, ease: "power3.out" }, 0.6);
+    tl.to("#l1", { opacity: 0, duration: 0.4 }, 3.6);
+    tl.fromTo("#l2", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.6, ease: "power3.out" }, 8.0);
+    tl.to("#l2", { opacity: 0, duration: 0.4 }, 10.4);
+    tl.fromTo("#l3", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.6, ease: "power3.out" }, 11.2);
+    tl.to("#l3", { opacity: 0, duration: 0.4 }, 16.4);
+    window.__timelines["day30"] = tl;
+  </script>
+</template>

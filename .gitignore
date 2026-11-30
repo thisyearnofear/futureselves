@@ -91,3 +91,7 @@ lost+found/
 # cloud builds install with bun against an npm lockfile. npm is the manager here.
 bun.lock
 bun.lockb
+# HyperFrames local machine state and rendered outputs (source stays tracked)
+video/*/.hyperframes/
+video/*/.media/
+video/*/renders/

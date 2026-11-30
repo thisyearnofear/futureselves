@@ -1,0 +1,39 @@
+<template>
+  <style>
+    #root { background: #080a17; overflow: hidden; }
+    #sky { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.55; }
+    #grain { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.06; }
+    .word {
+      position: absolute; left: 0; right: 0; text-align: center;
+      font-family: "Instrument Serif", serif; color: #f8f0de; height: auto;
+    }
+    #seal { position: absolute; left: 50%; top: 190px; width: 84px; height: 84px; margin-left: -42px; opacity: 0.9; }
+    #title { top: 330px; font-size: 110px; }
+    #line { top: 492px; font-size: 52px; font-family: "Instrument Serif Italic", serif; color: #f7d38b; }
+    #url { top: 620px; font-size: 62px; color: #f7d38b; letter-spacing: 0.02em; }
+    #repo { top: 716px; font-size: 34px; color: #8c93ae; }
+    #tag { top: 786px; font-size: 30px; color: #8c93ae; letter-spacing: 0.14em; }
+  </style>
+  <div id="root" data-composition-id="endcard">
+    <img id="sky" data-layout-allow-overflow src="assets/night-sky.webp" />
+    <img id="grain" src="assets/paper-swatch.webp" />
+    <img id="seal" class="clip" data-start="0.4" data-duration="15.7" src="assets/wax-seal.webp" />
+    <div id="title" class="word clip" data-start="0.6" data-duration="15.5">future selves</div>
+    <div id="line" class="word clip" data-start="1.8" data-duration="14.3">one word a day, and the line answers</div>
+    <div id="url" class="word clip" data-start="2.6" data-duration="13.5">futureselves.vercel.app</div>
+    <div id="repo" class="word clip" data-start="3.4" data-duration="12.7">github.com/thisyearnofear/futureselves · MIT</div>
+    <div id="tag" class="word clip" data-start="4.0" data-duration="12.1">Firebase #BuildHybridAI 2026</div>
+  </div>
+  <script>
+    const tl = gsap.timeline();
+    tl.fromTo("#seal", { opacity: 0, scale: 0.7 }, { opacity: 0.9, scale: 1, duration: 0.8, ease: "power2.out" }, 0.4);
+    tl.fromTo("#title", { opacity: 0, y: 50, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.9, ease: "power4.out" }, 0.6);
+    tl.fromTo("#line", { opacity: 0, y: 40, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.9, ease: "power4.out" }, 1.8);
+    tl.fromTo("#url", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 2.6);
+    tl.fromTo("#repo", { opacity: 0 }, { opacity: 1, duration: 0.7, ease: "power2.out" }, 3.4);
+    tl.fromTo("#tag", { opacity: 0 }, { opacity: 1, duration: 0.7, ease: "power2.out" }, 4.0);
+    tl.to("#sky", { scale: 1.08, duration: 16.1, ease: "none" }, 0);
+    tl.to(["#title", "#line", "#url", "#repo", "#tag", "#seal"], { opacity: 0, duration: 1.2, ease: "power2.in" }, 14.6);
+    window.__timelines["endcard"] = tl;
+  </script>
+</template>

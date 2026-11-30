@@ -1,0 +1,74 @@
+<template>
+  <style>
+    #root { background: #080a17; overflow: hidden; }
+    #sky { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.3; }
+    #grain { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.06; }
+    #plate {
+      position: absolute; left: 220px; right: 220px; top: 130px; bottom: 130px; width: auto; height: auto;
+      background: rgba(14,17,34,0.86); border: 1px solid rgba(247,211,139,0.22);
+      border-radius: 28px; padding: 56px 64px;
+    }
+    #code {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 30px; line-height: 1.65; color: #f8f0de;
+      white-space: pre;
+    }
+    #code .c { color: #8c93ae; }
+    #code .g { color: #f7d38b; }
+    .axis {
+      position: absolute; left: 64px; right: 64px; width: auto; height: auto;
+      display: flex; align-items: baseline; gap: 28px;
+      border-top: 1px solid rgba(255,255,255,0.08); padding-top: 20px;
+    }
+    .axis .k {
+      font-family: "Instrument Serif Italic", serif; font-size: 44px; color: #f7d38b;
+      width: 240px; flex-shrink: 0;
+    }
+    .axis .v {
+      font-family: "Instrument Serif", serif; font-size: 36px; color: #f8f0de;
+    }
+    .axis .v .dim { color: #8c93ae; }
+    #a1 { top: 420px; }
+    #a2 { top: 540px; }
+    #a3 { top: 660px; }
+    #foot {
+      position: absolute; left: 64px; bottom: 44px; width: auto; height: auto;
+      font-family: "Instrument Serif", serif; font-size: 30px; color: #8c93ae;
+    }
+  </style>
+  <div id="root" data-composition-id="architecture">
+    <img id="sky" data-layout-allow-overflow src="assets/night-sky.webp" />
+    <img id="grain" src="assets/paper-swatch.webp" />
+    <div id="plate" class="clip" data-start="0" data-duration="12.2">
+      <div id="code"><span class="c">// one call site — apps/default/lib/firebase-ai.ts</span>
+getGenerativeModel(getFirebaseAI(), {
+  mode: premium
+    ? InferenceMode.<span class="g">PREFER_IN_CLOUD</span>
+    : InferenceMode.<span class="g">PREFER_ON_DEVICE</span>,
+});</div>
+      <div id="a1" class="axis clip" data-start="1.4" data-duration="10.8">
+        <div class="k">by tier</div>
+        <div class="v">free <span class="dim">PREFER_ON_DEVICE</span> ↔ awakened <span class="dim">PREFER_IN_CLOUD</span></div>
+      </div>
+      <div id="a2" class="axis clip" data-start="3.4" data-duration="8.8">
+        <div class="k">by task</div>
+        <div class="v">instant word reply <span class="dim">vs.</span> full daily letter</div>
+      </div>
+      <div id="a3" class="axis clip" data-start="5.4" data-duration="6.8">
+        <div class="k">by privacy</div>
+        <div class="v">confession <span class="dim">ONLY_ON_DEVICE</span> · 0 bytes sent</div>
+      </div>
+      <div id="foot" class="clip" data-start="7.6" data-duration="4.6">the free ritual scales at near-zero cost — and every claim is inspectable.</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline();
+    tl.fromTo("#plate", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 0);
+    tl.fromTo("#a1", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.6, ease: "power3.out" }, 1.4);
+    tl.fromTo("#a2", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.6, ease: "power3.out" }, 3.4);
+    tl.fromTo("#a3", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.6, ease: "power3.out" }, 5.4);
+    tl.fromTo("#foot", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, 7.6);
+    tl.to("#sky", { scale: 1.06, duration: 12.2, ease: "none" }, 0);
+    window.__timelines["architecture"] = tl;
+  </script>
+</template>

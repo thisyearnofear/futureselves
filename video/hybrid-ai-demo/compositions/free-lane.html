@@ -1,0 +1,51 @@
+<template>
+  <style>
+    #root { background: #080a17; overflow: hidden; }
+    .shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    #grade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,10,23,0.3), rgba(8,10,23,0) 24%, rgba(8,10,23,0) 60%, rgba(8,10,23,0.55)); pointer-events: none; }
+    .label {
+      position: absolute; left: 110px; top: 84px;
+      font-family: "Instrument Serif Italic", serif; font-size: 54px; color: #f7d38b;
+      text-shadow: 0 2px 20px rgba(0,0,0,0.9);
+      pointer-events: none; height: auto;
+    }
+    #callout {
+      position: absolute; left: 600px; top: 450px; width: 720px; height: 130px;
+      border: 2px solid #f7d38b; border-radius: 18px;
+      box-shadow: 0 0 40px rgba(247,211,139,0.25), inset 0 0 60px rgba(247,211,139,0.06);
+      pointer-events: none;
+    }
+    #callout-tag {
+      position: absolute; left: 600px; top: 402px; width: auto;
+      font-family: "Instrument Serif Italic", serif; font-size: 38px; color: #f7d38b;
+      text-shadow: 0 2px 16px rgba(0,0,0,0.9);
+      pointer-events: none; height: auto;
+    }
+  </style>
+  <div id="root" data-composition-id="free-lane">
+    <!-- chamber: "give today one word — clarity" -->
+    <img id="chamber" class="shot clip" data-layout-allow-overflow data-start="0" data-duration="8.4" src="assets/cap-chamber.png" />
+    <!-- the letter that arrives, and the receipt beneath the P.S. -->
+    <img id="letter" class="shot clip" data-layout-allow-overflow data-start="8.4" data-duration="21.3" src="assets/cap-free-letter.png" />
+    <div id="grade" class="clip" data-start="0" data-duration="29.7"></div>
+    <div id="l1" class="label clip" data-start="0.6" data-duration="7.0">one word — clarity</div>
+    <div id="l2" class="label clip" data-start="9.0" data-duration="9.0">a real letter, referencing thirty days</div>
+    <div id="callout" class="clip" data-start="19.2" data-duration="10.5"></div>
+    <div id="callout-tag" class="clip" data-start="19.6" data-duration="10.1">the inference receipt — 0 bytes sent</div>
+  </div>
+  <script>
+    const tl = gsap.timeline();
+    // Push onto the seeded word in the chamber, anchored on the input row.
+    tl.fromTo("#chamber", { opacity: 0, scale: 1.0 }, { opacity: 1, scale: 1.12, duration: 8.4, ease: "none" }, 0);
+    // The letter: slow deliberate zoom down toward the receipt under the P.S.
+    tl.fromTo("#letter", { opacity: 0, scale: 1.0 }, { opacity: 1, scale: 1.16, duration: 21.3, ease: "none" }, 8.4);
+    tl.set("#letter", { transformOrigin: "50% 76%" }, 8.4);
+    tl.fromTo("#l1", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.6, ease: "power3.out" }, 0.6);
+    tl.to("#l1", { opacity: 0, duration: 0.4 }, 7.2);
+    tl.fromTo("#l2", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.6, ease: "power3.out" }, 9.0);
+    tl.to("#l2", { opacity: 0, duration: 0.4 }, 17.4);
+    tl.fromTo("#callout", { opacity: 0 }, { opacity: 1, duration: 0.7, ease: "power2.out" }, 19.2);
+    tl.fromTo("#callout-tag", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.6, ease: "power3.out" }, 19.6);
+    window.__timelines["free-lane"] = tl;
+  </script>
+</template>

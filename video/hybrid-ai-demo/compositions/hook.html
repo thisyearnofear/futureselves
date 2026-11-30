@@ -1,0 +1,34 @@
+<template>
+  <style>
+    #root { background: #080a17; overflow: hidden; }
+    #sky { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.55; }
+    #grain { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.06; }
+    .word {
+      position: absolute; left: 0; right: 0; text-align: center;
+      font-family: "Instrument Serif", serif; color: #f8f0de;
+      letter-spacing: 0.01em; height: auto;
+    }
+    #seal { position: absolute; left: 50%; top: 240px; width: 84px; height: 84px; margin-left: -42px; opacity: 0.9; }
+    #title { top: 380px; font-size: 124px; }
+    #line { top: 556px; font-size: 58px; font-family: "Instrument Serif Italic", serif; color: #f7d38b; }
+    #stat { top: 668px; font-size: 34px; color: #8c93ae; }
+  </style>
+  <div id="root" data-composition-id="hook">
+    <img id="sky" data-layout-allow-overflow src="assets/night-sky.webp" />
+    <img id="grain" src="assets/paper-swatch.webp" />
+    <img id="seal" class="clip" data-start="0.4" data-duration="9.4" src="assets/wax-seal.webp" />
+    <div id="title" class="word clip" data-start="0.6" data-duration="9.2">Future Selves</div>
+    <div id="line" class="word clip" data-start="1.8" data-duration="8.0">the subscription tier is the inference mode</div>
+    <div id="stat" class="word clip" data-start="4.6" data-duration="5.2">a daily ritual repeats inference cost forever.</div>
+  </div>
+  <script>
+    const tl = gsap.timeline();
+    tl.fromTo("#seal", { opacity: 0, scale: 0.7 }, { opacity: 0.9, scale: 1, duration: 0.8, ease: "power2.out" }, 0.4);
+    tl.fromTo("#title", { opacity: 0, y: 60, filter: "blur(10px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.9, ease: "power4.out" }, 0.6);
+    tl.fromTo("#line", { opacity: 0, y: 50, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.9, ease: "power4.out" }, 1.8);
+    tl.fromTo("#stat", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 4.6);
+    tl.to("#sky", { scale: 1.08, duration: 9.8, ease: "none" }, 0);
+    tl.to(["#title", "#line", "#stat", "#seal"], { opacity: 0, duration: 0.5, ease: "power2.in" }, 9.2);
+    window.__timelines["hook"] = tl;
+  </script>
+</template>

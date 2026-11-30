@@ -41,3 +41,12 @@
   constellation) → payoff zoom into the sky → claim → end card.
 - Look: near-black indigo fields, cream serif at 200px+, gold accents.
 - Sound: driving minimal beat, VO fragments, hard cuts on hits.
+
+## HeyGen Video Contest candidate (2026-11-26)
+
+The contest-specific production brief is canonical in
+`../docs/heygen-video-contest.md`. It adapts **B. "2:47 a.m."** rather than
+"Unsealed": the parallel EnigmaGift candidate owns tactile paper/object
+mystery, while Future Selves should own nocturnal interiority, voices across
+time, and the constellation of selves. Do not post or submit the contest cut
+without the owner's final selection.

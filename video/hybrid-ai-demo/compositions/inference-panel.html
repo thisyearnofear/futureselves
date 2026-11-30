@@ -1,0 +1,27 @@
+<template>
+  <style>
+    #root { background: #080a17; overflow: hidden; }
+    .shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    #grade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,10,23,0.45), rgba(8,10,23,0) 28%, rgba(8,10,23,0) 64%, rgba(8,10,23,0.55)); pointer-events: none; }
+    #tag {
+      position: absolute; left: 110px; top: 84px; width: 1700px; height: auto;
+      font-family: "Instrument Serif Italic", serif; font-size: 48px; color: #f7d38b;
+      text-shadow: 0 2px 20px rgba(0,0,0,0.9);
+      pointer-events: none;
+    }
+  </style>
+  <div id="root" data-composition-id="inference-panel">
+    <!-- the lane log: every request, asked vs served — zero error rows -->
+    <img id="panel" class="shot clip" data-layout-allow-overflow data-start="0" data-duration="25.0" src="assets/cap-panel-free.png" />
+    <div id="grade" class="clip" data-start="0" data-duration="25.0"></div>
+    <div id="tag" class="clip" data-start="0.8" data-duration="23.4">asked lane vs. served lane · App Check enforced · confession held local</div>
+  </div>
+  <script>
+    const tl = gsap.timeline();
+    // Slow camera drift across the log while the VO reads each row aloud.
+    tl.fromTo("#panel", { opacity: 0, scale: 1.02, x: -18 }, { opacity: 1, scale: 1.08, x: 18, duration: 25.0, ease: "none" }, 0);
+    tl.fromTo("#tag", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.7, ease: "power3.out" }, 0.8);
+    tl.to("#tag", { opacity: 0, duration: 0.5 }, 24.2);
+    window.__timelines["inference-panel"] = tl;
+  </script>
+</template>
