@@ -391,6 +391,33 @@ instrument is a bug, not a bonus.
   about — giving the day a word — and with it the reply that comes back before the
   letter does (pass 17).
 
+## Progressive disclosure (ratified in craft pass 30)
+
+The screen shows the current act and nothing else. Everything else is periphery —
+thin, quiet, and summoned rather than stacked. Calm technology's center/periphery
+model, applied to a correspondence: you are attuned to what sits in the margin
+without attending to it, and it becomes central only when you pull it there.
+
+- **Letters arrive sealed.** Anything in this product that is a letter — the week's
+  reading, the archive's rows — renders first as a sealed object: a seal, a title,
+  a date. It opens in place when tapped, the way the archive already works. A
+  letter rendered fully open in the scroll is a page that has decided for the
+  reader; the reader opens letters here.
+- **Periphery is thin.** Secondary facts are one line, one thread, one glyph —
+  never a card, never a label stack. `SessionArc` is a thread with nodes, not a
+  named instrument panel: the reader knows what a filled node means because they
+  filled it.
+- **The primer is for the first day.** "One word. One letter. One choice." teaches
+  the loop once. A reader on day thirty does not need the instructions repeated
+  above the ritual they are about to perform; the object and one factual line are
+  the whole hero.
+- **The act in progress takes the stage.** While the ceremony runs — the word
+  committed, the letter being written — the periphery recedes entirely: no weekly
+  letter, no arc, nothing competing with the seal. Staging is temporal, not
+  spatial: what matters now is the only thing visible.
+- **No more than two levels.** Center, then summoned. If a fact needs a third
+  level of hiding, the feature is too complex — simplify it instead of burying it.
+
 ## Every beat shows its speaker (ratified Nov 2026 — the relatability fix)
 
 No screen is ever a stranger talking about nothing. Every beat carries its

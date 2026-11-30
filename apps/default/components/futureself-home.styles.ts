@@ -1675,15 +1675,13 @@ export const styles = StyleSheet.create({
     textAlign: "center",
   },
   // ─── Session arc ───
+  // Periphery is thin (docs/design.md § Progressive disclosure): the arc is a
+  // thread with nodes, not a named instrument panel — no card, no labels. The
+  // reader knows what a filled node means because they filled it.
   arcCard: {
-    gap: 12,
+    gap: 8,
     paddingHorizontal: 18,
-    paddingVertical: 14,
-    borderRadius: 22,
-    borderCurve: "continuous",
-    backgroundColor: "rgba(14,17,34,0.66)",
-    borderWidth: 1,
-    borderColor: COLORS.mist,
+    paddingVertical: 6,
   },
   arcEyebrow: {
     color: "#8F96B4",
@@ -2358,5 +2356,54 @@ export const styles = StyleSheet.create({
     letterSpacing: 1.6,
     textTransform: "uppercase",
     color: "#8C93AE",
+  },
+  // ─── The Sunday letter, sealed (docs/design.md § Progressive disclosure) ──
+  // A sealed row: one seal dot, the serif title, the date window. No card —
+  // the same hairline vocabulary as the open letter it summons.
+  sundaySealedWrap: {
+    width: "100%",
+    maxWidth: 560,
+    alignSelf: "center",
+    paddingTop: 4,
+  },
+  sundaySealedRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+    paddingVertical: 14,
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: "rgba(247,211,139,0.16)",
+  },
+  sundaySealedSeal: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    backgroundColor: "#F7D38B",
+    opacity: 0.85,
+  },
+  sundaySealedText: {
+    flex: 1,
+    gap: 3,
+  },
+  sundaySealedTitle: {
+    fontFamily: TYPE.serif,
+    fontSize: 19,
+    lineHeight: 24,
+    color: "#F2E8D5",
+  },
+  sundaySealedDate: {
+    fontSize: 11,
+    letterSpacing: 1.4,
+    textTransform: "uppercase",
+    color: "#8C93AE",
+  },
+  sundayOpenHeader: {
+    marginBottom: 0,
+  },
+  sundayOpenHeaderRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
   },
 });

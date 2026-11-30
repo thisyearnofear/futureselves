@@ -201,14 +201,6 @@ export function SessionArc({ hasCheckIn, hasTransmission, hasChoice }: SessionAr
                     <Ionicons name={beat.icon} size={16} color="#6F7591" />
                   )}
                 </View>
-                <Text
-                  style={[
-                    styles.arcLabel,
-                    (isDone || isNext) && styles.arcLabelActive,
-                  ]}
-                >
-                  {beat.label}
-                </Text>
               </View>
             </Fragment>
           );
@@ -441,8 +433,19 @@ export function HeroSection({
         </Text>
       </View>
 
-      <Text style={styles.heroTitle}>A letter from a self who made it.</Text>
-      <Text style={styles.heroCopy}>One word. One letter. One choice.</Text>
+      {/*
+        The primer is for the first day (docs/design.md § Progressive
+        disclosure). "A letter from a self who made it / one word, one letter,
+        one choice" teaches the loop once; a reader on day thirty does not need
+        the instructions repeated above the ritual they are about to perform.
+        For returning readers the object and one factual line are the whole hero.
+      */}
+      {isFirstRun ? (
+        <>
+          <Text style={styles.heroTitle}>A letter from a self who made it.</Text>
+          <Text style={styles.heroCopy}>One word. One letter. One choice.</Text>
+        </>
+      ) : null}
       {isDebugMode && forcedCastMember ? (
         <View style={styles.demoLockPill}>
           <Ionicons name="radio-outline" size={14} color="#F7D38B" />
@@ -1460,6 +1463,11 @@ export function SundayLetter({
   dateKey: string;
 }) {
   const window = weekWindow(synthesis.weekStartDateKey);
+  // Letters arrive sealed (docs/design.md § Progressive disclosure): the week's
+  // reading is a sealed row — a seal, a title, a date — and the reader opens it
+  // in place, the way the archive already works. A letter rendered fully open in
+  // the scroll is a page that has decided for the reader.
+  const [opened, setOpened] = useState(false);
   if (!window || dateKey < window.start || dateKey > window.end) return null;
 
   const week = transmissions.filter(
@@ -1472,10 +1480,44 @@ export function SundayLetter({
   const source = marked ?? week[week.length - 1];
   const postscript = source?.cliffhanger?.trim();
 
+  if (!opened) {
+    return (
+      <Animated.View entering={FadeIn.duration(320)} style={styles.sundaySealedWrap}>
+        <Pressable
+          accessibilityHint="Opens the week's letter in place"
+          accessibilityLabel={`The week, as I remember it, sealed letter, ${formatDateKey(window.start)} to ${formatDateKey(window.end)}`}
+          accessibilityRole="button"
+          onPress={() => setOpened(true)}
+          style={({ pressed }) => [styles.sundaySealedRow, pressed && styles.pressed]}
+        >
+          <View style={styles.sundaySealedSeal} />
+          <View style={styles.sundaySealedText}>
+            <Text style={styles.sundaySealedTitle}>The week, as I remember it</Text>
+            <Text style={styles.sundaySealedDate}>
+              {`${formatDateKey(window.start)} – ${formatDateKey(window.end)}`}
+            </Text>
+          </View>
+          <Ionicons name="chevron-down" size={14} color="#8F96B4" />
+        </Pressable>
+      </Animated.View>
+    );
+  }
+
   return (
     <Animated.View entering={FadeIn.duration(320)} style={styles.sundayWrap}>
-      <View style={styles.sundayRule} />
-      <Text style={styles.sundayEyebrow}>the week, read back</Text>
+      <Pressable
+        accessibilityHint="Seals the week's letter again"
+        accessibilityLabel="The week, as I remember it, opened. Tap to seal again."
+        accessibilityRole="button"
+        onPress={() => setOpened(false)}
+        style={({ pressed }) => [styles.sundayOpenHeader, pressed && styles.pressed]}
+      >
+        <View style={styles.sundayRule} />
+        <View style={styles.sundayOpenHeaderRow}>
+          <Text style={styles.sundayEyebrow}>the week, read back</Text>
+          <Ionicons name="chevron-up" size={13} color="#8F96B4" />
+        </View>
+      </Pressable>
       <LetterTitle shape="letter" title="The week, as I remember it" />
       <View style={styles.sundayBody}>
         <LetterBody shape="letter" text={synthesis.summary} />

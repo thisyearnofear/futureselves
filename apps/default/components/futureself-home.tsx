@@ -1285,7 +1285,13 @@ export function FutureselfHome({
           frame the day is read in (docs/ux-direction.md pass 13). It renders
           only while its own week is the current week, so it visits and leaves.
         */}
-        {state.currentSynthesis ? (
+        {/*
+          The act in progress takes the stage (docs/design.md § Progressive
+          disclosure): while the ceremony runs — word committed, letter being
+          written — the periphery recedes entirely. No weekly letter, no arc,
+          nothing competing with the seal.
+        */}
+        {state.currentSynthesis && !isReceiving ? (
           <SundayLetter
             dateKey={dateKey}
             synthesis={state.currentSynthesis}
@@ -1293,11 +1299,13 @@ export function FutureselfHome({
           />
         ) : null}
 
-        <SessionArc
-          hasCheckIn={Boolean(state.todayCheckIn)}
-          hasChoice={Boolean(state.todayChoice ?? null)}
-          hasTransmission={hasTransmissionToday}
-        />
+        {!isReceiving ? (
+          <SessionArc
+            hasCheckIn={Boolean(state.todayCheckIn)}
+            hasChoice={Boolean(state.todayChoice ?? null)}
+            hasTransmission={hasTransmissionToday}
+          />
+        ) : null}
 
         {/*
           A failed generation states itself plainly: which lane was asked,
