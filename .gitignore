@@ -95,3 +95,7 @@ bun.lockb
 video/*/.hyperframes/
 video/*/.media/
 video/*/renders/
+
+# Legacy demo captures kept out of git history (frozen historical demo only tracks seg-*)
+video/futureselves-demo/assets/firstrun.mp4
+video/futureselves-demo/assets/old-segs/
